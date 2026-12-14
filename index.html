@@ -264,9 +264,15 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy{display:
 .gbox{position:relative;background:var(--bg);border-radius:18px;padding:24px 20px;width:min(420px,100%);display:grid;gap:14px}
 .gbox h2{margin:0;font-size:28px;line-height:1.1}
 .gbox h2 span{color:var(--coral)}
-.gbox p{margin:0;font-size:15px;color:var(--mute)}
+.gbox p{margin:0;word-break:keep-all;font-size:15px;color:var(--mute)}
 .gbox label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .gbox .msg{color:var(--coralInk);font-size:14px;min-height:1.2em}
+.gnames{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.gnames button{min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:17px;font-weight:700}
+.gnames button:hover{border-color:var(--coral)}
+.gnames button[aria-current=true]{border:2px solid var(--coral)}
+.gback{all:unset;cursor:pointer;margin-top:12px;font-size:14px;color:var(--mute);padding:6px 0}
+.gback:focus-visible{outline:3px solid var(--coral)}
 </style>
 <style>
 .splash{position:fixed;inset:0;z-index:45;background:var(--hd);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom));cursor:pointer;transition:opacity .35s}
@@ -287,11 +293,17 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy{display:
   <form class="gbox" id="gateForm" autocomplete="off">
     <h2 id="gTitle">초수 합격<span>.</span></h2>
     <button type="button" class="btn ghost" id="gClose" hidden style="position:absolute;top:14px;right:14px;min-height:40px">닫기</button>
-    <p>스터디 단톡방에서 받은 암호를 입력하세요. 같은 암호를 넣은 사람끼리 같은 진도판을 함께 씁니다. 이 기기에서는 한 번만 입력하면 됩니다.</p>
-    <label>스터디 암호<input id="gCode" required autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="예: abcd-efgh-…"></label>
-    <label>내 이름<select id="gName"></select></label>
-    <div class="msg" id="gMsg"></div>
-    <button class="btn pri" type="submit">들어가기</button>
+    <div id="gStep1">
+      <p>스터디 단톡방에서 받은 암호를 입력하세요. 같은 암호를 넣은 사람끼리 같은 진도판을 함께 씁니다.</p>
+      <label>스터디 암호<input id="gCode" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="예: abcd-efgh-…"></label>
+    </div>
+    <div id="gStep2" hidden>
+      <p id="gFound">스터디를 찾았어요. 내 이름을 누르면 완료됩니다.</p>
+      <div class="gnames" id="gNames"></div>
+      <button type="button" class="gback" id="gBack">← 암호 다시 입력</button>
+    </div>
+    <div class="msg" id="gMsg" role="alert"></div>
+    <button class="btn pri" type="submit" id="gGo">들어가기</button>
   </form>
 </div>
 
@@ -515,8 +527,8 @@ me.addEventListener('change',()=>{NAME=me.value;store.set('jindo-name',NAME);ren
 const myName=()=>MEMBERS.includes(NAME)?NAME:'';
 function setMembers(list){MEMBERS=list;membersLoaded=true;me.innerHTML=opts(myName());render();
   if(!MEMBERS.length){setStatus('err','멤버 미등록');toast('이 스터디의 멤버 목록이 아직 등록되지 않았습니다. 진도판 운영자에게 알려 주세요.','warn');return}
-  if(!myName())showGate('목록에서 내 이름을 골라 주세요.')}
-function needName(){if(myName())return true;showGate('완료를 체크하려면 내 이름을 골라 주세요.',true);return false}
+  if(!myName())showGate('목록에서 내 이름을 누르면 완료됩니다.',false,2)}
+function needName(){if(myName())return true;showGate('완료를 체크하려면 내 이름을 눌러 주세요.',true,2);return false}
 const isMine=p=>!!(myName()&&p.doneMap[myName()]);
 const doneCount=p=>MEMBERS.filter(n=>p.doneMap[n]).length;
 
@@ -842,10 +854,44 @@ const firebaseConfig={apiKey:"AIzaSyAeccd06OloSM2x9GGgwb2k6hChUn39B1s",authDomai
 const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
 async function roomId(code){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('jindo:'+code));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 
-/* 스터디 암호 입력 */
-function showGate(msg,optional){$('#gClose').hidden=!optional;if(optional&&!$('#gate').classList.contains('on'))pushOv('gate');$('#gCode').value=store.get('jindo-code')||'';$('#gName').innerHTML=opts(myName());$('#gName').closest('label').hidden=!MEMBERS.length;$('#gMsg').textContent=msg||'';$('#gate').classList.add('on');setTimeout(()=>$('#gCode').focus(),50)}
-$('#gateForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#gCode').value.trim(),n=$('#gName').value;if(c.length<6){$('#gMsg').textContent='암호는 6자 이상이어야 합니다.';return}const changed=c!==store.get('jindo-code');if(!changed&&MEMBERS.length&&!n){$('#gMsg').textContent='내 이름을 골라 주세요.';return}if(n&&!changed){NAME=n;store.set('jindo-name',n);me.value=n;render()}store.set('jindo-code',c);if(changed||db===null){location.reload();return}if(OV.includes('gate'))uiClose('gate');else $('#gate').classList.remove('on')});
-$('#roomBtn').onclick=()=>showGate('다른 암호를 넣으면 그 스터디의 진도판으로 바뀝니다.',true);
+/* Firebase 준비 (한 번만) */
+let FB=null,FBp=null;
+function fbInit(){if(FB)return Promise.resolve(FB);if(FBp)return FBp;FBp=(async()=>{
+  let A,Au,F;try{[A,Au,F]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-firestore.js')])}catch(e){throw{code:'sdk-load'}}
+  const app=A.initializeApp(firebaseConfig);
+  let fs;try{fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){fs=F.getFirestore(app)}
+  const auth=Au.getAuth(app);
+  if(!auth.currentUser){await new Promise(r=>{const u=Au.onAuthStateChanged(auth,()=>{u();r()})})}
+  if(!auth.currentUser)await Au.signInAnonymously(auth);
+  FB={F,fs,auth};return FB})();FBp.catch(()=>{FBp=null});return FBp}
+async function lookupMembers(code){const{F,fs}=await fbInit(),room=await roomId(code),ref=F.doc(fs,'rooms',room,'settings','members');
+  let s;try{s=await F.getDocFromServer(ref)}catch(e){if(e&&e.code==='permission-denied')throw e;s=await F.getDoc(ref)}
+  const x=s.exists()?s.data():null;let list=x&&Array.isArray(x.names)?x.names.filter(v=>typeof v==='string').map(v=>v.trim().slice(0,20)).filter(Boolean):[];
+  list=[...new Set(list)].slice(0,12);if(!list.length)list=DEFAULT_MEMBERS[room]||[];return{room,list}}
+
+/* 스터디 암호 → 이름 선택 */
+let G=null;
+function gateStep(n){$('#gStep1').hidden=n!==1;$('#gStep2').hidden=n!==2;$('#gGo').hidden=n!==1;$('#gMsg').textContent=''}
+function gateNames(code,list){G={code,list};gateStep(2);
+  $('#gNames').innerHTML=list.map(n=>`<button type="button" data-gn="${esc(n)}" aria-current="${code===store.get('jindo-code')&&n===NAME}">${esc(n)}</button>`).join('')}
+function showGate(msg,optional,step){$('#gClose').hidden=!optional;if(optional&&!$('#gate').classList.contains('on'))pushOv('gate');
+  $('#gate').classList.add('on');
+  if(step===2&&MEMBERS.length){gateNames(store.get('jindo-code'),MEMBERS);$('#gFound').textContent=msg||'내 이름을 누르면 완료됩니다.'}
+  else{gateStep(1);$('#gCode').value=store.get('jindo-code')||'';$('#gMsg').textContent=msg||'';setTimeout(()=>$('#gCode').focus(),50)}}
+$('#gateForm').addEventListener('submit',async e=>{e.preventDefault();const c=$('#gCode').value.trim(),go=$('#gGo');
+  if(c.length<6){$('#gMsg').textContent='암호는 6자 이상이어야 합니다.';return}
+  go.disabled=true;go.textContent='스터디 찾는 중…';$('#gMsg').textContent='';
+  try{const{list}=await lookupMembers(c);
+    if(!list.length){$('#gMsg').textContent='이 암호로 등록된 스터디를 찾지 못했습니다. 암호를 다시 확인하거나 운영자에게 문의해 주세요.'}
+    else{gateNames(c,list);$('#gFound').textContent='스터디를 찾았어요. 내 이름을 누르면 완료됩니다.'}}
+  catch(err){$('#gMsg').textContent=err&&err.code==='sdk-load'?'인터넷 연결을 확인한 뒤 다시 시도해 주세요.':'확인하지 못했습니다 — '+reason(err)}
+  finally{go.disabled=false;go.textContent='들어가기'}});
+$('#gNames').addEventListener('click',e=>{const b=e.target.closest('[data-gn]');if(!b||!G)return;const n=b.dataset.gn,changed=G.code!==store.get('jindo-code');
+  NAME=n;store.set('jindo-name',n);store.set('jindo-code',G.code);
+  if(changed||!db){location.reload();return}
+  me.innerHTML=opts(n);render();if(OV.includes('gate'))uiClose('gate');else $('#gate').classList.remove('on')});
+$('#gBack').onclick=()=>{gateStep(1);$('#gCode').value=G?G.code:'';$('#gCode').focus()};
+$('#roomBtn').onclick=()=>showGate('다른 스터디 암호를 넣거나, 같은 암호로 이름을 다시 고를 수 있습니다.',true);
 $('#gClose').onclick=()=>uiClose('gate');
 
 (async()=>{
@@ -853,14 +899,9 @@ $('#gClose').onclick=()=>uiClose('gate');
   if(!code){db=null;setStatus('off','스터디 암호를 입력해 주세요');showGate();return}
   if(!navigator.onLine)setStatus('off','오프라인 · 저장된 화면을 불러오는 중');else setStatus('wait','연결 중…');
   slowT=setTimeout(()=>{if(!(loaded.plans&&loaded.cards&&loaded.terms))setStatus('wait',navigator.onLine?'연결 지연 · 데이터를 아직 받지 못했습니다':'오프라인 · 기기에 저장된 내용만 표시 중')},10000);
-  let A,F,Au;
-  try{[A,Au,F]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-firestore.js')])}
-  catch(e){db=null;clearTimeout(slowT);setStatus('err','연결 실패');toast('Firebase를 불러오지 못했습니다. 인터넷 연결을 확인하고 앱을 다시 열어 주세요.','err');return}
-  const app=A.initializeApp(firebaseConfig);
-  let fs;try{fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){fs=F.getFirestore(app)}
-  const auth=Au.getAuth(app);
-  try{if(!auth.currentUser){await new Promise(r=>{const u=Au.onAuthStateChanged(auth,()=>{u();r()})})}if(!auth.currentUser)await Au.signInAnonymously(auth)}
-  catch(e){clearTimeout(slowT);setStatus('err','로그인 실패');toast('익명 로그인 실패 — '+reason(e),'err');return}
+  let F,fs;
+  try{({F,fs}=await fbInit())}
+  catch(e){db=null;clearTimeout(slowT);if(e&&e.code==='sdk-load'){setStatus('err','연결 실패');toast('Firebase를 불러오지 못했습니다. 인터넷 연결을 확인하고 앱을 다시 열어 주세요.','err')}else{setStatus('err','로그인 실패');toast('익명 로그인 실패 — '+reason(e),'err')}return}
   const room=await roomId(code);
   db={fs,room,doc:F.doc,collection:F.collection,setDoc:F.setDoc,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc,deleteField:F.deleteField,FieldPath:F.FieldPath,writeBatch:F.writeBatch};
   const O={includeMetadataChanges:true};
