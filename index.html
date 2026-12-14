@@ -43,6 +43,11 @@ header h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.05;font-weight:7
 header h1 span{color:var(--coral)}
 .who{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .who label{font-size:14px;color:#c9d2ea}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dday{display:inline-flex;align-items:baseline;gap:6px;background:var(--coral);color:#fff;border-radius:10px;padding:5px 12px;font-weight:700;font-size:clamp(18px,3vw,22px);line-height:1.1;letter-spacing:.01em}
+.dday small{font-size:12px;font-weight:600;opacity:.9;letter-spacing:0}
+.mename{font-size:15px;font-weight:600;color:#fff;padding:0 4px}
+.mename:empty{display:none}
 .who input,.who select{width:150px;background:#26375f;border:1px solid #3a4d7a;color:#fff;border-radius:10px;min-height:44px;padding:0 10px;font-size:16px}
 select{font-size:16px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 10px;min-height:44px;width:100%}
 .who input::placeholder{color:#93a2c6}
@@ -69,10 +74,10 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy{display:
 <header>
   <div class="wrap">
     <div class="hrow">
-      <h1 class="logo">초수 합격<span>.</span></h1>
+      <div class="brand"><h1 class="logo">초수 합격<span>.</span></h1><span class="dday" id="dday" title="임용 1차 시험 2027년 11월 6일 (토)"></span></div>
       <div class="who">
-        <label for="me">내 이름</label>
-        <select id="me"></select>
+        <select id="me" hidden aria-hidden="true" tabindex="-1"></select>
+        <span class="mename" id="meName"></span>
         <span class="stat" id="stat" data-k="wait" role="status"><i></i><span>준비 중…</span></span>
         <button type="button" class="lnk" id="roomBtn">스터디 암호</button>
       </div>
@@ -268,7 +273,7 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy{display:
 @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 </style>
 <div class="splash" id="splash" role="button" tabindex="0" aria-label="화면을 눌러 시작하기">
-  <div><p class="l1">미술과 24학번 화이팅.</p><p class="l2">우리 다 같이<br><em>초수합격</em>하자!</p><div class="sbar"></div></div>
+  <div><p class="l1">미술과 24학번 화이팅</p><p class="l2">우리 다 같이<br><em>초수 합격</em>하자!</p><div class="sbar"></div></div>
   <small>20241117 이민수 제작</small>
 </div>
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle">
@@ -503,7 +508,7 @@ const myName=()=>MEMBERS.includes(NAME)?NAME:'';
 function setMembers(list){MEMBERS=list;membersLoaded=true;me.innerHTML=opts(myName());render();
   if(!MEMBERS.length){setStatus('err','멤버 미등록');toast('이 스터디의 멤버 목록이 아직 등록되지 않았습니다. 진도판 운영자에게 알려 주세요.','warn');return}
   if(!myName())showGate('목록에서 내 이름을 골라 주세요.')}
-function needName(){if(myName())return true;toast('완료를 체크하려면 상단에서 내 이름을 먼저 골라 주세요.','warn');me.focus();return false}
+function needName(){if(myName())return true;showGate('완료를 체크하려면 내 이름을 골라 주세요.',true);return false}
 const isMine=p=>!!(myName()&&p.doneMap[myName()]);
 const doneCount=p=>MEMBERS.filter(n=>p.doneMap[n]).length;
 
@@ -569,7 +574,7 @@ function renderDay(){
   const cs=[...S.cards.values()].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
   $('#dayCards').innerHTML=cs.length?cs.map(c=>`<button type="button" data-qcard="${esc(c.id)}" style="--h:${hue(c.subject)}">+ <b>${esc(c.subject)}</b> ${esc(c.range)}</button>`).join(''):'<div class="empty">만들어 둔 카드가 없습니다.</div>';
 }
-function render(){renderTabs();renderRange();renderMonths();renderCal();renderCards();renderDay();if(typeof renderStudy==='function'){renderStudy();renderSDay();renderLP()}}
+function render(){$('#meName').textContent=myName()?myName()+' 님':'';renderTabs();renderRange();renderMonths();renderCal();renderCards();renderDay();if(typeof renderStudy==='function'){renderStudy();renderSDay();renderLP()}}
 
 /* 배치 · 이동 */
 function place(cardId,ds){
@@ -795,6 +800,10 @@ function setView(v){const view=v==='study'?'study':'jindo';
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&document.body.dataset.view!==g.dataset.go)setView(g.dataset.go)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.lp)closeLP();else if(S.sopen)closeSDay()}});
 setView(location.hash.slice(1)||store.get('jindo-view'));
+
+/* 시험 D-day (임용 1차 2027-11-06) */
+{const t=parse(TODAY),diff=Math.round((Date.UTC(2027,10,6)-Date.UTC(t.y,t.m-1,t.d))/864e5);
+ $('#dday').innerHTML=(diff>0?'D-'+diff:diff===0?'D-DAY':'D+'+(-diff))+'<small>11/6(토) 임용</small>';}
 
 /* 첫 화면 */
 function hideSplash(){const s=$('#splash');if(s.classList.contains('hide'))return;s.classList.add('hide');setTimeout(()=>{s.hidden=true},400)}
