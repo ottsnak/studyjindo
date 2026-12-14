@@ -120,9 +120,10 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy{display:
 <style>
 .main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start;padding-bottom:90px}
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
-.calhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}
-.calhd h2{margin:0;font-size:clamp(22px,3.4vw,30px);line-height:1.1}
-.calhd .nav{display:flex;gap:6px}
+.calhd{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:10px;margin:6px 0 12px}
+.calhd h2{order:2;margin:0;padding:4px 0 2px;text-align:center;font-size:clamp(22px,3.4vw,30px);line-height:1.35;white-space:nowrap}
+.calhd .nav{display:contents}
+.calhd .nav button:first-child{order:1}.calhd .nav button:last-child{order:3}
 .calhd .nav button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:20px}
 .calhd .nav button:disabled{opacity:.35;cursor:default}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);gap:1px}
@@ -550,7 +551,7 @@ function renderCal(){
   $('#grid').innerHTML=h;
 }
 function renderCards(){
-  const cs=[...S.cards.values()].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const cs=[...S.cards.values()].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   $('#cardList').innerHTML=cs.length?cs.map(c=>`<div class="ccard${S.sel===c.id?' sel':''}" style="--h:${hue(c.subject)}"><button type="button" class="pick" draggable="true" data-card="${esc(c.id)}" aria-pressed="${S.sel===c.id}"><span class="s">${esc(c.subject)}</span><span class="r">${esc(c.range)}</span></button><button type="button" class="x${S.armed==='c'+c.id?' arm':''}" data-delcard="${esc(c.id)}" aria-label="${esc(c.subject+' '+c.range)} 카드 삭제">${S.armed==='c'+c.id?'삭제?':'✕'}</button></div>`).join(''):'<div class="empty">아직 카드가 없습니다. 위에서 과목과 범위를 넣어 만들어 보세요.</div>';
   const subs=new Set();for(const x of S.cards.values())subs.add(x.subject);for(const x of S.plans.values())subs.add(x.subject);
   $('#subs').innerHTML=[...subs].filter(Boolean).sort().map(s=>`<option value="${esc(s)}">`).join('');
@@ -571,7 +572,7 @@ function renderDay(){
     const mem=MEMBERS.concat(extra).map(n=>`<span class="${p.doneMap[n]?'y':''}">${esc(n)}${p.doneMap[n]?' ✓':''}</span>`).join('');
     return `<div class="item${mine?' done':''}" style="--h:${hue(p.subject)}" data-id="${esc(p.id)}"><input type="checkbox" data-act="done" ${mine?'checked':''} aria-label="${esc(p.subject)} 내 완료"><div class="t"><b>${esc(p.subject)}</b><span class="rg">${esc(p.range)}</span><small>${doneCount(p)}/${MEMBERS.length}명 완료${p.createdBy?' · 추가: '+esc(p.createdBy):''}</small><div class="mem">${mem}</div></div><div class="acts"><button type="button" data-act="edit">수정</button><button type="button" data-act="del" class="${S.armed==='p'+p.id?'arm':''}">${S.armed==='p'+p.id?'삭제 확인':'삭제'}</button></div></div>`;
   }).join(''):'<div class="empty">이날은 아직 계획이 없습니다.</div>';
-  const cs=[...S.cards.values()].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const cs=[...S.cards.values()].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   $('#dayCards').innerHTML=cs.length?cs.map(c=>`<button type="button" data-qcard="${esc(c.id)}" style="--h:${hue(c.subject)}">+ <b>${esc(c.subject)}</b> ${esc(c.range)}</button>`).join(''):'<div class="empty">만들어 둔 카드가 없습니다.</div>';
 }
 function render(){$('#meName').textContent=myName()?myName()+' 님':'';renderTabs();renderRange();renderMonths();renderCal();renderCards();renderDay();if(typeof renderStudy==='function'){renderStudy();renderSDay();renderLP()}}
