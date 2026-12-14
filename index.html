@@ -267,11 +267,12 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy{display:
 .gbox p{margin:0;word-break:keep-all;font-size:15px;color:var(--mute)}
 .gbox label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .gbox .msg{color:var(--coralInk);font-size:14px;min-height:1.2em}
-.gnames{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+#gStep1,#gStep2{display:grid;gap:14px}
+.gnames{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .gnames button{min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:17px;font-weight:700}
 .gnames button:hover{border-color:var(--coral)}
 .gnames button[aria-current=true]{border:2px solid var(--coral)}
-.gback{all:unset;cursor:pointer;margin-top:12px;font-size:14px;color:var(--mute);padding:6px 0}
+.gback{all:unset;cursor:pointer;justify-self:start;font-size:14px;color:var(--mute);padding:6px 0}
 .gback:focus-visible{outline:3px solid var(--coral)}
 </style>
 <style>
@@ -877,7 +878,7 @@ function gateNames(code,list){G={code,list};gateStep(2);
 function showGate(msg,optional,step){$('#gClose').hidden=!optional;if(optional&&!$('#gate').classList.contains('on'))pushOv('gate');
   $('#gate').classList.add('on');
   if(step===2&&MEMBERS.length){gateNames(store.get('jindo-code'),MEMBERS);$('#gFound').textContent=msg||'내 이름을 누르면 완료됩니다.'}
-  else{gateStep(1);$('#gCode').value=store.get('jindo-code')||'';$('#gMsg').textContent=msg||'';setTimeout(()=>$('#gCode').focus(),50)}}
+  else{gateStep(1);$('#gCode').value='';$('#gMsg').textContent=msg||'';setTimeout(()=>$('#gCode').focus(),50)}}
 $('#gateForm').addEventListener('submit',async e=>{e.preventDefault();const c=$('#gCode').value.trim(),go=$('#gGo');
   if(c.length<6){$('#gMsg').textContent='암호는 6자 이상이어야 합니다.';return}
   go.disabled=true;go.textContent='스터디 찾는 중…';$('#gMsg').textContent='';
@@ -891,7 +892,7 @@ $('#gNames').addEventListener('click',e=>{const b=e.target.closest('[data-gn]');
   if(changed||!db){location.reload();return}
   me.innerHTML=opts(n);render();if(OV.includes('gate'))uiClose('gate');else $('#gate').classList.remove('on')});
 $('#gBack').onclick=()=>{gateStep(1);$('#gCode').value=G?G.code:'';$('#gCode').focus()};
-$('#roomBtn').onclick=()=>showGate('다른 스터디 암호를 넣거나, 같은 암호로 이름을 다시 고를 수 있습니다.',true);
+$('#roomBtn').onclick=()=>showGate('',true);
 $('#gClose').onclick=()=>uiClose('gate');
 
 (async()=>{
