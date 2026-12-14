@@ -178,6 +178,11 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy{display:
 .ccard .x.arm{color:#fff;background:var(--coral);border-radius:0 9px 9px 0;width:64px}
 .ccard.sel{outline:3px solid var(--coral);outline-offset:1px}
 .empty{font-size:14px;color:var(--mute);padding:10px 2px}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
+.chead span{font-size:14px;color:var(--mute)}
+.chead button{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:14px;color:var(--coralInk);font-weight:600}
+.chead button.arm{background:var(--coral);border-color:var(--coral);color:#fff}
+.chead+.clist{margin-top:8px}
 </style>
   <aside class="side" aria-label="인강 범위 카드">
     <h2>인강 카드</h2>
@@ -187,6 +192,7 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy{display:
       <input id="cRange" placeholder="범위 (예: 3~5강)" maxlength="40" aria-label="카드 범위">
       <button class="btn pri" type="submit">카드 만들기</button>
     </form>
+    <div class="chead"><span id="cardCount"></span><button type="button" id="cardWipe" hidden>카드 모두 삭제</button></div>
     <div class="clist" id="cardList"></div>
   </aside>
 </main>
@@ -495,6 +501,7 @@ const ops={
   delPlan(id){return run('계획 삭제',()=>db.deleteDoc(R('plans',id)))},
   addCard(c){return run('카드 만들기',()=>db.setDoc(R('cards',uid()),c))},
   delCard(id){return run('카드 삭제',()=>db.deleteDoc(R('cards',id)))},
+  wipeCards(ids){return run('카드 모두 삭제',async()=>{for(let i=0;i<ids.length;i+=400){const b=db.writeBatch(db.fs);for(const id of ids.slice(i,i+400))b.delete(R('cards',id));await b.commit()}})},
   setTerms(t){return run('기간 저장',()=>db.setDoc(R('settings','terms'),{t1:t[1],t2:t[2],t3:t[3],by:myName(),at:Date.now()}))}
 };
 
@@ -552,6 +559,7 @@ function renderCal(){
 }
 function renderCards(){
   const cs=[...S.cards.values()].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  $('#cardCount').textContent=cs.length?'카드 '+cs.length+'개':'';const wb=$('#cardWipe');wb.hidden=!cs.length;wb.classList.toggle('arm',S.armed==='wipe');wb.textContent=S.armed==='wipe'?'정말 '+cs.length+'개 모두 삭제':'카드 모두 삭제';
   $('#cardList').innerHTML=cs.length?cs.map(c=>`<div class="ccard${S.sel===c.id?' sel':''}" style="--h:${hue(c.subject)}"><button type="button" class="pick" draggable="true" data-card="${esc(c.id)}" aria-pressed="${S.sel===c.id}"><span class="s">${esc(c.subject)}</span><span class="r">${esc(c.range)}</span></button><button type="button" class="x${S.armed==='c'+c.id?' arm':''}" data-delcard="${esc(c.id)}" aria-label="${esc(c.subject+' '+c.range)} 카드 삭제">${S.armed==='c'+c.id?'삭제?':'✕'}</button></div>`).join(''):'<div class="empty">아직 카드가 없습니다. 위에서 과목과 범위를 넣어 만들어 보세요.</div>';
   const subs=new Set();for(const x of S.cards.values())subs.add(x.subject);for(const x of S.plans.values())subs.add(x.subject);
   $('#subs').innerHTML=[...subs].filter(Boolean).sort().map(s=>`<option value="${esc(s)}">`).join('');
@@ -624,6 +632,8 @@ $('#cardList').addEventListener('click',e=>{
   const p=e.target.closest('[data-card]');if(!p)return;setSel(S.sel===p.dataset.card?null:p.dataset.card);
 });
 $('#selCancel').onclick=()=>setSel(null);
+$('#cardWipe').onclick=()=>{if(S.armed!=='wipe'){arm('wipe');renderCards();return}S.armed=null;const ids=[...S.cards.keys()];if(!ids.length)return;if(S.sel)setSel(null);
+  ops.wipeCards(ids).then(ok=>{if(ok)toast('카드 '+ids.length+'개를 모두 지웠습니다. 달력에 배치한 계획은 그대로 남아 있습니다.')});renderCards()};
 
 /* 날짜 창 */
 let lastFocus;
@@ -847,7 +857,7 @@ $('#gClose').onclick=()=>uiClose('gate');
   try{if(!auth.currentUser){await new Promise(r=>{const u=Au.onAuthStateChanged(auth,()=>{u();r()})})}if(!auth.currentUser)await Au.signInAnonymously(auth)}
   catch(e){clearTimeout(slowT);setStatus('err','로그인 실패');toast('익명 로그인 실패 — '+reason(e),'err');return}
   const room=await roomId(code);
-  db={fs,room,doc:F.doc,collection:F.collection,setDoc:F.setDoc,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc,deleteField:F.deleteField,FieldPath:F.FieldPath};
+  db={fs,room,doc:F.doc,collection:F.collection,setDoc:F.setDoc,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc,deleteField:F.deleteField,FieldPath:F.FieldPath,writeBatch:F.writeBatch};
   const O={includeMetadataChanges:true};
   F.onSnapshot(F.collection(fs,'rooms',room,'plans'),O,s=>{const m=new Map();for(const d of s.docs){const p=cleanPlan(d.id,d.data()||{});if(p)m.set(d.id,p)}S.plans=m;if(!s.metadata.fromCache)loaded.plans=true;render();allLoaded()},lost);
   F.onSnapshot(F.collection(fs,'rooms',room,'cards'),O,s=>{const m=new Map();for(const d of s.docs){const x=d.data()||{};m.set(d.id,{id:d.id,subject:str(x.subject,30)||'과목',range:str(x.range,40),createdAt:+x.createdAt||0})}S.cards=m;if(!s.metadata.fromCache)loaded.cards=true;render();allLoaded()},lost);
