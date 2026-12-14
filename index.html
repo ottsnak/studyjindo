@@ -819,6 +819,11 @@ setView(location.hash.slice(1)||store.get('jindo-view'));
 /* 첫 화면 */
 function hideSplash(){const s=$('#splash');if(s.classList.contains('hide'))return;s.classList.add('hide');setTimeout(()=>{s.hidden=true},400)}
 $('#splash').addEventListener('click',hideSplash);
+/* 2초 뒤 자동으로 넘어감. 암호·이름 입력 창이 떠 있으면 그 창을 닫은 뒤부터 2초 */
+let spT=0;const gateOn=()=>$('#gate').classList.contains('on');
+function armSplash(){clearTimeout(spT);if($('#splash').hidden||gateOn())return;spT=setTimeout(()=>{if(!gateOn())hideSplash()},2000)}
+new MutationObserver(()=>{if(gateOn())clearTimeout(spT);else armSplash()}).observe($('#gate'),{attributes:true,attributeFilter:['class']});
+armSplash();
 $('#splash').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hideSplash()}});
 
 render();
