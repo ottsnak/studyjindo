@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 스터디 암호로 만든 방(64자리 코드) 안의 plans, cards, settings만 사용
+    // 익명 로그인을 한 앱에서만, 방 코드를 정확히 아는 경우에만 읽고 쓸 수 있음
+    // 방 목록은 누구도 볼 수 없음
+    match /rooms/{room}/{col}/{id} {
+      function ok() {
+        return request.auth != null
+          && room.size() == 64
+          && col in ['plans', 'cards', 'settings'];
+      }
+      allow get, list, delete: if ok();
+      allow create, update: if ok()
+        && request.resource.data.size() <= 20;
+    }
+  }
+}
