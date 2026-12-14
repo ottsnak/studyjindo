@@ -20,6 +20,7 @@
 :root{color-scheme:light dark;--navy:#1b2a4e;--hd:light-dark(#1b2a4e,#111a33);--coral:#ff6b5b;--coralInk:light-dark(#d6402c,#ff8b7c);--bg:light-dark(#ffffff,#0d1321);--surf:light-dark(#f4f6fb,#151d30);--card:light-dark(#ffffff,#1a2339);--line:light-dark(#e2e6ef,#29344f);--ink:light-dark(#16203a,#e9edf7);--mute:light-dark(#5b6580,#9ea9c6);--off:light-dark(#f7f8fb,#10172a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -56,19 +57,19 @@ select{font-size:16px;border:1px solid var(--line);background:var(--card);border
 .tab .mini i{display:block;height:100%;background:var(--coral);width:0}
 .tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
 .tab[aria-selected=true] .mini{background:var(--line)}
-.logo{all:unset;cursor:pointer;font:inherit;border-radius:8px}
+.logo{cursor:default}
 .logo span{color:var(--coral)}
 .secnav{display:flex;gap:6px;margin-top:12px}
 .secnav button{flex:1 1 0;min-height:44px;border-radius:12px;border:1px solid #3a4d7a;background:transparent;color:#cdd6ee;font-weight:600}
 .secnav button[aria-current=page]{background:var(--coral);border-color:var(--coral);color:#fff}
 body[data-view=home] .secnav,body[data-view=home] .tabs,body[data-view=study] .tabs{display:none}
 body[data-view=home] header,body[data-view=study] header{padding-bottom:14px}
-body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not([data-view=home]) #vHome{display:none}
+body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy{display:none}
 </style>
 <header>
   <div class="wrap">
     <div class="hrow">
-      <h1><button type="button" class="logo" id="homeBtn" aria-label="홈으로">초수 합격<span>.</span></button></h1>
+      <h1 class="logo">초수 합격<span>.</span></h1>
       <div class="who">
         <label for="me">내 이름</label>
         <select id="me"></select>
@@ -185,34 +186,6 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not
 </main>
 </div>
 
-<style>
-.home{padding-top:22px;padding-bottom:40px;display:grid;gap:14px}
-.home .today{margin:0;font-size:15px;color:var(--mute)}
-.tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-@media(max-width:640px){.tiles{grid-template-columns:minmax(0,1fr)}}
-.tile{all:unset;box-sizing:border-box;cursor:pointer;border-radius:20px;padding:22px 20px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;color:#fff;position:relative;overflow:hidden}
-.tile:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
-.tile.t1{background:var(--coral)}
-.tile.t2{background:var(--navy)}
-:root:not([data-theme=light]) .tile.t2{background:light-dark(var(--navy),#24365f)}
-.tile svg{width:54px;height:54px}
-.tile b{display:block;font-size:clamp(26px,5vw,34px);line-height:1.1}
-.tile small{display:block;font-size:15px;opacity:.92;margin-top:6px;line-height:1.45}
-.tile .go{position:absolute;right:20px;top:20px;font-size:26px;opacity:.85}
-</style>
-<div id="vHome" class="wrap home">
-  <p class="today" id="hToday"></p>
-  <div class="tiles">
-    <button type="button" class="tile t1" data-go="jindo">
-      <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="9" width="36" height="33" rx="6"/><path d="M6 19h36M16 5v8M32 5v8M15 29l5 5 9-10"/></svg>
-      <span><b>인강 진도판</b><small id="hJ">인강 범위를 날짜에 배치하고 각자 완료를 체크해요.</small></span><span class="go" aria-hidden="true">›</span>
-    </button>
-    <button type="button" class="tile t2" data-go="study">
-      <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="17" r="6"/><circle cx="32" cy="17" r="6"/><path d="M5 40c1-7 5-11 11-11s10 4 11 11M21 40c1-7 5-11 11-11s10 4 11 11"/></svg>
-      <span><b>스터디 계획표</b><small id="hS">짝 스터디 일정과 내용, 참석을 관리해요.</small></span><span class="go" aria-hidden="true">›</span>
-    </button>
-  </div>
-</div>
 
 <style>
 .sv{padding-top:16px;padding-bottom:60px}
@@ -234,7 +207,7 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not
 .scell.none{background:var(--off)}
 .scell.out{background:var(--off);cursor:default}.scell.out .n{opacity:.4}
 .scell.offd .n em{color:var(--mute)}
-.slot{all:unset;box-sizing:border-box;cursor:pointer;border-radius:8px;padding:4px 6px;font-size:13px;line-height:1.3;min-height:30px;border:1px dashed var(--line);color:var(--mute);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot{display:block;box-sizing:border-box;border-radius:8px;padding:4px 6px;font-size:13px;line-height:1.3;min-height:30px;border:1px dashed var(--line);color:var(--mute);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slot.set{border:0;color:light-dark(#1b2a4e,#e9edf7);background:light-dark(#e6ebf6,#24324f);font-weight:600}
 .slot.s2.set{background:light-dark(#ffe6e2,#3a2630);color:light-dark(#9c2b1c,#ffb8ad)}
 .slot:focus-visible{outline:3px solid var(--coral)}
@@ -255,7 +228,7 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not
     </div>
   </details>
   <div class="grid" id="sGrid"></div>
-  <p class="shint">짝 칸을 누르면 짝을 정하고, 날짜를 누르면 시간·스터디 내용·참석을 관리합니다.</p>
+  <p class="shint">날짜를 누르면 짝, 시간, 스터디 내용, 참석을 한 화면에서 관리합니다.</p>
 </div>
 <datalist id="subs"></datalist>
 
@@ -276,16 +249,32 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not
 <style>
 .gate{position:fixed;inset:0;background:var(--hd);z-index:50;display:none;align-items:center;justify-content:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top))}
 .gate.on{display:flex}
-.gbox{background:var(--bg);border-radius:18px;padding:24px 20px;width:min(420px,100%);display:grid;gap:14px}
+.gbox{position:relative;background:var(--bg);border-radius:18px;padding:24px 20px;width:min(420px,100%);display:grid;gap:14px}
 .gbox h2{margin:0;font-size:28px;line-height:1.1}
 .gbox h2 span{color:var(--coral)}
 .gbox p{margin:0;font-size:15px;color:var(--mute)}
 .gbox label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .gbox .msg{color:var(--coralInk);font-size:14px;min-height:1.2em}
 </style>
+<style>
+.splash{position:fixed;inset:0;z-index:45;background:var(--hd);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom));cursor:pointer;transition:opacity .35s}
+.splash.hide{opacity:0;pointer-events:none}
+.splash p{margin:0;word-break:keep-all;font-weight:700;letter-spacing:-.01em;line-height:1.35}
+.splash .l1{font-size:clamp(22px,5.5vw,32px);color:#c9d2ea;animation:up .7s ease-out both}
+.splash .l2{font-size:clamp(30px,8vw,48px);margin-top:10px;animation:up .7s .15s ease-out both}
+.splash .l2 em{font-style:normal;color:var(--coral)}
+.splash .sbar{width:48px;height:4px;border-radius:9px;background:var(--coral);margin:26px auto 0;animation:up .7s .3s ease-out both}
+.splash small{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));font-size:13px;color:#fff;opacity:.38;letter-spacing:.02em}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+<div class="splash" id="splash" role="button" tabindex="0" aria-label="화면을 눌러 시작하기">
+  <div><p class="l1">미술과 24학번 화이팅.</p><p class="l2">우리 다 같이<br><em>초수합격</em>하자!</p><div class="sbar"></div></div>
+  <small>20241117 이민수 제작</small>
+</div>
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle">
   <form class="gbox" id="gateForm" autocomplete="off">
     <h2 id="gTitle">초수 합격<span>.</span></h2>
+    <button type="button" class="btn ghost" id="gClose" hidden style="position:absolute;top:14px;right:14px;min-height:40px">닫기</button>
     <p>스터디 단톡방에서 받은 암호를 입력하세요. 같은 암호를 넣은 사람끼리 같은 진도판을 함께 씁니다. 이 기기에서는 한 번만 입력하면 됩니다.</p>
     <label>스터디 암호<input id="gCode" required autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="예: abcd-efgh-…"></label>
     <label>내 이름<select id="gName"></select></label>
@@ -348,7 +337,20 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not
 .sdrow{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
 .sdrow label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .sdrow input[type=time]{width:150px}
-.pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.pairs{display:grid;gap:10px}
+.prow{border-radius:12px;padding:10px;background:light-dark(#eef1f8,#1c2741)}
+.prow.s2{background:light-dark(#fff0ed,#2d2230)}
+.ph{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:15px}
+.ph span{color:var(--mute);flex:1}
+.ph button{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.pm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media(max-width:420px){.pm{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pm button{min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
+.pm button small{display:block;font-size:12px;font-weight:500}
+.pm button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.prow.s2 .pm button[aria-pressed=true]{background:var(--coral);border-color:var(--coral)}
+:root:not([data-theme=light]) .prow.s1 .pm button[aria-pressed=true]{background:light-dark(var(--navy),#e9edf7);color:light-dark(#fff,#111a33)}
+.pm button:disabled{opacity:.4;cursor:default}
 .pairs button{min-height:56px;border-radius:12px;border:1px dashed var(--line);background:var(--card);text-align:start;padding:8px 12px;font-size:15px}
 .pairs button small{display:block;font-size:13px;color:var(--mute)}
 .pairs button.set{border:0;background:light-dark(#e6ebf6,#24324f);font-weight:700}
@@ -386,18 +388,26 @@ textarea{font:inherit;font-size:16px;width:100%;min-height:110px;border:1px soli
     </div>
   </div>
 </div>
-<div class="ov" id="ov3">
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pkTitle" style="width:min(440px,100%)">
-    <div class="shd"><h3 id="pkTitle"></h3><button id="pkClose" aria-label="닫기">✕</button></div>
-    <div class="sbody"><p class="sdnote">짝 스터디를 할 두 명을 누르세요.</p><div class="pick" id="pkList"></div>
-      <div class="sdrow"><button class="btn ghost" type="button" id="pkClear">이 칸 비우기</button></div></div>
-  </div>
-</div>
 
 <style>
 .lpnav{display:flex;gap:6px;align-items:center}
 .lpnav button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:20px;flex:none}
-.lpnav input{flex:1}
+.lpnav strong{flex:1;text-align:center;font-size:18px}
+.lpcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.lpcal .dw{background:var(--surf);text-align:center;font-size:12px;font-weight:600;color:var(--mute);padding:4px 0}
+.lpcal .dw:first-child{color:var(--coralInk)}
+.lpcal button,.lpcal .e{all:unset;box-sizing:border-box;background:var(--card);min-height:64px;padding:4px;display:flex;flex-direction:column;gap:2px;cursor:pointer;min-width:0}
+.lpcal .e{background:var(--off);cursor:default}
+.lpcal button .d{font-size:13px;font-weight:600;display:flex;justify-content:space-between}
+.lpcal button .d i{font-style:normal;font-size:11px;color:var(--coralInk);font-weight:600}
+.lpcal button .c{display:block;font-size:11px;line-height:1.25;padding:1px 4px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-inline-start:3px solid hsl(var(--h) 65% 50%);background:light-dark(hsl(var(--h) 80% 94%),hsl(var(--h) 30% 23%));color:light-dark(hsl(var(--h) 60% 24%),hsl(var(--h) 70% 86%))}
+.lpcal button .c.on{outline:2px solid var(--coral)}
+.lpcal button .mo{font-size:11px;color:var(--mute)}
+.lpcal button.cur{box-shadow:inset 0 0 0 3px var(--coral)}
+.lpcal button.base .d b{background:var(--navy);color:#fff;border-radius:99px;padding:0 6px}
+:root:not([data-theme=light]) .lpcal button.base .d b{background:light-dark(var(--navy),#e9edf7);color:light-dark(#fff,#111a33)}
+.lpcal button:focus-visible{outline:3px solid var(--coral);outline-offset:-3px}
+@media(max-width:600px){.lpcal button{min-height:52px;padding:3px 2px}.lpcal button .c{font-size:0;height:5px;padding:0;border:0;background:hsl(var(--h) 65% 55%)}.lpcal button .c.on{outline:0;background:var(--coral)}}
 .lpterm{display:flex;gap:6px;flex-wrap:wrap}
 .lpterm button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:15px}
 .lpterm button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -413,9 +423,10 @@ textarea{font:inherit;font-size:16px;width:100%;min-height:110px;border:1px soli
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lpTitle">
     <div class="shd"><h3 id="lpTitle">인강 진도판에서 고르기</h3><button id="lpClose" aria-label="닫기">✕</button></div>
     <div class="sbody">
-      <div class="lpnav"><button type="button" id="lpPrev" aria-label="전날">‹</button><input type="date" id="lpDate" aria-label="인강 날짜"><button type="button" id="lpNext" aria-label="다음날">›</button></div>
-      <p class="srcline" id="lpHint" style="margin:0"></p>
       <div class="lpterm" id="lpTerm"></div>
+      <div class="lpnav"><button type="button" id="lpPrev" aria-label="이전 달">‹</button><strong id="lpMon"></strong><button type="button" id="lpNext" aria-label="다음 달">›</button></div>
+      <div class="lpcal" id="lpCal"></div>
+      <p class="srcline" id="lpHint" style="margin:0;font-weight:600;color:var(--ink)"></p>
       <div class="lplist" id="lpList"></div>
       <div class="lpfoot"><button class="btn ghost" type="button" id="lpAll">모두 선택</button><button class="btn pri" type="button" id="lpAdd">선택한 항목 넣기</button></div>
     </div>
@@ -434,6 +445,12 @@ const DEF={start:'2026-12-01',end:'2027-09-30'};
 const DATE_RE=/^\d{4}-\d{2}-\d{2}$/;
 const DOW=['일','월','화','수','목','금','토'];
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* 뒤로가기: 열린 창만 기록에 쌓고, 뒤로가기하면 위에서부터 하나씩 닫음 */
+const OV=[],CLOSERS={};
+function pushOv(n){if(OV.includes(n))return;OV.push(n);try{history.pushState({ov:OV.length},'',location.href)}catch(e){}}
+function uiClose(n){const i=OV.lastIndexOf(n);if(i<0){CLOSERS[n]&&CLOSERS[n]();return}const k=OV.length-i;try{history.go(-k)}catch(e){while(OV.length>i)CLOSERS[OV.pop()]()}}
+addEventListener('popstate',e=>{const d=(e.state&&e.state.ov)||0;while(OV.length>d){const n=OV.pop();CLOSERS[n]&&CLOSERS[n]()}});
+try{if(history.state&&history.state.ov)history.replaceState(null,'',location.href)}catch(e){}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
 
@@ -533,7 +550,7 @@ function renderCards(){
   const subs=new Set();for(const x of S.cards.values())subs.add(x.subject);for(const x of S.plans.values())subs.add(x.subject);
   $('#subs').innerHTML=[...subs].filter(Boolean).sort().map(s=>`<option value="${esc(s)}">`).join('');
   const c=S.sel&&S.cards.get(S.sel);
-  if(S.sel&&!c)S.sel=null;
+  if(S.sel&&!c&&typeof setSel==='function')setSel(null);
   $('#selbar').classList.toggle('on',!!c);
   if(c){$('#selText').innerHTML=`<b>${esc(c.subject)} ${esc(c.range)}</b> 선택됨 — 달력에서 날짜를 누르면 ${S.term}텀에 배치됩니다.`}
 }
@@ -552,7 +569,7 @@ function renderDay(){
   const cs=[...S.cards.values()].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
   $('#dayCards').innerHTML=cs.length?cs.map(c=>`<button type="button" data-qcard="${esc(c.id)}" style="--h:${hue(c.subject)}">+ <b>${esc(c.subject)}</b> ${esc(c.range)}</button>`).join(''):'<div class="empty">만들어 둔 카드가 없습니다.</div>';
 }
-function render(){renderTabs();renderRange();renderMonths();renderCal();renderCards();renderDay();if(typeof renderStudy==='function'){renderStudy();renderSDay();renderPick();renderLP();renderHome()}}
+function render(){renderTabs();renderRange();renderMonths();renderCal();renderCards();renderDay();if(typeof renderStudy==='function'){renderStudy();renderSDay();renderLP()}}
 
 /* 배치 · 이동 */
 function place(cardId,ds){
@@ -584,7 +601,7 @@ function onRange(){
 $('#tStart').addEventListener('change',onRange);$('#tEnd').addEventListener('change',onRange);
 
 const grid=$('#grid');
-grid.addEventListener('click',e=>{const c=e.target.closest('.cell[data-date]');if(!c||c.classList.contains('out'))return;const ds=c.dataset.date;if(S.sel){place(S.sel,ds);S.sel=null;renderCards();renderCal();return}openDay(ds)});
+grid.addEventListener('click',e=>{const c=e.target.closest('.cell[data-date]');if(!c||c.classList.contains('out'))return;const ds=c.dataset.date;if(S.sel){place(S.sel,ds);setSel(null);return}openDay(ds)});
 grid.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.cell[data-date]')){e.preventDefault();e.target.click()}});
 let drag=null;
 document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('[data-card]'),p=e.target.closest&&e.target.closest('[data-plan]');if(c)drag={card:c.dataset.card};else if(p)drag={plan:p.dataset.plan};else return;try{e.dataTransfer.setData('text/plain',c?'card':'plan');e.dataTransfer.effectAllowed=c?'copy':'move'}catch(_){}});
@@ -597,18 +614,19 @@ $('#cardForm').addEventListener('submit',async e=>{e.preventDefault();const s=$(
 let armT;function arm(k){S.armed=k;clearTimeout(armT);armT=setTimeout(()=>{S.armed=null;renderCards();renderDay()},3500)}
 $('#cardList').addEventListener('click',e=>{
   const x=e.target.closest('[data-delcard]');
-  if(x){const id=x.dataset.delcard;if(S.armed==='c'+id){S.armed=null;if(S.sel===id)S.sel=null;ops.delCard(id)}else arm('c'+id);renderCards();return}
-  const p=e.target.closest('[data-card]');if(!p)return;S.sel=S.sel===p.dataset.card?null:p.dataset.card;renderCards();renderCal();
+  if(x){const id=x.dataset.delcard;if(S.armed==='c'+id){S.armed=null;if(S.sel===id)setSel(null);ops.delCard(id)}else arm('c'+id);renderCards();return}
+  const p=e.target.closest('[data-card]');if(!p)return;setSel(S.sel===p.dataset.card?null:p.dataset.card);
 });
-$('#selCancel').onclick=()=>{S.sel=null;renderCards();renderCal()};
+$('#selCancel').onclick=()=>setSel(null);
 
 /* 날짜 창 */
 let lastFocus;
-function openDay(ds){S.open=ds;S.editing=null;lastFocus=document.activeElement;$('#ov').classList.add('on');renderDay();$('#fSub').value='';$('#fRange').value='';$('#sClose').focus()}
-function closeDay(){S.open=null;S.editing=null;$('#ov').classList.remove('on');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function openDay(ds){S.open=ds;S.editing=null;lastFocus=document.activeElement;$('#ov').classList.add('on');pushOv('day');renderDay();$('#fSub').value='';$('#fRange').value='';$('#sClose').focus()}
+function closeDay(){uiClose('day')}
+function closeDayNow(){S.open=null;S.editing=null;$('#ov').classList.remove('on');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 $('#sClose').onclick=closeDay;
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDay()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.open)closeDay();else if(S.sel){S.sel=null;renderCards();renderCal()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.open)closeDay();else if(S.sel)setSel(null)}});
 $('#addForm').addEventListener('submit',async e=>{e.preventDefault();const s=$('#fSub').value.trim(),r=$('#fRange').value.trim();if(!s||!r){toast('과목과 범위를 모두 입력해 주세요.','warn');return}if(await ops.addPlan({term:S.term,date:S.open,subject:s,range:r,cardId:'',doneMap:{},createdBy:myName(),createdAt:Date.now()})){$('#fRange').value='';$('#fRange').focus()}});
 $('#dayCards').addEventListener('click',e=>{const b=e.target.closest('[data-qcard]');if(b&&S.open)place(b.dataset.qcard,S.open)});
 $('#dayList').addEventListener('change',e=>{if(e.target.dataset.act!=='done')return;const id=e.target.closest('.item').dataset.id;if(!needName()){e.target.checked=!e.target.checked;return}ops.toggleDone(id,e.target.checked)});
@@ -626,7 +644,7 @@ $('#dayList').addEventListener('click',async e=>{
 });
 
 /* ===== 스터디 계획표 ===== */
-S.study=new Map();S.sset={days:[1,3,5],time:'10:00'};S.smonth=null;S.sopen=null;S.pick=null;
+S.study=new Map();S.sset={days:[1,3,5],time:'10:00'};S.smonth=null;S.sopen=null;
 loaded.study=false;loaded.sset=false;
 const DOWS='일월화수목금토';
 const wdOf=ds=>{const{y,m,d}=parse(ds);return new Date(y,m-1,d).getDay()};
@@ -667,7 +685,7 @@ function renderStudy(){
     const ds=ymd(y,m,d),s=sess(ds),wd=(first+d-1)%7;
     let inner=`<span class="n"><b>${d}</b>${s.st==='on'?'<em>'+esc(s.time)+'</em>':s.st==='off'?'<em>휴강</em>':''}</span>`;
     if(s.st==='on'){
-      inner+=[1,2].map(k=>{const p=s['p'+k];return `<button type="button" class="slot s${k}${p.length?' set':''}" data-slot="${ds}|${k}" aria-label="${m}월 ${d}일 짝 ${k}${p.length?': '+esc(p.join(', ')):' 정하기'}">${p.length?p.map(n=>'<span>'+esc(shortN(n))+'</span>').join('<i class="sep">·</i>'):'+ 짝 '+k}</button>`}).join('');
+      inner+=[1,2].map(k=>{const p=s['p'+k];return `<span class="slot s${k}${p.length?' set':''}">${p.length?p.map(n=>'<span>'+esc(shortN(n))+'</span>').join('<i class="sep">·</i>'):'짝 '+k}</span>`}).join('');
       const yc=Object.entries(s.att).filter(([n,v])=>v==='y'&&MEMBERS.includes(n)).length;
       inner+=`<span class="meta">${s.content?'<i>내용</i> · ':''}참석 ${yc}/${MEMBERS.length||4}</span>`;
     }
@@ -680,9 +698,10 @@ function renderStudy(){
 /* 스터디 날짜 창 */
 let cDirty=false,cTimer=0,sArm=null,sArmT=0;
 function sArmSet(k){sArm=k;clearTimeout(sArmT);sArmT=setTimeout(()=>{sArm=null;renderSDay()},3500)}
-function openSDay(ds){S.sopen=ds;cDirty=false;sArm=null;$('#ov2').classList.add('on');renderSDay();$('#sdClose').focus()}
+function openSDay(ds){S.sopen=ds;cDirty=false;sArm=null;$('#ov2').classList.add('on');pushOv('sday');renderSDay();$('#sdClose').focus()}
 function flushContent(){clearTimeout(cTimer);if(cDirty&&S.sopen){cDirty=false;ops.sSet(S.sopen,{content:$('#sdContent').value.slice(0,1500)})}}
-function closeSDay(){if(S.lp)closeLP();flushContent();S.sopen=null;$('#ov2').classList.remove('on')}
+function closeSDay(){uiClose('sday')}
+function closeSDayNow(){if(S.lp)closeLPNow();flushContent();S.sopen=null;$('#ov2').classList.remove('on')}
 function renderSDay(){
   const ds=S.sopen;if(!ds)return;const s=sess(ds);
   $('#sdTitle').innerHTML=esc(longDate(ds))+`<small>${s.st==='on'?(s.extra?'추가 스터디':'정규 스터디'):s.st==='off'?'휴강':'스터디 없음'}</small>`;
@@ -690,7 +709,7 @@ function renderSDay(){
   if(!on){$('#sdNoneTxt').textContent=s.st==='off'?'이날은 휴강으로 표시되어 있습니다.':'이날은 스터디가 없습니다. 필요하면 스터디를 추가하세요.';$('#sdAdd').textContent=s.st==='off'?'휴강 취소':'이날 스터디 추가';return}
   if(document.activeElement!==$('#sdTime'))$('#sdTime').value=s.time;
   const offB=$('#sdOff');offB.textContent=sArm==='off'?(s.extra?'삭제 확인':'휴강 확인'):(s.extra?'이날 스터디 삭제':'휴강으로 표시');offB.classList.toggle('pri',sArm==='off');
-  $('#sdPairs').innerHTML=[1,2].map(k=>{const p=s['p'+k];return `<button type="button" class="s${k}${p.length?' set':''}" data-slot="${ds}|${k}"><small>짝 ${k}</small>${p.length?esc(p.join(' · ')):'눌러서 짝 정하기'}</button>`}).join('');
+  $('#sdPairs').innerHTML=MEMBERS.length?[1,2].map(k=>{const p=s['p'+k],o=s['p'+(3-k)];return `<div class="prow s${k}"><div class="ph"><b>짝 ${k}</b><span>${p.length===2?esc(p.join(' · ')):p.length?esc(p[0])+' · 한 명 더':'두 명을 누르세요'}</span>${p.length?`<button type="button" data-pclear="${k}">비우기</button>`:''}</div><div class="pm">${MEMBERS.map(n=>{const inO=o.includes(n);return `<button type="button" data-pp="${k}" data-n="${esc(n)}" aria-pressed="${p.includes(n)}" ${inO?'disabled':''}>${esc(n)}${inO?'<small>짝 '+(3-k)+'</small>':''}</button>`}).join('')}</div></div>`}).join(''):'<p class="sdnote">멤버 목록을 불러오는 중입니다.</p>';
   const ta=$('#sdContent');if(document.activeElement!==ta&&!cDirty)ta.value=s.content;
   const src=srcDate(ds);$('#sdSrc').textContent='인강 진도판에서 넣을 항목을 고릅니다. 처음에는 '+shortD(src)+' 인강이 열립니다.';
 
@@ -707,14 +726,20 @@ $('#sdContent').addEventListener('input',()=>{cDirty=true;clearTimeout(cTimer);c
 $('#sdContent').addEventListener('blur',flushContent);
 /* 인강 진도판에서 고르기 */
 S.lp=null;
-function openLP(){if(!S.sopen)return;const src=srcDate(S.sopen);S.lp={date:src,base:src,term:0,sel:new Set()};$('#ov4').classList.add('on');renderLP()}
-function closeLP(){S.lp=null;$('#ov4').classList.remove('on')}
+function openLP(){if(!S.sopen)return;const src=srcDate(S.sopen);S.lp={date:src,base:src,term:0,sel:new Set(),mon:src.slice(0,7)};$('#ov4').classList.add('on');pushOv('lp');renderLP()}
+function closeLP(){uiClose('lp')}
+function closeLPNow(){S.lp=null;$('#ov4').classList.remove('on')}
 function lpItems(){const L=S.lp;return [...S.plans.values()].filter(p=>p.date===L.date&&(!L.term||p.term===L.term)).sort((a,b)=>a.term-b.term||a.createdAt-b.createdAt)}
 function renderLP(){
   const L=S.lp;if(!L)return;
   $('#lpTitle').innerHTML='인강 진도판에서 고르기<small>'+esc(shortD(S.sopen))+' 스터디에 넣을 항목</small>';
-  if(document.activeElement!==$('#lpDate'))$('#lpDate').value=L.date;
-  $('#lpHint').textContent=L.date===L.base?shortD(L.date)+' 인강 (짝 스터디 규칙에 맞는 날)':shortD(L.date)+' 인강 · 기본은 '+shortD(L.base);
+  const[yy,mm]=L.mon.split('-').map(Number);$('#lpMon').textContent=yy+'년 '+mm+'월';
+  const first=new Date(yy,mm-1,1).getDay(),nd=new Date(yy,mm,0).getDate(),all=[...S.plans.values()].filter(p=>!L.term||p.term===L.term);
+  let ch=DOWS.split('').map(d=>`<span class="dw">${d}</span>`).join('');for(let i=0;i<first;i++)ch+='<span class="e"></span>';
+  for(let d=1;d<=nd;d++){const ds=ymd(yy,mm,d),its=all.filter(p=>p.date===ds).sort((a,b)=>a.term-b.term||a.createdAt-b.createdAt);
+    ch+=`<button type="button" data-lpd="${ds}" class="${ds===L.date?'cur':''}${ds===L.base?' base':''}" aria-label="${mm}월 ${d}일 인강 ${its.length}개${ds===L.base?', 기본 날짜':''}"><span class="d"><b>${d}</b>${its.length?'<i>'+its.length+'</i>':''}</span>${its.slice(0,2).map(p=>`<span class="c${L.sel.has(p.id)?' on':''}" style="--h:${hue(p.subject)}">${esc(p.subject)}</span>`).join('')}${its.length>2?'<span class="mo">+'+(its.length-2)+'</span>':''}</button>`}
+  $('#lpCal').innerHTML=ch;
+  $('#lpHint').textContent=shortD(L.date)+' 인강'+(L.date===L.base?' · 짝 스터디 규칙에 맞는 날':' · 기본은 '+shortD(L.base));
   $('#lpTerm').innerHTML=[0,1,2,3].map(t=>`<button type="button" data-lpt="${t}" aria-pressed="${L.term===t}">${t?t+'텀':'전체'}</button>`).join('');
   const its=lpItems();for(const id of[...L.sel])if(!S.plans.has(id))L.sel.delete(id);
   $('#lpList').innerHTML=its.length?its.map(p=>`<label style="--h:${hue(p.subject)}"><input type="checkbox" data-lp="${esc(p.id)}" ${L.sel.has(p.id)?'checked':''}><span><b>${esc(p.subject)}</b> ${esc(p.range)}</span><small>${p.term}텀</small></label>`).join(''):'<p class="sdnote">이날 인강 진도판에 배치된 항목이 없습니다. 위에서 날짜를 바꿔 보세요.</p>';
@@ -724,9 +749,9 @@ function renderLP(){
 $('#sdLoad').onclick=openLP;
 $('#lpClose').onclick=closeLP;
 $('#ov4').addEventListener('click',e=>{if(e.target.id==='ov4')closeLP()});
-$('#lpPrev').onclick=()=>{S.lp.date=addDays(S.lp.date,-1);renderLP()};
-$('#lpNext').onclick=()=>{S.lp.date=addDays(S.lp.date,1);renderLP()};
-$('#lpDate').addEventListener('change',e=>{if(DATE_RE.test(e.target.value)){S.lp.date=e.target.value;renderLP()}});
+function lpMon(k){const[y,m]=S.lp.mon.split('-').map(Number),t=new Date(y,m-1+k,1);S.lp.mon=t.getFullYear()+'-'+pad(t.getMonth()+1);renderLP()}
+$('#lpPrev').onclick=()=>lpMon(-1);$('#lpNext').onclick=()=>lpMon(1);
+$('#lpCal').addEventListener('click',e=>{const b=e.target.closest('[data-lpd]');if(b){S.lp.date=b.dataset.lpd;renderLP()}});
 $('#lpTerm').addEventListener('click',e=>{const b=e.target.closest('[data-lpt]');if(b){S.lp.term=+b.dataset.lpt;renderLP()}});
 $('#lpList').addEventListener('change',e=>{const id=e.target.dataset.lp;if(!id)return;if(e.target.checked)S.lp.sel.add(id);else S.lp.sel.delete(id);renderLP()});
 $('#lpAll').onclick=()=>{const its=lpItems(),all=its.every(p=>S.lp.sel.has(p.id));for(const p of its){if(all)S.lp.sel.delete(p.id);else S.lp.sel.add(p.id)}renderLP()};
@@ -740,27 +765,15 @@ $('#lpAdd').onclick=()=>{
 document.querySelector('.attme').addEventListener('click',e=>{const b=e.target.closest('[data-att]');if(!b||!S.sopen)return;if(!needName())return;
   if(!db){toast('저장소에 연결되지 않아 저장할 수 없습니다.','warn');return}const n=myName(),cur=sess(S.sopen).att[n],v=b.dataset.att;ops.sSet(S.sopen,{att:{[n]:cur===v?db.deleteField():v}})});
 
-/* 짝 고르기 */
-function openPick(ds,k){const s=sess(ds);if(s.st!=='on')return;S.pick={ds,k,sel:[...s['p'+k]]};$('#ov3').classList.add('on');renderPick()}
-function closePick(){S.pick=null;$('#ov3').classList.remove('on')}
-function renderPick(){
-  if(!S.pick)return;const{ds,k,sel}=S.pick,s=sess(ds),other=s.st==='on'?s['p'+(3-k)]:[];
-  $('#pkTitle').innerHTML=esc(shortD(ds))+` · 짝 ${k}<small>두 명을 고르면 바로 저장됩니다</small>`;
-  $('#pkList').innerHTML=MEMBERS.length?MEMBERS.map(n=>{const inO=other.includes(n)&&!sel.includes(n);return `<button type="button" data-pk="${esc(n)}" aria-pressed="${sel.includes(n)}" ${inO?'disabled':''}>${esc(n)}${inO?'<small>짝 '+(3-k)+'</small>':''}</button>`}).join(''):'<p class="sdnote">멤버 목록을 불러오는 중입니다.</p>';
-}
-$('#pkClose').onclick=closePick;
-$('#ov3').addEventListener('click',e=>{if(e.target.id==='ov3')closePick()});
-$('#pkClear').onclick=()=>{const{ds,k}=S.pick;ops.sSet(ds,{['pair'+k]:[]});closePick()};
-$('#pkList').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b||!S.pick)return;const n=b.dataset.pk,P=S.pick;
-  P.sel=P.sel.includes(n)?P.sel.filter(x=>x!==n):P.sel.concat(n).slice(-2);renderPick();
-  if(P.sel.length===2){const s=sess(P.ds),other=s['p'+(3-P.k)],data={['pair'+P.k]:P.sel};
-    if(!other.length&&MEMBERS.length===4)data['pair'+(3-P.k)]=MEMBERS.filter(x=>!P.sel.includes(x));
-    ops.sSet(P.ds,data);setTimeout(closePick,150)}});
-
-$('#sGrid').addEventListener('click',e=>{const sl=e.target.closest('[data-slot]');if(sl){const[ds,k]=sl.dataset.slot.split('|');openPick(ds,+k);return}
+$('#sGrid').addEventListener('click',e=>{
   const c=e.target.closest('.scell[data-sdate]');if(c&&!c.classList.contains('out'))openSDay(c.dataset.sdate)});
 $('#sGrid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.scell[data-sdate]')){e.preventDefault();e.target.click()}});
-$('#sdPairs').addEventListener('click',e=>{const sl=e.target.closest('[data-slot]');if(sl){const[ds,k]=sl.dataset.slot.split('|');openPick(ds,+k)}});
+$('#sdPairs').addEventListener('click',e=>{const ds=S.sopen;if(!ds)return;const s=sess(ds);if(s.st!=='on')return;
+  const c=e.target.closest('[data-pclear]');if(c){ops.sSet(ds,{['pair'+c.dataset.pclear]:[]});return}
+  const b=e.target.closest('[data-pp]');if(!b||b.disabled)return;const k=+b.dataset.pp,n=b.dataset.n,cur=s['p'+k];
+  const sel=cur.includes(n)?cur.filter(x=>x!==n):cur.concat(n).slice(-2),data={['pair'+k]:sel};
+  if(sel.length===2&&!s['p'+(3-k)].length&&MEMBERS.length===4)data['pair'+(3-k)]=MEMBERS.filter(x=>!sel.includes(x));
+  ops.sSet(ds,data)});
 $('#sMonths').addEventListener('click',e=>{const b=e.target.closest('[data-sym]');if(b){S.smonth=b.dataset.sym;renderStudy()}});
 function sStep(dir){const{y,m,ms}=sCur(),i=ms.findIndex(([a,b])=>a===y&&b===m)+dir;if(ms[i]){S.smonth=ms[i][0]+'-'+ms[i][1];renderStudy()}}
 $('#sPrev').onclick=()=>sStep(-1);$('#sNext').onclick=()=>sStep(1);
@@ -770,23 +783,23 @@ $('#sDays').addEventListener('click',e=>{const b=e.target.closest('[data-dw]');i
 $('#sTime').addEventListener('change',e=>{if(!/^\d\d:\d\d$/.test(e.target.value))return;if(db&&!loaded.sset){toast('기본 일정을 아직 불러오는 중입니다.','warn');return}S.sset={...S.sset,time:e.target.value};render();ops.setSset(S.sset)});
 
 /* 홈 */
-function renderHome(){
-  $('#hToday').textContent='오늘 '+longDate(TODAY)+(myName()?' · '+myName():'');
-  const ps=[...S.plans.values()].filter(p=>p.term===S.term),n=ps.length,m=ps.filter(isMine).length,td=ps.filter(p=>p.date===TODAY);
-  $('#hJ').textContent=myName()?`${S.term}텀 내 완료 ${m} / ${n}`+(td.length?` · 오늘 인강 ${td.length}개`:''):'인강 범위를 날짜에 배치하고 각자 완료를 체크해요.';
-  let nx=null;for(let i=0;i<21;i++){const d=addDays(TODAY,i),s=sess(d);if(s.st==='on'){nx=[d,s];break}}
-  $('#hS').textContent=nx?`다음 스터디 ${nx[0]===TODAY?'오늘':shortD(nx[0])} ${nx[1].time} · ${pairTxt(nx[1].p1,'·')||'짝 미정'} / ${pairTxt(nx[1].p2,'·')||'짝 미정'}`:'짝 스터디 일정과 내용, 참석을 관리해요.';
-}
 
 /* 화면 이동 */
-function setView(){const v=location.hash.slice(1),view=v==='jindo'||v==='study'?v:'home';document.body.dataset.view=view;
-  document.querySelectorAll('.secnav [data-go]').forEach(b=>{if(b.dataset.go===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  if(view!=='jindo'&&S.sel){S.sel=null;renderCards();renderCal()}if(view!=='study'){if(S.lp)closeLP();if(S.sopen)closeSDay();if(S.pick)closePick()}if(view!=='jindo'&&S.open)closeDay();window.scrollTo(0,0)}
-addEventListener('hashchange',setView);
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)location.hash=g.dataset.go});
-$('#homeBtn').onclick=()=>{location.hash=''};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.lp)closeLP();else if(S.pick)closePick();else if(S.sopen)closeSDay()}});
-setView();
+Object.assign(CLOSERS,{day:closeDayNow,sday:closeSDayNow,lp:closeLPNow,sel:()=>{S.sel=null;renderCards();renderCal()},gate:()=>$('#gate').classList.remove('on')});
+function setSel(id){if(id){const was=S.sel;S.sel=id;if(!was)pushOv('sel');renderCards();renderCal()}else if(S.sel)uiClose('sel')}
+function setView(v){const view=v==='study'?'study':'jindo';
+  if(S.sel)setSel(null);if(S.lp)closeLP();if(S.sopen)closeSDay();if(S.open)closeDay();
+  document.body.dataset.view=view;store.set('jindo-view',view);
+  try{history.replaceState(history.state,'','#'+view)}catch(e){}
+  document.querySelectorAll('.secnav [data-go]').forEach(b=>{if(b.dataset.go===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&document.body.dataset.view!==g.dataset.go)setView(g.dataset.go)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.lp)closeLP();else if(S.sopen)closeSDay()}});
+setView(location.hash.slice(1)||store.get('jindo-view'));
+
+/* 첫 화면 */
+function hideSplash(){const s=$('#splash');if(s.classList.contains('hide'))return;s.classList.add('hide');setTimeout(()=>{s.hidden=true},400)}
+$('#splash').addEventListener('click',hideSplash);
+$('#splash').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hideSplash()}});
 
 render();
 
@@ -805,9 +818,10 @@ const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
 async function roomId(code){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('jindo:'+code));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 
 /* 스터디 암호 입력 */
-function showGate(msg){$('#gCode').value=store.get('jindo-code')||'';$('#gName').innerHTML=opts(myName());$('#gName').closest('label').hidden=!MEMBERS.length;$('#gMsg').textContent=msg||'';$('#gate').classList.add('on');setTimeout(()=>$('#gCode').focus(),50)}
-$('#gateForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#gCode').value.trim(),n=$('#gName').value;if(c.length<6){$('#gMsg').textContent='암호는 6자 이상이어야 합니다.';return}const changed=c!==store.get('jindo-code');if(!changed&&MEMBERS.length&&!n){$('#gMsg').textContent='내 이름을 골라 주세요.';return}if(n&&!changed){NAME=n;store.set('jindo-name',n);me.value=n;render()}store.set('jindo-code',c);$('#gate').classList.remove('on');if(changed||db===null)location.reload()});
-$('#roomBtn').onclick=()=>showGate('다른 암호를 넣으면 그 스터디의 진도판으로 바뀝니다.');
+function showGate(msg,optional){$('#gClose').hidden=!optional;if(optional&&!$('#gate').classList.contains('on'))pushOv('gate');$('#gCode').value=store.get('jindo-code')||'';$('#gName').innerHTML=opts(myName());$('#gName').closest('label').hidden=!MEMBERS.length;$('#gMsg').textContent=msg||'';$('#gate').classList.add('on');setTimeout(()=>$('#gCode').focus(),50)}
+$('#gateForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#gCode').value.trim(),n=$('#gName').value;if(c.length<6){$('#gMsg').textContent='암호는 6자 이상이어야 합니다.';return}const changed=c!==store.get('jindo-code');if(!changed&&MEMBERS.length&&!n){$('#gMsg').textContent='내 이름을 골라 주세요.';return}if(n&&!changed){NAME=n;store.set('jindo-name',n);me.value=n;render()}store.set('jindo-code',c);if(changed||db===null){location.reload();return}if(OV.includes('gate'))uiClose('gate');else $('#gate').classList.remove('on')});
+$('#roomBtn').onclick=()=>showGate('다른 암호를 넣으면 그 스터디의 진도판으로 바뀝니다.',true);
+$('#gClose').onclick=()=>uiClose('gate');
 
 (async()=>{
   const code=store.get('jindo-code');
