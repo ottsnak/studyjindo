@@ -1,6 +1,6 @@
 // 인강 진도판 — 오프라인에서도 앱 화면이 뜨게 해 주는 파일
 // 앱을 고쳐서 다시 올릴 때는 아래 버전 숫자를 하나 올려 주세요.
-const VERSION = 'jindo-v1';
+const VERSION = 'jindo-v2';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
