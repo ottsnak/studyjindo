@@ -189,7 +189,7 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy{display:
     <p>1·2·3텀 공통 목록입니다. 카드를 달력 날짜로 끌어 놓거나, 카드를 누른 뒤 날짜를 누르면 지금 보는 텀에 배치됩니다.</p>
     <form class="cform" id="cardForm" autocomplete="off">
       <input id="cSub" placeholder="과목 (예: 국어)" list="subs" maxlength="30" aria-label="카드 과목">
-      <input id="cRange" placeholder="범위 (예: 3~5강)" maxlength="40" aria-label="카드 범위">
+      <input id="cRange" placeholder="범위 (선택, 예: 3~5강)" maxlength="40" aria-label="카드 범위">
       <button class="btn pri" type="submit">카드 만들기</button>
     </form>
     <div class="chead"><span id="cardCount"></span><button type="button" id="cardWipe" hidden>카드 모두 삭제</button></div>
@@ -349,7 +349,7 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy{display:
       <section><h4>직접 추가</h4>
         <form class="aform" id="addForm" autocomplete="off">
           <input id="fSub" placeholder="과목" list="subs" maxlength="30" aria-label="과목">
-          <input id="fRange" placeholder="범위 (예: p.12–45)" maxlength="40" aria-label="범위">
+          <input id="fRange" placeholder="범위 (선택, 예: p.12–45)" maxlength="40" aria-label="범위">
           <button class="btn pri" type="submit">추가</button>
         </form>
       </section>
@@ -563,7 +563,7 @@ function renderCal(){
   for(let i=0;i<first;i++)h+='<div class="cell blank" aria-hidden="true"></div>';
   for(let d=1;d<=days;d++){
     const ds=ymd(y,m,d),inr=inTerm(ds),items=plansOn(S.term,ds),wd=(first+d-1)%7;
-    const chips=items.slice(0,3).map(p=>`<span class="chip${isMine(p)?' done':''}" draggable="true" data-plan="${esc(p.id)}" style="--h:${hue(p.subject)}" title="${esc(p.subject+' '+p.range+' · '+doneCount(p)+'/'+MEMBERS.length+'명 완료')}"><b>${esc(p.subject)}</b> ${esc(p.range)}${doneCount(p)?'<i class="c">'+doneCount(p)+'/'+MEMBERS.length+'</i>':''}</span>`).join('');
+    const chips=items.slice(0,3).map(p=>`<span class="chip${isMine(p)?' done':''}" draggable="true" data-plan="${esc(p.id)}" style="--h:${hue(p.subject)}" title="${esc((p.subject+' '+p.range).trim()+' · '+doneCount(p)+'/'+MEMBERS.length+'명 완료')}"><b>${esc(p.subject)}</b> ${esc(p.range)}${doneCount(p)?'<i class="c">'+doneCount(p)+'/'+MEMBERS.length+'</i>':''}</span>`).join('');
     const more=items.length>3?`<span class="more">+${items.length-3}</span>`:'';
     const lbl=m+'월 '+d+'일'+(items.length?', 계획 '+items.length+'개':'')+(inr?'':', 텀 기간 밖');
     h+=`<div class="cell${inr?'':' out'}${ds===TODAY?' today':''}${wd===0?' sun':''}${S.sel&&inr?' pick':''}" data-date="${ds}" ${inr?'tabindex="0" role="button"':''} aria-label="${esc(lbl)}"><span class="n">${d}</span>${chips}${more}</div>`;
@@ -585,7 +585,7 @@ function renderDay(){
   if(!S.open)return;
   $('#sTitle').innerHTML=esc(longDate(S.open))+`<small>${S.term}텀 계획</small>`;
   const list=$('#dayList');
-  if(S.editing&&list.contains(document.activeElement)&&S.plans.has(S.editing))return;/* 수정 중인 입력칸은 그대로 둠 */
+  if(S.editing&&S.plans.has(S.editing)&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#dayList .item.edit'))return;/* 수정 중인 입력칸은 그대로 둠 */
   const items=plansOn(S.term,S.open),t=S.terms[S.term];
   list.innerHTML=items.length?items.map(p=>{
     if(S.editing===p.id)return `<div class="item edit" style="--h:${hue(p.subject)}" data-id="${esc(p.id)}"><div class="efields"><input class="es" value="${esc(p.subject)}" list="subs" maxlength="30" aria-label="과목"><input class="er" value="${esc(p.range)}" maxlength="40" aria-label="범위"><input class="ed" type="date" value="${esc(p.date)}" min="${t.start}" max="${t.end}" aria-label="날짜"></div><div class="ebtns"><button type="button" class="btn ghost" data-act="cancel">취소</button><button type="button" class="btn pri" data-act="save">저장</button></div></div>`;
@@ -603,7 +603,7 @@ function place(cardId,ds){
   const c=S.cards.get(cardId);if(!c)return;
   if(!inTerm(ds)){toast(S.term+'텀 기간 밖의 날짜에는 배치할 수 없습니다.','warn');return}
   ops.addPlan({term:S.term,date:ds,subject:c.subject,range:c.range,cardId,doneMap:{},createdBy:myName(),createdAt:Date.now()});
-  toast(longDate(ds)+'에 ‘'+c.subject+' '+c.range+'’ 배치');
+  toast(longDate(ds)+'에 ‘'+(c.subject+' '+c.range).trim()+'’ 배치');
 }
 function move(pid,ds){
   const p=S.plans.get(pid);if(!p||p.date===ds)return;
@@ -637,7 +637,7 @@ grid.addEventListener('dragover',e=>{const c=e.target.closest('.cell[data-date]'
 grid.addEventListener('dragleave',e=>{const c=e.target.closest('.cell');if(c&&!c.contains(e.relatedTarget))c.classList.remove('over')});
 grid.addEventListener('drop',e=>{const c=e.target.closest('.cell[data-date]');if(!drag||!c)return;e.preventDefault();c.classList.remove('over');const d=drag;drag=null;if(d.card)place(d.card,c.dataset.date);else move(d.plan,c.dataset.date)});
 
-$('#cardForm').addEventListener('submit',async e=>{e.preventDefault();const s=$('#cSub').value.trim(),r=$('#cRange').value.trim();if(!s||!r){toast('카드의 과목과 범위를 모두 입력해 주세요.','warn');return}if(await ops.addCard({subject:s,range:r,createdBy:myName(),createdAt:Date.now()})){$('#cRange').value='';$('#cRange').focus()}});
+$('#cardForm').addEventListener('submit',async e=>{e.preventDefault();const s=$('#cSub').value.trim(),r=$('#cRange').value.trim();if(!s){toast('카드의 과목을 입력해 주세요. 범위는 비워 둬도 됩니다.','warn');return}if(await ops.addCard({subject:s,range:r,createdBy:myName(),createdAt:Date.now()})){$('#cRange').value='';$('#cRange').focus()}});
 let armT;function arm(k){S.armed=k;clearTimeout(armT);armT=setTimeout(()=>{S.armed=null;renderCards();renderDay()},3500)}
 $('#cardList').addEventListener('click',e=>{
   const x=e.target.closest('[data-delcard]');
@@ -656,17 +656,17 @@ function closeDayNow(){S.open=null;S.editing=null;$('#ov').classList.remove('on'
 $('#sClose').onclick=closeDay;
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDay()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.open)closeDay();else if(S.sel)setSel(null)}});
-$('#addForm').addEventListener('submit',async e=>{e.preventDefault();const s=$('#fSub').value.trim(),r=$('#fRange').value.trim();if(!s||!r){toast('과목과 범위를 모두 입력해 주세요.','warn');return}if(await ops.addPlan({term:S.term,date:S.open,subject:s,range:r,cardId:'',doneMap:{},createdBy:myName(),createdAt:Date.now()})){$('#fRange').value='';$('#fRange').focus()}});
+$('#addForm').addEventListener('submit',async e=>{e.preventDefault();const s=$('#fSub').value.trim(),r=$('#fRange').value.trim();if(!s){toast('과목을 입력해 주세요. 범위는 비워 둬도 됩니다.','warn');return}if(await ops.addPlan({term:S.term,date:S.open,subject:s,range:r,cardId:'',doneMap:{},createdBy:myName(),createdAt:Date.now()})){$('#fRange').value='';$('#fRange').focus()}});
 $('#dayCards').addEventListener('click',e=>{const b=e.target.closest('[data-qcard]');if(b&&S.open)place(b.dataset.qcard,S.open)});
 $('#dayList').addEventListener('change',e=>{if(e.target.dataset.act!=='done')return;const id=e.target.closest('.item').dataset.id;if(!needName()){e.target.checked=!e.target.checked;return}ops.toggleDone(id,e.target.checked)});
 $('#dayList').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-act]');if(!b)return;const row=b.closest('.item'),id=row.dataset.id,a=b.dataset.act;
-  if(a==='edit'){S.editing=id;renderDay();const f=row.parentNode.querySelector('.item.edit .es');if(f)f.focus()}
+  if(a==='edit'){S.editing=id;renderDay();const f=$('#dayList .item.edit .es');if(f)f.focus()}
   else if(a==='cancel'){S.editing=null;renderDay()}
   else if(a==='del'){if(S.armed==='p'+id){S.armed=null;ops.delPlan(id)}else{arm('p'+id);renderDay()}}
   else if(a==='save'){
     const s=row.querySelector('.es').value.trim(),r=row.querySelector('.er').value.trim(),d=row.querySelector('.ed').value;
-    if(!s||!r){toast('과목과 범위를 비워 둘 수 없습니다.','warn');return}
+    if(!s){toast('과목은 비워 둘 수 없습니다.','warn');return}
     if(!DATE_RE.test(d)||!inTerm(d)){toast(S.term+'텀 기간 안의 날짜를 골라 주세요.','warn');return}
     S.editing=null;renderDay();await ops.updPlan(id,{subject:s,range:r,date:d});
   }
@@ -787,7 +787,7 @@ $('#lpAll').onclick=()=>{const its=lpItems(),all=its.every(p=>S.lp.sel.has(p.id)
 $('#lpAdd').onclick=()=>{
   const ps=[...S.lp.sel].map(id=>S.plans.get(id)).filter(Boolean).sort((a,b)=>a.date.localeCompare(b.date)||a.term-b.term||a.createdAt-b.createdAt);if(!ps.length)return;
   const ta=$('#sdContent'),have=new Set(ta.value.split('\n').map(s=>s.trim()).filter(Boolean)),add=[];
-  for(const p of ps){const line=p.subject+' '+p.range;if(!have.has(line)){have.add(line);add.push(line)}}
+  for(const p of ps){const line=(p.subject+' '+p.range).trim();if(!have.has(line)){have.add(line);add.push(line)}}
   if(!add.length){toast('고른 항목이 이미 스터디 내용에 들어 있습니다.','warn');closeLP();return}
   ta.value=(ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n':'')+add.join('\n');cDirty=true;flushContent();closeLP();renderSDay();toast(add.length+'개 항목을 스터디 내용에 넣었습니다.');
 };
