@@ -145,9 +145,10 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy{display:
 .more{font-size:13px;color:var(--mute);padding-inline-start:4px}
 @media(max-width:600px){
   .cell{min-height:62px;padding:4px 3px}
-  .cell .chip{font-size:0;height:6px;padding:0;border:0;border-radius:3px;background:hsl(var(--h) 65% 55%)}
-  .cell .chip.done{opacity:.35;text-decoration:none}
-  .cell .chip .c{display:none}
+  .cell .chip{font-size:11px;line-height:1.25;max-height:2.5em;overflow:hidden;padding:0 2px 0 3px;border-inline-start-width:2px;border-radius:4px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-overflow:clip}
+  .cell .chip b{font-weight:600}
+  .cell .chip .cr,.cell .chip .c{display:none}
+  .cell .chip.done{opacity:.5}
   .more{font-size:13px;padding:0}
   .cell.today .n{width:22px;height:22px;font-size:13px}
 }
@@ -432,7 +433,7 @@ textarea{font:inherit;font-size:16px;width:100%;min-height:110px;border:1px soli
 .lpcal button.base .d b{background:var(--navy);color:#fff;border-radius:99px;padding:0 6px}
 :root:not([data-theme=light]) .lpcal button.base .d b{background:light-dark(var(--navy),#e9edf7);color:light-dark(#fff,#111a33)}
 .lpcal button:focus-visible{outline:3px solid var(--coral);outline-offset:-3px}
-@media(max-width:600px){.lpcal button{min-height:52px;padding:3px 2px}.lpcal button .c{font-size:0;height:5px;padding:0;border:0;background:hsl(var(--h) 65% 55%)}.lpcal button .c.on{outline:0;background:var(--coral)}}
+@media(max-width:600px){.lpcal button{min-height:52px;padding:3px 2px}.lpcal button .c{font-size:10px;padding:1px 2px;border-inline-start-width:2px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
 .lpterm{display:flex;gap:6px;flex-wrap:wrap}
 .lpterm button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:15px}
 .lpterm button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -563,7 +564,7 @@ function renderCal(){
   for(let i=0;i<first;i++)h+='<div class="cell blank" aria-hidden="true"></div>';
   for(let d=1;d<=days;d++){
     const ds=ymd(y,m,d),inr=inTerm(ds),items=plansOn(S.term,ds),wd=(first+d-1)%7;
-    const chips=items.slice(0,3).map(p=>`<span class="chip${isMine(p)?' done':''}" draggable="true" data-plan="${esc(p.id)}" style="--h:${hue(p.subject)}" title="${esc((p.subject+' '+p.range).trim()+' · '+doneCount(p)+'/'+MEMBERS.length+'명 완료')}"><b>${esc(p.subject)}</b> ${esc(p.range)}${doneCount(p)?'<i class="c">'+doneCount(p)+'/'+MEMBERS.length+'</i>':''}</span>`).join('');
+    const chips=items.slice(0,3).map(p=>`<span class="chip${isMine(p)?' done':''}" draggable="true" data-plan="${esc(p.id)}" style="--h:${hue(p.subject)}" title="${esc((p.subject+' '+p.range).trim()+' · '+doneCount(p)+'/'+MEMBERS.length+'명 완료')}"><b>${esc(p.subject)}</b><span class="cr"> ${esc(p.range)}</span>${doneCount(p)?'<i class="c">'+doneCount(p)+'/'+MEMBERS.length+'</i>':''}</span>`).join('');
     const more=items.length>3?`<span class="more">+${items.length-3}</span>`:'';
     const lbl=m+'월 '+d+'일'+(items.length?', 계획 '+items.length+'개':'')+(inr?'':', 텀 기간 밖');
     h+=`<div class="cell${inr?'':' out'}${ds===TODAY?' today':''}${wd===0?' sun':''}${S.sel&&inr?' pick':''}" data-date="${ds}" ${inr?'tabindex="0" role="button"':''} aria-label="${esc(lbl)}"><span class="n">${d}</span>${chips}${more}</div>`;
