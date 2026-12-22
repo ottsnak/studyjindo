@@ -67,10 +67,11 @@ select{font-size:16px;border:1px solid var(--line);background:var(--card);border
 .secnav{display:flex;gap:6px;margin-top:12px}
 .secnav button{flex:1 1 0;min-height:44px;border-radius:12px;border:1px solid #3a4d7a;background:transparent;color:#cdd6ee;font-weight:600}
 .secnav button[aria-current=page]{background:var(--coral);border-color:var(--coral);color:#fff}
-body[data-view=home] .secnav,body[data-view=home] .tabs,body[data-view=study] .tabs,body[data-view=all] .tabs,body[data-view=drive] .tabs{display:none}
-body[data-view=home] header,body[data-view=study] header,body[data-view=all] header,body[data-view=drive] header{padding-bottom:14px}
-@media(max-width:480px){.secnav{gap:4px}.secnav button{padding:4px 2px;font-size:14px;line-height:1.25;word-break:keep-all}}
-body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not([data-view=all]) #vAll,body:not([data-view=drive]) #vDrive{display:none}
+body[data-view=home] .secnav,body[data-view=home] .tabs,body[data-view=study] .tabs,body[data-view=all] .tabs,body[data-view=drive] .tabs,body[data-view=board] .tabs{display:none}
+body[data-view=home] header,body[data-view=study] header,body[data-view=all] header,body[data-view=drive] header,body[data-view=board] header{padding-bottom:14px}
+#goBoard{position:relative}#goBoard.new::after{content:'';position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#FF6B5A;box-shadow:0 0 0 2px var(--hd)}
+@media(max-width:480px){.secnav{gap:4px}.secnav button{padding:4px 1px;font-size:14px;line-height:1.25;word-break:keep-all;letter-spacing:-.3px;min-width:0}}
+body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not([data-view=all]) #vAll,body:not([data-view=drive]) #vDrive,body:not([data-view=board]) #vBoard{display:none}
 </style>
 <header>
   <div class="wrap">
@@ -83,7 +84,7 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not
         <button type="button" class="lnk" id="roomBtn">스터디 암호</button>
       </div>
     </div>
-    <nav class="secnav" aria-label="화면 이동"><button type="button" data-go="jindo">인강 진도판</button><button type="button" data-go="study">스터디 계획표</button><button type="button" data-go="drive" id="goDrive" hidden>드라이브</button><button type="button" data-go="all" id="goAll" hidden>플래너</button></nav>
+    <nav class="secnav" aria-label="화면 이동"><button type="button" data-go="jindo">인강 진도판</button><button type="button" data-go="study">스터디 계획표</button><button type="button" data-go="board" id="goBoard">게시판</button><button type="button" data-go="drive" id="goDrive" hidden>드라이브</button><button type="button" data-go="all" id="goAll" hidden>플래너</button></nav>
     <div class="tabs" role="tablist" id="tabs"></div>
   </div>
 </header>
@@ -302,6 +303,34 @@ button.flr svg{width:24px;height:24px;fill:var(--coral)}button.flr i{font-style:
 details.dvc{margin-top:24px;color:var(--mute);font-size:14px}details.dvc summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 </style>
 <input type="file" id="flFile" multiple hidden>
+<style>
+.bdh{display:flex;align-items:center;gap:8px;margin-bottom:12px}.bdh h2{flex:1}
+.bdl{display:grid;gap:8px}
+.bdi{font:inherit;color:inherit;text-align:start;width:100%;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);display:block}
+.bdi.pin{background:var(--surf)}
+.bdi b{font-size:17px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.bdi p{margin:4px 0 0;font-size:15px;color:var(--mute);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.bdi small,.bdm{display:block;margin-top:6px;font-size:13px;color:var(--mute)}
+.bdc{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:1px 7px;margin-inline-end:6px;background:var(--coral);color:#fff;vertical-align:2px}.bdc.n{background:none;color:var(--coralInk);padding:0}
+.bdt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.6;margin:0}.bdt a,.bdr p a{color:inherit;text-decoration:underline}
+.bdr{border-top:1px solid var(--line);padding:10px 0}.bdr>div{display:flex;align-items:center;gap:8px;font-size:14px}.bdr>div span{color:var(--mute);flex:1;font-size:13px}.bdr p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
+.bdr button{border:0;background:none;color:var(--mute);min-height:36px;font-size:13px;padding:0 4px}
+.bdf{display:grid;gap:12px}.bdf label{display:grid;gap:6px;font-size:14px;color:var(--mute)}.bdf input:not([type=checkbox]),.bdf textarea,#bcIn{width:100%;box-sizing:border-box;font-size:16px}.bdf label.ck{display:flex;align-items:center;gap:10px;min-height:44px;color:inherit;font-size:16px}.bdf .ck input{width:22px;height:22px;accent-color:var(--coral)}
+</style>
+<div id="vBoard" class="wrap dv">
+  <div class="bdh"><h2>게시판</h2><button type="button" class="btn pri" id="bdNew">글쓰기</button></div>
+  <div class="bdl" id="bdList"></div>
+  <button type="button" class="btn" id="bdMore" style="margin-top:12px" hidden>지난 글 더 보기</button>
+</div>
+<div class="ov" id="ov7"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bpTitle">
+  <div class="shd"><h3 id="bpTitle"></h3><button id="bpClose" aria-label="닫기">✕</button></div>
+  <div class="sbody"><section><div id="bpBody"></div><div class="sdrow" id="bpAct" style="margin-top:12px"></div></section>
+    <section><h4 id="bcHead">댓글</h4><div id="bcList"></div><div style="display:grid;gap:8px;margin-top:8px"><textarea id="bcIn" rows="2" maxlength="1000" placeholder="댓글 쓰기" aria-label="댓글"></textarea><div><button type="button" class="btn pri" id="bcAdd">댓글 올리기</button></div></div></section></div>
+</div></div>
+<div class="ov" id="ov8"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bwHead">
+  <div class="shd"><h3 id="bwHead">글쓰기</h3><button id="bwClose" aria-label="닫기">✕</button></div>
+  <div class="sbody"><div class="bdf"><label>제목<input id="bwT" maxlength="100"></label><label>내용<textarea id="bwB" rows="9" maxlength="5000"></textarea></label><label class="ck"><input type="checkbox" id="bwP">공지로 맨 위에 고정</label><div><button type="button" class="btn pri" id="bwSave">올리기</button></div></div></div>
+</div></div>
 <div id="vDrive" class="wrap dv">
   <div id="flMain" hidden>
     <div class="dvh"><button type="button" class="up" id="flUpDir" aria-label="위 폴더로" hidden>‹</button><h2 id="flName">드라이브</h2></div>
@@ -963,6 +992,53 @@ $('#sDays').addEventListener('click',e=>{const b=e.target.closest('[data-dw]');i
   S.sset={...S.sset,days};render();ops.setSset(S.sset)});
 $('#sTime').addEventListener('change',e=>{if(!/^\d\d:\d\d$/.test(e.target.value))return;if(db&&!loaded.sset){toast('기본 일정을 아직 불러오는 중입니다.','warn');return}S.sset={...S.sset,time:e.target.value};render();ops.setSset(S.sset)});
 
+/* ===== 게시판 (settings/post-*, 새 글 알림용 settings/board) ===== */
+const BD={posts:[],F:null,lim:30,sub:null,ready:false,err:'',last:0,by:'',mark:null,id:null,edit:null,arm:null,armT:0};
+const bdRoomKey=()=>'jindo-bseen-'+(db?db.room.slice(0,8):'');
+const bdWhen=t=>{const d=new Date(t),n=new Date(),hm=d.getHours()+':'+pad(d.getMinutes());return d.toDateString()===n.toDateString()?'오늘 '+hm:(d.getFullYear()!==n.getFullYear()?d.getFullYear()+'.':'')+(d.getMonth()+1)+'.'+d.getDate()+' '+hm};
+const bdLink=s=>esc(s).replace(/https?:\/\/[^\s<]+/g,u=>{const m=u.match(/(?:[.,!?)\]]|&(?:quot|#39|gt|lt);)+$/),e=m?m[0]:'';u=e?u.slice(0,-e.length):u;return `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>${e}`});
+function bdClean(id,x){const c=x.c&&typeof x.c==='object'?Object.entries(x.c).filter(([,v])=>v&&typeof v==='object').map(([k,v])=>({k,by:str(v.by,20),t:str(v.t,1000),at:+v.at||0})).sort((a,b)=>a.at-b.at):[];
+  const p={id,pin:id.startsWith('post-a'),title:str(x.title,100)||'제목 없음',body:str(x.body,5000),by:str(x.by,20),at:+x.at||0,ed:+x.ed||0,c,raw:x};const l=c[c.length-1];p.up=l?l.at:p.at;p.upBy=l?l.by:p.by;return p}
+function bdSub(){if(!BD.F||!db)return;if(BD.sub)BD.sub();const F=BD.F,id=F.documentId();
+  BD.sub=F.onSnapshot(F.query(F.collection(db.fs,'rooms',db.room,'settings'),F.where(id,'>=','post-'),F.where(id,'<','post.'),F.orderBy(id),F.limit(BD.lim)),{includeMetadataChanges:false},s=>{BD.posts=s.docs.map(d=>bdClean(d.id,d.data()||{}));BD.ready=true;BD.err='';renderBD()},e=>{BD.sub=null;BD.err='게시판을 불러오지 못했습니다. 앱을 다시 열어 주세요.';renderBD()})}
+function bdMeta(x){BD.last=x?+x.last||0:0;BD.by=x?str(x.by,20):'';bdDot()}
+function bdDot(){const on=document.body.dataset.view==='board',seen=+store.get(bdRoomKey())||0;if(on&&db&&BD.last>seen)store.set(bdRoomKey(),String(BD.last));
+  const n=!on&&BD.last>seen&&BD.by!==myName();$('#goBoard').classList.toggle('new',n);if(n)$('#goBoard').setAttribute('aria-label','게시판, 새 글 있음');else $('#goBoard').removeAttribute('aria-label')}
+function bdShow(){if(db){BD.mark=+store.get(bdRoomKey())||0;if(!BD.sub)bdSub()}bdDot();renderBD()}
+function renderBD(){if(document.body.dataset.view!=='board')return;const me=myName();
+  let h=BD.err?`<p class="flmsg">${esc(BD.err)}</p>`:'';if(!BD.ready)h+=BD.err?'':'<p class="anone">불러오는 중…</p>';else if(!BD.posts.length)h+='<p class="anone">아직 글이 없습니다. 첫 글을 남겨 보세요.</p>';
+  h+=BD.posts.map(p=>`<button type="button" class="bdi${p.pin?' pin':''}" data-bp="${esc(p.id)}">${p.pin?'<span class="bdc">공지</span>':''}<b>${esc(p.title)}</b>${p.body?`<p>${esc(p.body)}</p>`:''}<small>${BD.mark!==null&&p.up>BD.mark&&p.upBy!==me?`<span class="bdc n">${p.c.length&&p.at<=BD.mark?'새 댓글':'새 글'}</span>`:''}${esc(p.by)} · ${bdWhen(p.at)}${p.c.length?' · 댓글 '+p.c.length:''}</small></button>`).join('');
+  $('#bdList').innerHTML=h;$('#bdMore').hidden=!(BD.ready&&BD.posts.length>=BD.lim);renderBP()}
+function renderBP(){if(!BD.id)return;const p=BD.posts.find(x=>x.id===BD.id);if(!p){if(BD.ready&&OV.includes('bp')){toast('삭제된 글입니다.','warn');BD.id=null;uiClose('bp')}return}const me=myName();
+  $('#bpTitle').textContent=p.title;$('#bpBody').innerHTML=`${p.body?`<p class="bdt">${bdLink(p.body)}</p>`:''}<span class="bdm">${p.pin?'공지 · ':''}${esc(p.by)} · ${bdWhen(p.at)}${p.ed?' · 수정됨':''}</span>`;
+  $('#bpAct').innerHTML=me&&p.by===me?`<button type="button" class="btn" data-ba="edit">수정</button><button type="button" class="btn ghost" data-ba="del">${BD.arm==='post'?'한 번 더 누르면 삭제':'삭제'}</button>`:'';
+  $('#bcHead').textContent='댓글 '+p.c.length;$('#bcList').innerHTML=p.c.map(c=>`<div class="bdr"><div><b>${esc(c.by)}</b><span>${bdWhen(c.at)}</span>${me&&c.by===me?`<button type="button" data-bcd="${esc(c.k)}">${BD.arm===c.k?'삭제 확인':'삭제'}</button>`:''}</div><p>${bdLink(c.t)}</p></div>`).join('')}
+const bdArm=k=>{if(BD.arm===k){BD.arm=null;clearTimeout(BD.armT);return true}BD.arm=k;clearTimeout(BD.armT);BD.armT=setTimeout(()=>{BD.arm=null;renderBP()},3500);renderBP();return false};
+const bdRnd=()=>Math.random().toString(36).slice(2,8).padEnd(6,'0');
+const bdId=(pin,at)=>'post-'+(pin?'a':'b')+'-'+String(9999999999999-at).padStart(13,'0')+'-'+bdRnd();
+const bdTouch=b=>b.set(R('settings','board'),{last:Date.now(),by:myName()});
+const bdCan=()=>{if(!db){toast('아직 연결 중입니다. 잠시 후 다시 시도해 주세요.','warn');return false}return needName()};
+function openBP(id){BD.id=id;BD.arm=null;$('#bcIn').value='';$('#ov7').classList.add('on');pushOv('bp');renderBP();$('#ov7 .sbody').scrollTop=0;$('#bpClose').focus()}
+function openBW(p){if(!bdCan())return;BD.edit=p||null;let d={};if(!p)try{d=JSON.parse(store.get('jindo-bdraft')||'{}')||{}}catch(e){}
+  $('#bwHead').textContent=p?'글 수정':'글쓰기';$('#bwSave').textContent=p?'저장':'올리기';$('#bwT').value=p?p.title:str(d.t,100);$('#bwB').value=p?p.body:str(d.b,5000);$('#bwP').checked=!!(p&&p.pin);
+  $('#ov8').classList.add('on');pushOv('bw');$('#bwT').focus()}
+for(const s of['#bwT','#bwB'])$(s).addEventListener('input',()=>{if(!BD.edit)store.set('jindo-bdraft',JSON.stringify({t:$('#bwT').value,b:$('#bwB').value}))});
+$('#bwSave').onclick=()=>{if(!bdCan())return;const t=$('#bwT').value.trim(),body=$('#bwB').value.trim(),pin=$('#bwP').checked,e=BD.edit;if(!t){toast('제목을 적어 주세요.','warn');$('#bwT').focus();return}
+  if(e){const cur=BD.posts.find(x=>x.id===e.id);if(!cur){toast('이미 삭제된 글입니다.','warn');return}
+    if(cur.pin===pin)run('글 수정',()=>db.updateDoc(R('settings',cur.id),{title:t,body,ed:Date.now()}));
+    else{const id=bdId(pin,cur.at||Date.now());BD.id=null;run('글 수정',()=>{const b=db.writeBatch(db.fs);b.set(R('settings',id),{...cur.raw,title:t,body,ed:Date.now()});b.delete(R('settings',cur.id));return b.commit()});BD.id=id}}
+  else{const at=Date.now();run('글 올리기',()=>{const b=db.writeBatch(db.fs);b.set(R('settings',bdId(pin,at)),{title:t,body,by:myName(),at});bdTouch(b);return b.commit()});store.set('jindo-bdraft','')}
+  uiClose('bw');toast(e?'고쳤습니다.':'글을 올렸습니다.')};
+$('#bcAdd').onclick=()=>{if(!bdCan())return;const t=$('#bcIn').value.trim(),id=BD.id;if(!t||!id)return;const at=Date.now();
+  run('댓글',()=>{const b=db.writeBatch(db.fs);b.update(R('settings',id),new db.FieldPath('c','c'+at+bdRnd()),{by:myName(),t,at});bdTouch(b);return b.commit()});$('#bcIn').value=''};
+$('#bcList').addEventListener('click',e=>{const b=e.target.closest('[data-bcd]');if(!b||!db)return;const k=b.dataset.bcd,id=BD.id;if(bdArm(k))run('댓글 삭제',()=>db.updateDoc(R('settings',id),new db.FieldPath('c',k),db.deleteField()))});
+$('#bpAct').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!db)return;const p=BD.posts.find(x=>x.id===BD.id);if(!p)return;if(b.dataset.ba==='edit')openBW(p);else if(bdArm('post')){const id=p.id;BD.id=null;uiClose('bp');run('글 삭제',()=>db.deleteDoc(R('settings',id)));toast('삭제했습니다.')}});
+$('#bdNew').onclick=()=>openBW();$('#bdMore').onclick=()=>{BD.lim+=30;bdSub()};
+$('#bdList').addEventListener('click',e=>{const b=e.target.closest('[data-bp]');if(b)openBP(b.dataset.bp)});
+$('#bpClose').onclick=()=>uiClose('bp');$('#bwClose').onclick=()=>uiClose('bw');
+$('#ov7').addEventListener('click',e=>{if(e.target.id==='ov7')uiClose('bp')});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#ov8').classList.contains('on'))uiClose('bw');else if($('#ov7').classList.contains('on'))uiClose('bp')});
+
 /* ===== 드라이브 (스터디 공유 폴더) ===== */
 const FL={on:false,ours:false,want:false,url:'',path:[],cache:new Map(),busy:0,q:'',err:'',load:0,arm:null,armT:0,st:new Map(),msg:''};
 const FL_MAX=30*1024*1024,FL_URL=/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
@@ -1207,13 +1283,13 @@ $('#dfOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(
   if(b.dataset.dfa)dfSave(dfAdd(DF.ds,pick,b.dataset.dfa),shortD(b.dataset.dfa)+' 할 일에 더했습니다.');else dfSave(dfShift(DF.ds,pick).res,'전체 계획을 하루씩 밀었습니다.')});
 async function lastUndo(){const u=aiUndoData();if(!u)return false;if(await aiWrite(u.old,'되돌리기')){store.set('jindo-ai-undo','');PV.und=false;renderAll();toast('마지막 변경을 되돌렸습니다.');return true}return false}
 
-Object.assign(CLOSERS,{ai:closeAINow,df:closeDFNow,day:closeDayNow,sday:closeSDayNow,lp:closeLPNow,sel:()=>{S.sel=null;renderCards();renderCal()},gate:()=>$('#gate').classList.remove('on')});
+Object.assign(CLOSERS,{bp:()=>{BD.id=null;$('#ov7').classList.remove('on')},bw:()=>{BD.edit=null;$('#ov8').classList.remove('on')},ai:closeAINow,df:closeDFNow,day:closeDayNow,sday:closeSDayNow,lp:closeLPNow,sel:()=>{S.sel=null;renderCards();renderCal()},gate:()=>$('#gate').classList.remove('on')});
 function setSel(id){if(id){const was=S.sel;S.sel=id;if(!was)pushOv('sel');renderCards();renderCal()}else if(S.sel)uiClose('sel')}
-function setView(v){if(v==='all'&&!PV.on)PV.want=true;if(v==='drive'&&!FL.on)FL.want=true;const view=v==='study'?'study':v==='all'&&PV.on?'all':v==='drive'&&FL.on?'drive':'jindo';
+function setView(v){if(v==='all'&&!PV.on)PV.want=true;if(v==='drive'&&!FL.on)FL.want=true;const view=v==='study'?'study':v==='all'&&PV.on?'all':v==='drive'&&FL.on?'drive':v==='board'?'board':'jindo';
   if(S.sel)setSel(null);if(S.lp)closeLP();if(S.sopen)closeSDay();if(S.open)closeDay();
   document.body.dataset.view=view;if(!PV.want&&!FL.want)store.set('jindo-view',view);
   try{history.replaceState(history.state,'','#'+view)}catch(e){}
-  document.querySelectorAll('.secnav [data-go]').forEach(b=>{if(b.dataset.go===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(view==='all'){PV.edit=false;renderAll()}if(view==='drive')flShow();window.scrollTo(0,0)}
+  document.querySelectorAll('.secnav [data-go]').forEach(b=>{if(b.dataset.go===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(view==='all'){PV.edit=false;renderAll()}if(view==='drive')flShow();if(view==='board')bdShow();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)PV.want=FL.want=false;if(g&&document.body.dataset.view!==g.dataset.go)setView(g.dataset.go)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.lp)closeLP();else if(S.sopen)closeSDay()}});
 setView(location.hash.slice(1)||store.get('jindo-view'));
@@ -1300,7 +1376,8 @@ $('#gClose').onclick=()=>uiClose('gate');
   try{({F,fs}=await fbInit())}
   catch(e){db=null;clearTimeout(slowT);if(e&&e.code==='sdk-load'){setStatus('err','연결 실패');toast('Firebase를 불러오지 못했습니다. 인터넷 연결을 확인하고 앱을 다시 열어 주세요.','err')}else{setStatus('err','로그인 실패');toast('익명 로그인 실패 — '+reason(e),'err')}return}
   const room=await roomId(code),dm=DEFAULT_MEMBERS[await sha('jindo-members:'+room)],dkey=await sha('jindo-drive:'+code);FL.ours=!!dm;
-  db={fs,room,dkey,doc:F.doc,collection:F.collection,setDoc:F.setDoc,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc,deleteField:F.deleteField,FieldPath:F.FieldPath,writeBatch:F.writeBatch};pvStart(F);
+  db={fs,room,dkey,doc:F.doc,collection:F.collection,setDoc:F.setDoc,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc,deleteField:F.deleteField,FieldPath:F.FieldPath,writeBatch:F.writeBatch};pvStart(F);BD.F=F;if(document.body.dataset.view==='board')bdShow();
+  F.onSnapshot(F.doc(fs,'rooms',room,'settings','board'),{includeMetadataChanges:false},s=>bdMeta(s.exists()?s.data():null),()=>{});
   const O={includeMetadataChanges:true};
   F.onSnapshot(F.collection(fs,'rooms',room,'plans'),O,s=>{const m=new Map();for(const d of s.docs){const p=cleanPlan(d.id,d.data()||{});if(p)m.set(d.id,p)}S.plans=m;if(!s.metadata.fromCache)loaded.plans=true;render();allLoaded()},lost);
   F.onSnapshot(F.collection(fs,'rooms',room,'cards'),O,s=>{const m=new Map();for(const d of s.docs){const x=d.data()||{};m.set(d.id,{id:d.id,subject:str(x.subject,30)||'과목',range:str(x.range,40),createdAt:+x.createdAt||0})}S.cards=m;if(!s.metadata.fromCache)loaded.cards=true;render();allLoaded()},lost);
