@@ -67,9 +67,10 @@ select{font-size:16px;border:1px solid var(--line);background:var(--card);border
 .secnav{display:flex;gap:6px;margin-top:12px}
 .secnav button{flex:1 1 0;min-height:44px;border-radius:12px;border:1px solid #3a4d7a;background:transparent;color:#cdd6ee;font-weight:600}
 .secnav button[aria-current=page]{background:var(--coral);border-color:var(--coral);color:#fff}
-body[data-view=home] .secnav,body[data-view=home] .tabs,body[data-view=study] .tabs,body[data-view=all] .tabs{display:none}
-body[data-view=home] header,body[data-view=study] header,body[data-view=all] header{padding-bottom:14px}
-body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not([data-view=all]) #vAll{display:none}
+body[data-view=home] .secnav,body[data-view=home] .tabs,body[data-view=study] .tabs,body[data-view=all] .tabs,body[data-view=drive] .tabs{display:none}
+body[data-view=home] header,body[data-view=study] header,body[data-view=all] header,body[data-view=drive] header{padding-bottom:14px}
+@media(max-width:480px){.secnav{gap:4px}.secnav button{padding:4px 2px;font-size:14px;line-height:1.25;word-break:keep-all}}
+body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not([data-view=all]) #vAll,body:not([data-view=drive]) #vDrive{display:none}
 </style>
 <header>
   <div class="wrap">
@@ -82,7 +83,7 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not
         <button type="button" class="lnk" id="roomBtn">스터디 암호</button>
       </div>
     </div>
-    <nav class="secnav" aria-label="화면 이동"><button type="button" data-go="jindo">인강 진도판</button><button type="button" data-go="study">스터디 계획표</button><button type="button" data-go="all" id="goAll" hidden>통합</button></nav>
+    <nav class="secnav" aria-label="화면 이동"><button type="button" data-go="jindo">인강 진도판</button><button type="button" data-go="study">스터디 계획표</button><button type="button" data-go="drive" id="goDrive" hidden>드라이브</button><button type="button" data-go="all" id="goAll" hidden>플래너</button></nav>
     <div class="tabs" role="tablist" id="tabs"></div>
   </div>
 </header>
@@ -282,11 +283,42 @@ label.arow{cursor:pointer}
 @media(max-width:760px){.al{grid-template-columns:52px minmax(0,1fr);gap:2px 8px}.al.hd{display:none}.al .d{grid-row:1/9}.al p{grid-column:2}.al p:empty{display:none}.al i{display:inline}}
 .ahide{margin-top:18px;font-size:14px}
 </style>
+<style>
+.dv{padding-top:16px;padding-bottom:60px}
+.dv h2{margin:0;font-size:clamp(20px,3.2vw,26px);overflow-wrap:anywhere}
+.dvh{display:flex;align-items:center;gap:8px;margin-bottom:12px}.dvh h2{flex:1;min-width:0}
+.dvh .up{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:20px;flex:none}
+.dvt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}#vDrive a.btn{color:inherit;text-decoration:none}.dvt a.btn{display:inline-flex;align-items:center}
+.fll{display:grid;gap:8px;margin-top:12px}
+.flr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px;background:var(--card);min-height:60px;box-sizing:border-box}
+.flr b{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere;line-height:1.35}.flr small{font-size:13px;color:var(--mute)}
+.flr a{color:inherit;text-decoration:none}.flr a:hover b{text-decoration:underline}
+.flr .btn{padding-inline:12px;white-space:nowrap}
+button.flr{font:inherit;color:inherit;text-align:start;width:100%;cursor:pointer;background:var(--surf);grid-template-columns:auto minmax(0,1fr) auto}
+button.flr svg{width:24px;height:24px;fill:var(--coral)}button.flr i{font-style:normal;font-size:20px;color:var(--mute);padding-inline-end:8px}
+.flmsg{margin:0 0 12px;font-weight:600;color:var(--coralInk);overflow-wrap:anywhere}
+.dvs{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px;background:var(--card)}.dvs p{margin:0;color:var(--mute);word-break:keep-all}
+.dvs input,#flQ{width:100%;box-sizing:border-box}
+details.dvc{margin-top:24px;color:var(--mute);font-size:14px}details.dvc summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+</style>
+<input type="file" id="flFile" multiple hidden>
+<div id="vDrive" class="wrap dv">
+  <div id="flMain" hidden>
+    <div class="dvh"><button type="button" class="up" id="flUpDir" aria-label="위 폴더로" hidden>‹</button><h2 id="flName">드라이브</h2></div>
+    <div class="dvt"><button type="button" class="btn pri" id="flAdd">파일 올리기</button><button type="button" class="btn" id="flRe">새로고침</button><a class="btn" id="flLink" target="_blank" rel="noopener" hidden>구글 드라이브에서 열기</a></div>
+    <p class="flmsg" id="flMsg" hidden></p>
+    <input id="flQ" type="search" placeholder="이 폴더에서 찾기" aria-label="이 폴더에서 찾기">
+    <div class="fll" id="flList"></div>
+  </div>
+  <div id="flSetHome"></div>
+  <details class="dvc" id="flChange" hidden><summary>드라이브 연결 바꾸기</summary></details>
+  <div class="dvs" id="flSetBox"><b>스터디 공유 폴더 연결</b><p>연결 코드를 배포하고 받은 주소를 넣어 주세요. 한 명이 한 번만 넣으면 모두에게 적용됩니다.</p><input id="flUrl" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/…/exec" aria-label="연결 주소"><div><button class="btn pri" type="button" id="flSet">연결</button></div></div>
+</div>
 <div id="vAll" class="wrap av">
   <div class="acard" id="aCard"></div>
   <div class="calhd" style="margin-top:22px"><h2 id="aMon"></h2><div class="nav"><button id="aPrev" aria-label="이전 달">‹</button><button id="aNext" aria-label="다음 달">›</button></div></div>
   <div class="alist" id="aList"></div>
-  <button type="button" class="btn ghost ahide" id="aHide">이 기기에서 통합 탭 숨기기</button>
+  <button type="button" class="btn ghost ahide" id="aHide">이 기기에서 플래너 탭 숨기기</button>
 </div>
 <style>
 .aih{display:flex;gap:10px;align-items:baseline;margin:0 0 8px;font-size:16px;font-weight:700}
@@ -640,7 +672,7 @@ const ops={
 
 /* 이름 */
 /* 스터디별 멤버: Firestore rooms/(방 코드)/settings/members 의 names 배열에서 읽음 */
-const DEFAULT_MEMBERS={'ce29a18c848b1254bc69a1d10e18267a99ba407303cb1fe57f75088293291f7b':['이민수','박성주','김은진','송지훈']};
+const DEFAULT_MEMBERS={'dc3fcdf8d5ff8c8eaaadd9ea4a18ee2f71149d01ff955ee7990f3059ed80b2dd':['이민수','박성주','김은진','송지훈']};
 let MEMBERS=[],membersLoaded=false,NAME=store.get('jindo-name')||'';
 const opts=sel=>'<option value="">'+(MEMBERS.length?'이름 선택':'멤버 불러오는 중…')+'</option>'+MEMBERS.map(n=>`<option value="${esc(n)}"${n===sel?' selected':''}>${esc(n)}</option>`).join('');
 const me=$('#me');me.innerHTML=opts('');
@@ -931,6 +963,76 @@ $('#sDays').addEventListener('click',e=>{const b=e.target.closest('[data-dw]');i
   S.sset={...S.sset,days};render();ops.setSset(S.sset)});
 $('#sTime').addEventListener('change',e=>{if(!/^\d\d:\d\d$/.test(e.target.value))return;if(db&&!loaded.sset){toast('기본 일정을 아직 불러오는 중입니다.','warn');return}S.sset={...S.sset,time:e.target.value};render();ops.setSset(S.sset)});
 
+/* ===== 드라이브 (스터디 공유 폴더) ===== */
+const FL={on:false,ours:false,want:false,url:'',path:[],cache:new Map(),busy:0,q:'',err:'',load:0,arm:null,armT:0,st:new Map(),msg:''};
+const FL_MAX=30*1024*1024,FL_URL=/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
+const oldApp=()=>!!(window.Jindo&&!window.Jindo.saveStart);
+const flSize=n=>n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
+const flDir=()=>FL.path.length?FL.path[FL.path.length-1].id:'';
+const flSafe=u=>/^https:\/\/(drive|docs)\.google\.com\//.test(u)?u:'';
+function flConn(x){const u=x&&typeof x.url==='string'&&FL_URL.test(x.url)?x.url:'';if(u!==FL.url){FL.url=u;FL.cache.clear();FL.err=''}
+  FL.on=!!u||FL.ours;$('#goDrive').hidden=!FL.on;if(FL.on&&FL.want){FL.want=false;setView('drive')}else flShow()}
+async function flCall(o,url){let r,j;try{r=await fetch(url||FL.url,{method:'POST',body:JSON.stringify({...o,key:db.dkey})})}catch(e){throw Error(navigator.onLine?'드라이브에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.':'인터넷에 연결되어 있지 않습니다.')}
+  try{j=await r.json()}catch(e){throw Error('드라이브가 올바르게 답하지 않았습니다. 연결 코드의 배포 설정(액세스: 모든 사용자)을 확인해 주세요.')}
+  if(!j||!j.ok)throw Error(j&&j.msg||'드라이브에서 처리하지 못했습니다.');return j}
+async function flFetch(){const id=flDir(),u=FL.url;if(!u||!db)return;const t=++FL.load;FL.err='';renderFL();
+  try{const j=await flCall({act:'list',dir:id});if(u!==FL.url)return;FL.cache.set(id,{name:str(j.name,200),url:flSafe(str(j.url,300)),more:!!j.more,
+    dirs:(Array.isArray(j.dirs)?j.dirs:[]).map(d=>({id:str(d.id,100),n:str(d.n,200)})),files:(Array.isArray(j.files)?j.files:[]).map(f=>({id:str(f.id,100),n:str(f.n,200),s:+f.s||0,t:+f.t||0,u:flSafe(str(f.u,300)),g:!!f.g,x:!!f.x,mine:!!f.mine}))})}
+  catch(e){if(t===FL.load)FL.err=e.message}
+  if(t===FL.load)FL.load=0;renderFL()}
+function flShow(){if(document.body.dataset.view!=='drive')return;renderFL();if(FL.url&&!FL.load&&!FL.cache.has(flDir()))flFetch()}
+const FOLD='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4.6l2 2.4H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+function flRow(x){const st=FL.st.get(x.id),w=st==='get'||st==='del',big=x.s>FL_MAX,no=big||x.x,d=x.t?new Date(x.t):null,b=st==='get'?'받는 중…':st&&st.file?'저장·열기':'받기';
+  const t=`<b>${esc(x.n)}</b><small>${[x.g?'구글 문서 (PDF로 받음)':x.s?flSize(x.s):'',d?d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate():'',big?'커서 드라이브에서 열기':''].filter(Boolean).join(' · ')}</small>`;
+  return `<div class="flr">${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${t}</a>`:`<div>${t}</div>`}${no?x.u?`<a class="btn" href="${esc(x.u)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center">열기</a>`:'<span></span>':`<button type="button" class="btn${st&&st.file?' pri':''}" data-fget="${esc(x.id)}" ${w?'disabled':''}>${b}</button>`}${x.mine?`<button type="button" class="btn ghost" data-fdel="${esc(x.id)}" ${w?'disabled':''} aria-label="${esc(x.n)} 삭제">${st==='del'?'삭제 중…':FL.arm===x.id?'삭제 확인':'삭제'}</button>`:''}</div>`}
+function renderFL(){if(document.body.dataset.view!=='drive')return;const on=!!FL.url;$('#flMain').hidden=!on;$('#flChange').hidden=!on;
+  const box=$('#flSetBox'),home=on?$('#flChange'):$('#flSetHome');if(box.parentNode!==home)home.append(box);
+  $('#flAdd').disabled=!!FL.busy;$('#flRe').disabled=!!FL.load;$('#flMsg').textContent=FL.msg;$('#flMsg').hidden=!FL.msg;if(!on)return;
+  const c=FL.cache.get(flDir()),top=FL.path[FL.path.length-1];$('#flName').textContent=c?c.name:top?top.n:'드라이브';$('#flUpDir').hidden=!top;
+  $('#flLink').hidden=!(c&&c.url);if(c&&c.url)$('#flLink').href=c.url;
+  const q=FL.q.trim().toLowerCase(),f=a=>a.filter(x=>!q||x.n.toLowerCase().includes(q)).sort((a,b)=>a.n.localeCompare(b.n,'ko',{numeric:true}));let h='';
+  if(FL.err)h+=`<p class="flmsg" style="margin:0">${esc(FL.err)}</p>`;
+  if(!c)h+=FL.load?'<p class="anone">불러오는 중…</p>':'';
+  else{const D=f(c.dirs),L=f(c.files);h+=D.map(d=>`<button type="button" class="flr" data-fdir="${esc(d.id)}">${FOLD}<b>${esc(d.n)}</b><i>›</i></button>`).join('')+L.map(flRow).join('');
+    if(!D.length&&!L.length)h+=`<p class="anone">${q?'찾는 파일이 없습니다.':'빈 폴더입니다.'}</p>`;if(c.more)h+='<p class="anone">파일이 많아 일부만 보입니다. 나머지는 구글 드라이브에서 열어 주세요.</p>'}
+  $('#flList').innerHTML=h}
+function flEnter(d){FL.path.push({id:d.id,n:d.n});FL.q='';$('#flQ').value='';const k='dir'+FL.path.length;CLOSERS[k]=()=>{FL.path.pop();FL.err='';FL.q='';$('#flQ').value='';flShow()};pushOv(k);flShow();window.scrollTo(0,0)}
+const flRead=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(Error('파일을 읽지 못했습니다.'));r.readAsDataURL(f)});
+let flTo='';
+async function flUp(files,dir){if(FL.busy||!db||!FL.url)return;const L=[...files];FL.busy=1;let ok=0;
+  for(let i=0;i<L.length;i++){const f=L[i];FL.msg=`올리는 중 ${i+1}/${L.length} · ${f.name}. 끝날 때까지 앱을 닫지 마세요.`;renderFL();
+    try{if(!f.size)throw Error('빈 파일입니다.');if(f.size>FL_MAX)throw Error('30MB보다 큰 파일은 구글 드라이브에서 직접 올려 주세요.');
+      await flCall({act:'up',dir,name:f.name.slice(0,150),mime:f.type||'application/octet-stream',by:myName(),data:await flRead(f)});ok++}
+    catch(e){toast(f.name+' — '+e.message,'warn')}}
+  FL.busy=0;FL.msg='';FL.cache.delete(dir);if(ok)toast(ok+'개 파일을 올렸습니다.');renderFL();if(flDir()===dir)flFetch()}
+function flBytes(b64){const s=atob(b64),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const flFind=id=>{for(const c of FL.cache.values()){const x=c.files.find(f=>f.id===id);if(x)return x}};
+async function flGet(id){const x=flFind(id),st=FL.st.get(id);if(!x||!db)return;
+  if(st&&st.file){try{await navigator.share({files:[st.file]});FL.st.delete(id);renderFL()}catch(e){if(e.name!=='AbortError'){FL.st.delete(id);renderFL();flSave(st.file)}}return}
+  if(oldApp()){toast('파일을 받으려면 새 앱(v1.3)을 설치해 주세요. 기존 앱 위에 그대로 설치하면 됩니다.','warn');return}
+  FL.st.set(id,'get');renderFL();
+  try{const j=await flCall({act:'get',id}),mime=str(j.mime,100)||'application/octet-stream',nm=str(j.name,200)||x.n;FL.st.delete(id);
+    if(window.Jindo&&window.Jindo.saveStart){const J=window.Jindo;if(!J.saveStart(nm,mime))throw Error('이 휴대폰에는 저장할 수 없습니다. 안드로이드 10 이상이 필요합니다.');
+      for(let i=0;i<j.data.length;i+=1048576)if(!J.saveChunk(j.data.slice(i,i+1048576)))throw Error('저장 공간이 부족하거나 파일을 쓰지 못했습니다.');
+      if(!J.saveEnd())throw Error('파일을 저장하지 못했습니다.');toast('다운로드 폴더에 저장했습니다.')}
+    else{const file=new File([flBytes(j.data)],nm,{type:mime});if(isIOS&&navigator.canShare&&navigator.canShare({files:[file]})){FL.st.set(id,{file});toast('받았습니다. "저장·열기"를 누르세요.')}else{flSave(file);toast('다운로드했습니다.')}}}
+  catch(e){FL.st.delete(id);toast(x.n+' — '+e.message,'warn')}
+  renderFL()}
+function flSave(file){const a=document.createElement('a'),u=URL.createObjectURL(file);a.href=u;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+async function flDel(id){const x=flFind(id);if(!x||!db)return;if(FL.arm!==id){FL.arm=id;clearTimeout(FL.armT);FL.armT=setTimeout(()=>{FL.arm=null;renderFL()},3500);renderFL();return}
+  FL.arm=null;FL.st.set(id,'del');renderFL();
+  try{await flCall({act:'del',id});for(const c of FL.cache.values())c.files=c.files.filter(f=>f.id!==id);toast('삭제했습니다. 드라이브 휴지통에 30일 동안 남아 있습니다.')}
+  catch(e){toast(x.n+' — '+e.message,'warn')}FL.st.delete(id);renderFL()}
+$('#flList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.fget)flGet(D.fget);else if(D.fdel)flDel(D.fdel);else if(D.fdir){const c=FL.cache.get(flDir()),d=c&&c.dirs.find(x=>x.id===D.fdir);if(d)flEnter(d)}});
+$('#flUpDir').onclick=()=>uiClose('dir'+FL.path.length);$('#flRe').onclick=flFetch;
+$('#flAdd').onclick=()=>{if(oldApp()){toast('파일을 올리려면 새 앱(v1.3)을 설치해 주세요. 기존 앱 위에 그대로 설치하면 됩니다.','warn');return}if(!needName())return;flTo=flDir();const i=$('#flFile');i.value='';i.click()};
+$('#flFile').addEventListener('change',e=>{if(e.target.files.length)flUp(e.target.files,flTo)});
+$('#flQ').addEventListener('input',e=>{FL.q=e.target.value;renderFL()});
+$('#flSet').onclick=async()=>{const u=$('#flUrl').value.trim(),b=$('#flSet');if(!db){toast('아직 연결 중입니다. 잠시 후 다시 시도해 주세요.','warn');return}if(!FL_URL.test(u)){toast('https://script.google.com 으로 시작해 /exec 로 끝나는 주소를 넣어 주세요.','warn');return}
+  b.disabled=true;b.textContent='확인 중…';try{const j=await flCall({act:'ping'},u);if(run('드라이브 연결',()=>db.setDoc(R('settings','drive'),{url:u,by:myName(),at:Date.now()}))){$('#flUrl').value='';$('#flChange').open=false;toast('"'+str(j.name,60)+'" 폴더를 연결했습니다.')}}catch(e){toast(e.message,'warn')}b.disabled=false;b.textContent='연결'};
+addEventListener('beforeunload',e=>{if(FL.busy){e.preventDefault();e.returnValue=''}});
+
 /* 홈 */
 
 /* 화면 이동 */
@@ -948,7 +1050,7 @@ function cleanDay(x){const o={q:{}};for(const[k]of PK){o[k]=str(x&&x[k],400);con
 function qKeep(old,txt,byPos){const nv=qSplit(txt),pool=old.filter(x=>x.dn).map(x=>x.v);return qMask(nv.map((v,i)=>{const j=pool.indexOf(v);if(j>=0){pool.splice(j,1);return{v,dn:true}}return{v,dn:!!(byPos&&nv.length===old.length&&old[i].dn&&!nv.includes(old[i].v))}}))}
 function pvTick(ds,k,i,on){const q=pvDay(ds).q[k];if(!q[i])return false;return pvSave(ds,{['d'+k]:qMask(q.map((x,j)=>j===i?{v:x.v,dn:on}:x))})}
 const pvDay=ds=>PV.days.get(ds)||cleanDay(null);
-function pvSave(ds,patch){if(!PV.room)return false;return run('통합 저장',()=>db.setDoc(db.doc(db.fs,'rooms',PV.room,'plans','ynm-'+ds.slice(0,7)),{days:{[ds]:patch}},{merge:true}))}
+function pvSave(ds,patch){if(!PV.room)return false;return run('플래너 저장',()=>db.setDoc(db.doc(db.fs,'rooms',PV.room,'plans','ynm-'+ds.slice(0,7)),{days:{[ds]:patch}},{merge:true}))}
 const lecOn=ds=>[...S.plans.values()].filter(p=>p.date===ds).sort((a,b)=>a.term-b.term||a.createdAt-b.createdAt);
 const lecTxt=p=>(p.subject+' '+p.range).trim();
 function stInfo(ds){const s=sess(ds);if(s.st!=='on')return s.st==='off'?{off:true}:null;
@@ -1000,10 +1102,10 @@ function pvMon(k){const cm=TODAY.slice(0,7),two=TODAY.slice(8)!=='01';
   if(PV.mon===cm&&two&&(k<0)===!PV.past){PV.past=k<0;renderAll();return}
   const[y,m]=PV.mon.split('-').map(Number),t=new Date(y,m-1+k,1);PV.mon=t.getFullYear()+'-'+pad(t.getMonth()+1);PV.past=k>0&&PV.mon===cm&&two;renderAll()}
 /* 앱을 켜 둔 채 날짜가 바뀌면 새 오늘로 다시 열기 (입력 중이거나 창이 열려 있으면 기다림) */
-function dayCheck(){const n=new Date();if(document.hidden||ymd(n.getFullYear(),n.getMonth()+1,n.getDate())===TODAY)return;if(PV.edit||OV.length||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')&&document.activeElement.type!=='checkbox')return;location.reload()}
+function dayCheck(){const n=new Date();if(document.hidden||ymd(n.getFullYear(),n.getMonth()+1,n.getDate())===TODAY)return;if(FL.busy||PV.edit||OV.some(n=>!n.startsWith('dir'))||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')&&document.activeElement.type!=='checkbox')return;location.reload()}
 document.addEventListener('visibilitychange',dayCheck);window.addEventListener('pageshow',dayCheck);window.addEventListener('focus',dayCheck);setInterval(dayCheck,30000);
 $('#aPrev').onclick=()=>pvMon(-1);$('#aNext').onclick=()=>pvMon(1);
-$('#aHide').onclick=()=>{const b=$('#aHide');if(!PV.arm){PV.arm=setTimeout(()=>{PV.arm=0;b.textContent='이 기기에서 통합 탭 숨기기'},3500);b.textContent='한 번 더 누르면 숨깁니다 (다시 보려면 개인 암호 필요)';return}store.set('jindo-priv','');store.set('jindo-view','jindo');location.reload()};
+$('#aHide').onclick=()=>{const b=$('#aHide');if(!PV.arm){PV.arm=setTimeout(()=>{PV.arm=0;b.textContent='이 기기에서 플래너 탭 숨기기'},3500);b.textContent='한 번 더 누르면 숨깁니다 (다시 보려면 개인 암호 필요)';return}store.set('jindo-priv','');store.set('jindo-view','jindo');location.reload()};
 function pvShow(){PV.on=true;$('#goAll').hidden=false;if(PV.want){PV.want=false;setView('all')}else renderAll()}
 /* 개인 방 연결: 개인 방에 적힌 스터디 방(main)과 지금 방이 같을 때만 */
 async function pvStart(F){const raw=(store.get('jindo-priv')||'').split(':');if(raw.length!==2||raw[0].length!==64||raw[1]!==db.room)return;
@@ -1107,12 +1209,12 @@ async function lastUndo(){const u=aiUndoData();if(!u)return false;if(await aiWri
 
 Object.assign(CLOSERS,{ai:closeAINow,df:closeDFNow,day:closeDayNow,sday:closeSDayNow,lp:closeLPNow,sel:()=>{S.sel=null;renderCards();renderCal()},gate:()=>$('#gate').classList.remove('on')});
 function setSel(id){if(id){const was=S.sel;S.sel=id;if(!was)pushOv('sel');renderCards();renderCal()}else if(S.sel)uiClose('sel')}
-function setView(v){if(v==='all'&&!PV.on)PV.want=true;const view=v==='study'?'study':v==='all'&&PV.on?'all':'jindo';
+function setView(v){if(v==='all'&&!PV.on)PV.want=true;if(v==='drive'&&!FL.on)FL.want=true;const view=v==='study'?'study':v==='all'&&PV.on?'all':v==='drive'&&FL.on?'drive':'jindo';
   if(S.sel)setSel(null);if(S.lp)closeLP();if(S.sopen)closeSDay();if(S.open)closeDay();
-  document.body.dataset.view=view;if(!PV.want)store.set('jindo-view',view);
+  document.body.dataset.view=view;if(!PV.want&&!FL.want)store.set('jindo-view',view);
   try{history.replaceState(history.state,'','#'+view)}catch(e){}
-  document.querySelectorAll('.secnav [data-go]').forEach(b=>{if(b.dataset.go===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(view==='all'){PV.edit=false;renderAll()}window.scrollTo(0,0)}
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)PV.want=false;if(g&&document.body.dataset.view!==g.dataset.go)setView(g.dataset.go)});
+  document.querySelectorAll('.secnav [data-go]').forEach(b=>{if(b.dataset.go===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(view==='all'){PV.edit=false;renderAll()}if(view==='drive')flShow();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)PV.want=FL.want=false;if(g&&document.body.dataset.view!==g.dataset.go)setView(g.dataset.go)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.lp)closeLP();else if(S.sopen)closeSDay()}});
 setView(location.hash.slice(1)||store.get('jindo-view'));
 
@@ -1144,7 +1246,8 @@ let lostShown=false;function lost(e){clearTimeout(slowT);setStatus('err','실시
 /* ===== Firebase 연결 ===== */
 const firebaseConfig={apiKey:"AIzaSyAeccd06OloSM2x9GGgwb2k6hChUn39B1s",authDomain:"snue-study-2125f.firebaseapp.com",projectId:"snue-study-2125f",storageBucket:"snue-study-2125f.firebasestorage.app",messagingSenderId:"917521352337",appId:"1:917521352337:web:600e15265c98afea34e130"};
 const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
-async function roomId(code){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('jindo:'+code));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const roomId=code=>sha('jindo:'+code);
 
 /* Firebase 준비 (한 번만) */
 let FB=null,FBp=null;
@@ -1159,7 +1262,7 @@ function fbInit(){if(FB)return Promise.resolve(FB);if(FBp)return FBp;FBp=(async(
 async function lookupMembers(code){const{F,fs}=await fbInit(),room=await roomId(code),ref=F.doc(fs,'rooms',room,'settings','members');
   let s;try{s=await F.getDocFromServer(ref)}catch(e){if(e&&e.code==='permission-denied')throw e;s=await F.getDoc(ref)}
   const x=s.exists()?s.data():null;let list=x&&Array.isArray(x.names)?x.names.filter(v=>typeof v==='string').map(v=>v.trim().slice(0,20)).filter(Boolean):[];
-  list=[...new Set(list)].slice(0,12);if(!list.length)list=DEFAULT_MEMBERS[room]||[];return{room,list}}
+  list=[...new Set(list)].slice(0,12);if(!list.length)list=DEFAULT_MEMBERS[await sha('jindo-members:'+room)]||[];return{room,list}}
 
 /* 스터디 암호 → 이름 선택 */
 let G=null;
@@ -1196,16 +1299,17 @@ $('#gClose').onclick=()=>uiClose('gate');
   let F,fs;
   try{({F,fs}=await fbInit())}
   catch(e){db=null;clearTimeout(slowT);if(e&&e.code==='sdk-load'){setStatus('err','연결 실패');toast('Firebase를 불러오지 못했습니다. 인터넷 연결을 확인하고 앱을 다시 열어 주세요.','err')}else{setStatus('err','로그인 실패');toast('익명 로그인 실패 — '+reason(e),'err')}return}
-  const room=await roomId(code);
-  db={fs,room,doc:F.doc,collection:F.collection,setDoc:F.setDoc,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc,deleteField:F.deleteField,FieldPath:F.FieldPath,writeBatch:F.writeBatch};pvStart(F);
+  const room=await roomId(code),dm=DEFAULT_MEMBERS[await sha('jindo-members:'+room)],dkey=await sha('jindo-drive:'+code);FL.ours=!!dm;
+  db={fs,room,dkey,doc:F.doc,collection:F.collection,setDoc:F.setDoc,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc,deleteField:F.deleteField,FieldPath:F.FieldPath,writeBatch:F.writeBatch};pvStart(F);
   const O={includeMetadataChanges:true};
   F.onSnapshot(F.collection(fs,'rooms',room,'plans'),O,s=>{const m=new Map();for(const d of s.docs){const p=cleanPlan(d.id,d.data()||{});if(p)m.set(d.id,p)}S.plans=m;if(!s.metadata.fromCache)loaded.plans=true;render();allLoaded()},lost);
   F.onSnapshot(F.collection(fs,'rooms',room,'cards'),O,s=>{const m=new Map();for(const d of s.docs){const x=d.data()||{};m.set(d.id,{id:d.id,subject:str(x.subject,30)||'과목',range:str(x.range,40),createdAt:+x.createdAt||0})}S.cards=m;if(!s.metadata.fromCache)loaded.cards=true;render();allLoaded()},lost);
   F.onSnapshot(F.doc(fs,'rooms',room,'settings','members'),O,s=>{const x=s.exists()?s.data():null;let list=x&&Array.isArray(x.names)?x.names.filter(v=>typeof v==='string').map(v=>v.trim().slice(0,20)).filter(Boolean):null;
-    if(list)list=[...new Set(list)].slice(0,12);if(!list||!list.length){if(s.metadata.fromCache)return;list=DEFAULT_MEMBERS[room]||[]}
+    if(list)list=[...new Set(list)].slice(0,12);if(!list||!list.length){if(s.metadata.fromCache)return;list=dm||[]}
     if(list.join('|')!==MEMBERS.join('|')||!membersLoaded)setMembers(list)},lost);
   F.onSnapshot(F.collection(fs,'rooms',room,'study'),O,s=>{const m=new Map();for(const d of s.docs){if(DATE_RE.test(d.id))m.set(d.id,cleanStudy(d.data()||{}))}S.study=m;if(!s.metadata.fromCache)loaded.study=true;render();allLoaded()},lost);
   F.onSnapshot(F.doc(fs,'rooms',room,'settings','study'),O,s=>{S.sset=cleanSset(s.exists()?s.data():null);if(!s.metadata.fromCache)loaded.sset=true;render();allLoaded()},lost);
+  F.onSnapshot(F.doc(fs,'rooms',room,'settings','drive'),O,s=>flConn(s.exists()?s.data():null),()=>{});
   F.onSnapshot(F.doc(fs,'rooms',room,'settings','terms'),O,s=>{const x=s.exists()?s.data():{};S.terms={1:cleanTerm(x.t1),2:cleanTerm(x.t2),3:cleanTerm(x.t3)};if(!s.metadata.fromCache)loaded.terms=true;render();allLoaded()},lost);
 })();
 
