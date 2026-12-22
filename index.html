@@ -936,7 +936,7 @@ $('#sTime').addEventListener('change',e=>{if(!/^\d\d:\d\d$/.test(e.target.value)
 /* 화면 이동 */
 
 /* ===== 통합 (개인 암호를 넣은 기기에서만 보임) ===== */
-const PV={room:null,on:false,days:new Map(),ready:false,date:TODAY,mon:TODAY.slice(0,7),edit:false,want:false,arm:0};
+const PV={room:null,on:false,days:new Map(),ready:false,date:TODAY,mon:TODAY.slice(0,7),edit:false,past:false,want:false,arm:0};
 const PK=[['y','역량'],['t','내체표'],['m','모형']];
 /* 한 칸을 / 로 나눈 항목들. 3/4처럼 숫자 사이의 / 는 나누지 않음 */
 const qSplit=s=>s.replace(/(\d)\/(?=\d)/g,'$1\u0001').split('/').map(v=>v.replace(/\u0001/g,'/').trim()).filter(Boolean);
@@ -967,17 +967,20 @@ function renderAll(){
       :PK.map(([k,l])=>`<div class="asec"><h3><span class="lb ${k}">${l}</span></h3><div>${p.q[k].length?p.q[k].map((x,i)=>`<label class="arow${x.dn?' dn':''}"><input type="checkbox" data-pk="${k}" data-i="${i}" ${x.dn?'checked':''}><span>${esc(x.v)}</span></label>`).join(''):`<div class="anone">${PV.ready?'없음':'불러오는 중…'}</div>`}</div></div>`).join('')
       +`<div class="aft"><span>${tot?dn+' / '+tot+' 완료':''}</span>${ds===TODAY?'':'<button type="button" class="btn ghost" data-a="today">오늘로</button>'}${PV.und?'<button type="button" class="btn ghost" data-a="undo">방금 변경 되돌리기</button>':''}${its.some(x=>!x.dn)?'<button type="button" class="btn pri" data-a="defer">못한 것 미루기</button>':''}<button type="button" class="btn" data-a="edit">역내모 수정</button><button type="button" class="btn" data-a="ai">AI로 수정</button></div>`);
   }
-  const[y,m]=PV.mon.split('-').map(Number);$('#aMon').textContent=y+'년 '+m+'월';
+  const[y,m]=PV.mon.split('-').map(Number),nowM=PV.mon===TODAY.slice(0,7),td=+TODAY.slice(8);
+  /* 이번 달은 두 쪽: 오늘부터 / 지난 날(‹) */
+  $('#aMon').innerHTML=y+'년 '+m+'월'+(nowM?`<small style="display:block;font-size:13px;font-weight:600;color:var(--mute)">${PV.past?'지난 날':'오늘부터'}</small>`:'');
+  $('#aPrev').setAttribute('aria-label',nowM&&!PV.past&&td>1?'지난 날 보기':'이전 달');$('#aNext').setAttribute('aria-label',nowM&&PV.past?'오늘부터 보기':'다음 달');let rows=0;
   let h='<div class="al hd"><span>날짜</span><span>인강</span><span>짝스터디</span><span>역량</span><span>내체표</span><span>모형</span></div>';
-  for(let d=1,e=new Date(y,m,0).getDate();d<=e;d++){const q=ymd(y,m,d),a=pvDay(q),L=lecOn(q),s=stInfo(q);
-    const has=L.length||PK.some(([k])=>a[k])||(s&&(s.txt||s.mate||s.off));if(!has&&q!==TODAY)continue;
+  for(let d=nowM&&!PV.past?td:1,e=nowM&&PV.past?td-1:new Date(y,m,0).getDate();d<=e;d++){const q=ymd(y,m,d),a=pvDay(q),L=lecOn(q),s=stInfo(q);
+    const has=L.length||PK.some(([k])=>a[k])||(s&&(s.txt||s.mate||s.off));if(!has&&q!==TODAY)continue;rows++;
     h+=`<div class="al${q===ds?' cur':''}${q===TODAY?' today':''}" data-row="${q}"><button type="button" data-ad="${q}" class="d${wdOf(q)===0?' sun':''}" aria-label="${m}월 ${d}일 열기">${d}일 ${DOWS[wdOf(q)]}</button>`
      +`<p>${L.length?'<i class="lb l">인강</i>'+L.map(x=>tg('l',x.id,isMine(x),lecTxt(x))).join(''):''}</p>`
      +`<p class="nt">${s?'<i class="lb s">짝스터디</i>'+(s.off?'휴강':esc([s.mate?s.mate+' 님과':'',s.txt].filter(Boolean).join('\n')||s.time)):''}</p>`
      +PK.map(([k,l])=>`<p>${a[k]?`<i class="lb ${k}">${l}</i>${a.q[k].map((x,i)=>tg(k,q,x.dn,x.v,i)).join('')}`:''}</p>`).join('')+'</div>'}
-  $('#aList').innerHTML=h;
+  $('#aList').innerHTML=rows?h:'<p class="anone" style="padding:16px;margin:0">계획이 없습니다.</p>';
 }
-function pvGo(ds){PV.date=ds;PV.mon=ds.slice(0,7);PV.edit=false;renderAll()}
+function pvGo(ds){PV.date=ds;PV.mon=ds.slice(0,7);PV.past=PV.mon===TODAY.slice(0,7)&&ds<TODAY;PV.edit=false;renderAll()}
 $('#aCard').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,ds=PV.date;
   if(a==='defer')openDF(ds);
   else if(a==='undo')lastUndo();
@@ -993,7 +996,12 @@ $('#aCard').addEventListener('change',e=>{const t=e.target;if(t.dataset.lec){if(
   else if(t.dataset.pk){if(pvTick(PV.date,t.dataset.pk,+t.dataset.i,t.checked)===false)t.checked=!t.checked}});
 $('#aList').addEventListener('click',e=>{const t=e.target.closest('[data-tg]');if(t){const on=t.getAttribute('aria-pressed')!=='true',k=t.dataset.tg;if(k==='l'){if(needName())ops.toggleDone(t.dataset.id,on)}else pvTick(t.dataset.id,k,+t.dataset.i,on);return}
   const b=e.target.closest('[data-ad]');if(b){pvGo(b.dataset.ad);window.scrollTo({top:0,behavior:'smooth'})}});
-function pvMon(k){const[y,m]=PV.mon.split('-').map(Number),t=new Date(y,m-1+k,1);PV.mon=t.getFullYear()+'-'+pad(t.getMonth()+1);renderAll()}
+function pvMon(k){const cm=TODAY.slice(0,7),two=TODAY.slice(8)!=='01';
+  if(PV.mon===cm&&two&&(k<0)===!PV.past){PV.past=k<0;renderAll();return}
+  const[y,m]=PV.mon.split('-').map(Number),t=new Date(y,m-1+k,1);PV.mon=t.getFullYear()+'-'+pad(t.getMonth()+1);PV.past=k>0&&PV.mon===cm&&two;renderAll()}
+/* 앱을 켜 둔 채 날짜가 바뀌면 새 오늘로 다시 열기 (입력 중이거나 창이 열려 있으면 기다림) */
+function dayCheck(){const n=new Date();if(document.hidden||ymd(n.getFullYear(),n.getMonth()+1,n.getDate())===TODAY)return;if(PV.edit||OV.length||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')&&document.activeElement.type!=='checkbox')return;location.reload()}
+document.addEventListener('visibilitychange',dayCheck);window.addEventListener('pageshow',dayCheck);window.addEventListener('focus',dayCheck);setInterval(dayCheck,30000);
 $('#aPrev').onclick=()=>pvMon(-1);$('#aNext').onclick=()=>pvMon(1);
 $('#aHide').onclick=()=>{const b=$('#aHide');if(!PV.arm){PV.arm=setTimeout(()=>{PV.arm=0;b.textContent='이 기기에서 통합 탭 숨기기'},3500);b.textContent='한 번 더 누르면 숨깁니다 (다시 보려면 개인 암호 필요)';return}store.set('jindo-priv','');store.set('jindo-view','jindo');location.reload()};
 function pvShow(){PV.on=true;$('#goAll').hidden=false;if(PV.want){PV.want=false;setView('all')}else renderAll()}
