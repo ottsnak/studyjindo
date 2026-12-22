@@ -251,7 +251,7 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not
 .ahd h2{margin:0;text-align:center;font-size:clamp(20px,3.2vw,26px);line-height:1.35}
 .ahd h2 small{display:block;font-size:14px;font-weight:500;color:var(--mute)}
 .asec{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 12px;padding:12px 16px;border-top:1px solid var(--line)}
-.asec h3{margin:0;font-size:15px;color:var(--mute);font-weight:600;padding-top:9px}
+.asec h3{margin:0;font-size:15px;color:var(--mute);font-weight:600;padding-top:10px}
 .asec h3 button{all:unset;cursor:pointer;display:block;font-size:13px;font-weight:600;color:var(--coralInk);padding:6px 0}
 .asec h3 button:focus-visible{outline:3px solid var(--coral)}
 @media(max-width:480px){.asec{grid-template-columns:64px minmax(0,1fr);padding:10px 12px}}
@@ -259,6 +259,7 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not
 label.arow{cursor:pointer}
 .arow input{width:24px;height:24px;min-height:0;margin:1px 0 0;flex:none;accent-color:var(--coral)}
 .arow b{font-weight:700}
+.asec label.arow{border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:0 0 6px}.asec label.arow:last-child{margin-bottom:0}.asec label.arow.dn{background:var(--surf)}
 .arow.dn span{text-decoration:line-through;opacity:.55}
 .anone{color:var(--mute);font-size:15px;padding:9px 0}
 .asub{font-size:14px;color:var(--mute)}
@@ -326,9 +327,24 @@ label.arow{cursor:pointer}
 .al .d{all:unset;cursor:pointer;font-weight:700;padding:5px 0;align-self:start}.al .d.sun{color:var(--coralInk)}
 .al .d:focus-visible{outline:3px solid var(--coral)}
 .al p.nt{padding-top:5px}
-@media(max-width:760px){.al i{display:block;margin:4px 0 0}.al p.nt{padding-top:0}}
+.lb{--c:220;font-style:normal;font-size:13px!important;font-weight:700!important;line-height:1.3;border-radius:7px;padding:4px 0;width:62px;text-align:center;background:light-dark(hsl(var(--c) 75% 92%),hsl(var(--c) 35% 26%));color:light-dark(hsl(var(--c) 65% 28%),hsl(var(--c) 80% 84%))!important}
+.lb.l{--c:220}.lb.s{--c:275}.lb.y{--c:200}.lb.t{--c:150}.lb.m{--c:28}
+.asec h3 .lb{display:block}
+@media(max-width:760px){
+  .al{display:block;padding:0 12px 10px;font-size:16px;line-height:1.45}
+  .al .d{display:block;box-sizing:border-box;width:calc(100% + 24px);margin:0 -12px 8px;padding:9px 12px;font-size:16px;background:var(--surf);border-bottom:1px solid var(--line)}
+  .al.today .d{background:var(--coral);color:#fff}
+  .al.cur{box-shadow:none}.al.cur .d{box-shadow:inset 5px 0 0 var(--navy)}
+  .al p,.al p.nt{position:relative;padding:3px 0 3px 74px;min-height:34px;font-weight:500}
+  .al p:empty{display:none}
+  .al i.lb{display:block;position:absolute;left:0;top:5px;margin:0}
+  .al p.nt{padding-top:7px}
+  .al .tg{padding:5px 0;gap:9px}.al .tg+.tg{border-top:1px solid var(--line);border-radius:0}.tg .bx{width:22px;height:22px;margin-top:0;font-size:13px}
+}
+@media(max-width:480px){.asec{grid-template-columns:66px minmax(0,1fr)}}
 .dfi{display:grid;gap:8px}
 .dfi label{display:flex;gap:10px;align-items:center;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;word-break:keep-all}
+.dfi .lb{flex:none}
 .dfi input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--coral)}
 .dfo{display:grid;gap:10px}
 .dfo button{text-align:start;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;min-height:64px}
@@ -922,7 +938,15 @@ $('#sTime').addEventListener('change',e=>{if(!/^\d\d:\d\d$/.test(e.target.value)
 /* ===== 통합 (개인 암호를 넣은 기기에서만 보임) ===== */
 const PV={room:null,on:false,days:new Map(),ready:false,date:TODAY,mon:TODAY.slice(0,7),edit:false,want:false,arm:0};
 const PK=[['y','역량'],['t','내체표'],['m','모형']];
-function cleanDay(x){const o={};for(const[k]of PK){o[k]=str(x&&x[k],400);o['d'+k]=!!(x&&+x['d'+k])}return o}
+/* 한 칸을 / 로 나눈 항목들. 3/4처럼 숫자 사이의 / 는 나누지 않음 */
+const qSplit=s=>s.replace(/(\d)\/(?=\d)/g,'$1\u0001').split('/').map(v=>v.replace(/\u0001/g,'/').trim()).filter(Boolean);
+const qTxt=q=>q.map(x=>x.v).join(' / ');
+const qMask=q=>q.map(x=>x.dn?'1':'0').join('');
+/* 완료 기록: "10"처럼 항목마다 한 글자. 예전 기록(숫자)은 칸 전체 완료로 읽음 */
+function cleanDay(x){const o={q:{}};for(const[k]of PK){o[k]=str(x&&x[k],400);const d=x&&x['d'+k];o.q[k]=qSplit(o[k]).map((v,i)=>({v,dn:typeof d==='string'?d[i]==='1':!!d}));o['d'+k]=o.q[k].length>0&&o.q[k].every(a=>a.dn)}return o}
+/* 내용을 고칠 때 완료 표시 잇기: 같은 글자의 항목은 체크 유지 */
+function qKeep(old,txt,byPos){const nv=qSplit(txt),pool=old.filter(x=>x.dn).map(x=>x.v);return qMask(nv.map((v,i)=>{const j=pool.indexOf(v);if(j>=0){pool.splice(j,1);return{v,dn:true}}return{v,dn:!!(byPos&&nv.length===old.length&&old[i].dn&&!nv.includes(old[i].v))}}))}
+function pvTick(ds,k,i,on){const q=pvDay(ds).q[k];if(!q[i])return false;return pvSave(ds,{['d'+k]:qMask(q.map((x,j)=>j===i?{v:x.v,dn:on}:x))})}
 const pvDay=ds=>PV.days.get(ds)||cleanDay(null);
 function pvSave(ds,patch){if(!PV.room)return false;return run('통합 저장',()=>db.setDoc(db.doc(db.fs,'rooms',PV.room,'plans','ynm-'+ds.slice(0,7)),{days:{[ds]:patch}},{merge:true}))}
 const lecOn=ds=>[...S.plans.values()].filter(p=>p.date===ds).sort((a,b)=>a.term-b.term||a.createdAt-b.createdAt);
@@ -930,27 +954,27 @@ const lecTxt=p=>(p.subject+' '+p.range).trim();
 function stInfo(ds){const s=sess(ds);if(s.st!=='on')return s.st==='off'?{off:true}:null;
   const n=myName(),pr=[s.p1,s.p2].find(p=>p.includes(n)),src=srcDate(ds),auto=lecOn(src).map(lecTxt).join('\n');
   return{time:s.time,mate:pr?pr.filter(x=>x!==n).join('·'):'',txt:s.content.trim()||auto,auto:!s.content.trim()&&!!auto,src,att:s.att[n]}}
-const tg=(k,id,on,tx)=>`<button type="button" class="tg" data-tg="${k}" data-id="${esc(id)}" aria-pressed="${!!on}"><span class="bx" aria-hidden="true">✓</span><span class="tx">${esc(tx)}</span></button>`;
+const tg=(k,id,on,tx,i=0)=>`<button type="button" class="tg" data-tg="${k}" data-i="${i}" data-id="${esc(id)}" aria-pressed="${!!on}"><span class="bx" aria-hidden="true">✓</span><span class="tx">${esc(tx)}</span></button>`;
 function renderAll(){
   if(!PV.on||document.body.dataset.view!=='all')return;
   const ds=PV.date,p=pvDay(ds),lec=lecOn(ds),st=stInfo(ds),n=myName();
   if(!(PV.edit&&$('#aCard .aed'))){
-    const rows=PK.filter(([k])=>p[k]),tot=rows.length+lec.length,dn=rows.filter(([k])=>p['d'+k]).length+lec.filter(isMine).length;
+    const its=PK.flatMap(([k])=>p.q[k]),tot=its.length+lec.length,dn=its.filter(x=>x.dn).length+lec.filter(isMine).length;
     $('#aCard').innerHTML=`<div class="ahd"><button type="button" class="st" data-a="prev" aria-label="전날">‹</button><h2>${esc(shortD(ds))}<small>${ds===TODAY?'오늘':esc(longDate(ds))}</small></h2><button type="button" class="st" data-a="next" aria-label="다음날">›</button></div>`
-     +`<div class="asec"><h3>인강<button type="button" data-a="lec">수정</button></h3><div>${lec.length?lec.map(x=>`<label class="arow${isMine(x)?' dn':''}"><input type="checkbox" data-lec="${esc(x.id)}" ${isMine(x)?'checked':''}><span><b>${esc(x.subject)}</b> ${esc(x.range)}</span></label>`).join(''):'<div class="anone">없음</div>'}</div></div>`
-     +`<div class="asec"><h3>짝스터디<button type="button" data-a="st">수정</button></h3><div>${st?st.off?'<div class="anone">휴강</div>':`<div class="arow"><span><b>${esc(st.time)}</b> ${st.mate?esc(st.mate)+' 님과':'짝 미정'}${st.att==='y'?' · 참석':st.att==='n'?' · 불참':''}</span></div>${st.txt?`<div class="aln">${esc(st.txt)}</div>`:'<div class="asub">범위 미정</div>'}${st.auto?`<div class="asub">${esc(shortD(st.src))} 인강 기준</div>`:''}`:'<div class="anone">없음</div>'}</div></div>`
-     +(PV.edit?`<div class="aed">${PK.map(([k,l])=>`<label>${l}<textarea data-e="${k}" maxlength="400">${esc(p[k])}</textarea></label>`).join('')}</div><div class="aft"><button type="button" class="btn ghost" data-a="cancel">취소</button><button type="button" class="btn pri" data-a="save">저장</button></div>`
-      :PK.map(([k,l])=>`<div class="asec"><h3>${l}</h3><div>${p[k]?`<label class="arow${p['d'+k]?' dn':''}"><input type="checkbox" data-pk="${k}" ${p['d'+k]?'checked':''}><span>${esc(p[k])}</span></label>`:`<div class="anone">${PV.ready?'없음':'불러오는 중…'}</div>`}</div></div>`).join('')
-      +`<div class="aft"><span>${tot?dn+' / '+tot+' 완료':''}</span>${ds===TODAY?'':'<button type="button" class="btn ghost" data-a="today">오늘로</button>'}${PV.und?'<button type="button" class="btn ghost" data-a="undo">방금 변경 되돌리기</button>':''}${rows.some(([k])=>!p['d'+k])?'<button type="button" class="btn pri" data-a="defer">못한 것 미루기</button>':''}<button type="button" class="btn" data-a="edit">역내모 수정</button><button type="button" class="btn" data-a="ai">AI로 수정</button></div>`);
+     +`<div class="asec"><h3><span class="lb l">인강</span><button type="button" data-a="lec">수정</button></h3><div>${lec.length?lec.map(x=>`<label class="arow${isMine(x)?' dn':''}"><input type="checkbox" data-lec="${esc(x.id)}" ${isMine(x)?'checked':''}><span><b>${esc(x.subject)}</b> ${esc(x.range)}</span></label>`).join(''):'<div class="anone">없음</div>'}</div></div>`
+     +`<div class="asec"><h3><span class="lb s">짝스터디</span><button type="button" data-a="st">수정</button></h3><div>${st?st.off?'<div class="anone">휴강</div>':`<div class="arow"><span><b>${esc(st.time)}</b> ${st.mate?esc(st.mate)+' 님과':'짝 미정'}${st.att==='y'?' · 참석':st.att==='n'?' · 불참':''}</span></div>${st.txt?`<div class="aln">${esc(st.txt)}</div>`:'<div class="asub">범위 미정</div>'}${st.auto?`<div class="asub">${esc(shortD(st.src))} 인강 기준</div>`:''}`:'<div class="anone">없음</div>'}</div></div>`
+     +(PV.edit?`<div class="aed">${PK.map(([k,l])=>`<label>${l} (항목이 여러 개면 / 로 나누세요)<textarea data-e="${k}" maxlength="400">${esc(p[k])}</textarea></label>`).join('')}</div><div class="aft"><button type="button" class="btn ghost" data-a="cancel">취소</button><button type="button" class="btn pri" data-a="save">저장</button></div>`
+      :PK.map(([k,l])=>`<div class="asec"><h3><span class="lb ${k}">${l}</span></h3><div>${p.q[k].length?p.q[k].map((x,i)=>`<label class="arow${x.dn?' dn':''}"><input type="checkbox" data-pk="${k}" data-i="${i}" ${x.dn?'checked':''}><span>${esc(x.v)}</span></label>`).join(''):`<div class="anone">${PV.ready?'없음':'불러오는 중…'}</div>`}</div></div>`).join('')
+      +`<div class="aft"><span>${tot?dn+' / '+tot+' 완료':''}</span>${ds===TODAY?'':'<button type="button" class="btn ghost" data-a="today">오늘로</button>'}${PV.und?'<button type="button" class="btn ghost" data-a="undo">방금 변경 되돌리기</button>':''}${its.some(x=>!x.dn)?'<button type="button" class="btn pri" data-a="defer">못한 것 미루기</button>':''}<button type="button" class="btn" data-a="edit">역내모 수정</button><button type="button" class="btn" data-a="ai">AI로 수정</button></div>`);
   }
   const[y,m]=PV.mon.split('-').map(Number);$('#aMon').textContent=y+'년 '+m+'월';
   let h='<div class="al hd"><span>날짜</span><span>인강</span><span>짝스터디</span><span>역량</span><span>내체표</span><span>모형</span></div>';
   for(let d=1,e=new Date(y,m,0).getDate();d<=e;d++){const q=ymd(y,m,d),a=pvDay(q),L=lecOn(q),s=stInfo(q);
     const has=L.length||PK.some(([k])=>a[k])||(s&&(s.txt||s.mate||s.off));if(!has&&q!==TODAY)continue;
     h+=`<div class="al${q===ds?' cur':''}${q===TODAY?' today':''}" data-row="${q}"><button type="button" data-ad="${q}" class="d${wdOf(q)===0?' sun':''}" aria-label="${m}월 ${d}일 열기">${d}일 ${DOWS[wdOf(q)]}</button>`
-     +`<p>${L.length?'<i>인강</i>'+L.map(x=>tg('l',x.id,isMine(x),lecTxt(x))).join(''):''}</p>`
-     +`<p class="nt">${s?'<i>짝스터디</i>'+(s.off?'휴강':esc([s.mate,s.txt].filter(Boolean).join('\n')||s.time)):''}</p>`
-     +PK.map(([k,l])=>`<p>${a[k]?`<i>${l}</i>${tg(k,q,a['d'+k],a[k])}`:''}</p>`).join('')+'</div>'}
+     +`<p>${L.length?'<i class="lb l">인강</i>'+L.map(x=>tg('l',x.id,isMine(x),lecTxt(x))).join(''):''}</p>`
+     +`<p class="nt">${s?'<i class="lb s">짝스터디</i>'+(s.off?'휴강':esc([s.mate?s.mate+' 님과':'',s.txt].filter(Boolean).join('\n')||s.time)):''}</p>`
+     +PK.map(([k,l])=>`<p>${a[k]?`<i class="lb ${k}">${l}</i>${a.q[k].map((x,i)=>tg(k,q,x.dn,x.v,i)).join('')}`:''}</p>`).join('')+'</div>'}
   $('#aList').innerHTML=h;
 }
 function pvGo(ds){PV.date=ds;PV.mon=ds.slice(0,7);PV.edit=false;renderAll()}
@@ -962,12 +986,12 @@ $('#aCard').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if
   else if(a==='edit'){if(!PV.ready){toast('아직 불러오는 중입니다. 잠시 후 다시 눌러 주세요.','warn');return}PV.edit=true;renderAll();$('#aCard textarea').focus()}
   else if(a==='ai')openAI();
   else if(a==='cancel'){PV.edit=false;renderAll()}
-  else if(a==='save'){const o={},p=pvDay(ds);for(const t of $('#aCard').querySelectorAll('textarea')){const v=t.value.trim();if(v!==p[t.dataset.e])o[t.dataset.e]=v}PV.edit=false;renderAll();if(Object.keys(o).length)pvSave(ds,o)}
+  else if(a==='save'){const o={},p=pvDay(ds);for(const t of $('#aCard').querySelectorAll('textarea')){const v=t.value.trim(),k=t.dataset.e;if(v!==p[k]){o[k]=v;o['d'+k]=qKeep(p.q[k],v,true)}}PV.edit=false;renderAll();if(Object.keys(o).length)pvSave(ds,o)}
   else if(a==='lec'){if(!inTerm(ds)){const t=[1,2,3].find(t=>ds>=S.terms[t].start&&ds<=S.terms[t].end);if(!t){toast('텀 기간 밖의 날짜입니다.','warn');return}S.term=t}const L=lecOn(ds);if(L.length)S.term=L[0].term;setView('jindo');const q=parse(ds);S.month[S.term]=q.y+'-'+q.m;render();openDay(ds)}
   else if(a==='st'){if(!inS(ds)){toast('텀 기간 밖의 날짜입니다.','warn');return}setView('study');const q=parse(ds);S.smonth=q.y+'-'+q.m;renderStudy();openSDay(ds)}});
 $('#aCard').addEventListener('change',e=>{const t=e.target;if(t.dataset.lec){if(!needName()){t.checked=!t.checked;return}if(!ops.toggleDone(t.dataset.lec,t.checked))renderAll()}
-  else if(t.dataset.pk){if(pvSave(PV.date,{['d'+t.dataset.pk]:t.checked?Date.now():0})===false)t.checked=!t.checked}});
-$('#aList').addEventListener('click',e=>{const t=e.target.closest('[data-tg]');if(t){const on=t.getAttribute('aria-pressed')!=='true',k=t.dataset.tg;if(k==='l'){if(needName())ops.toggleDone(t.dataset.id,on)}else pvSave(t.dataset.id,{['d'+k]:on?Date.now():0});return}
+  else if(t.dataset.pk){if(pvTick(PV.date,t.dataset.pk,+t.dataset.i,t.checked)===false)t.checked=!t.checked}});
+$('#aList').addEventListener('click',e=>{const t=e.target.closest('[data-tg]');if(t){const on=t.getAttribute('aria-pressed')!=='true',k=t.dataset.tg;if(k==='l'){if(needName())ops.toggleDone(t.dataset.id,on)}else pvTick(t.dataset.id,k,+t.dataset.i,on);return}
   const b=e.target.closest('[data-ad]');if(b){pvGo(b.dataset.ad);window.scrollTo({top:0,behavior:'smooth'})}});
 function pvMon(k){const[y,m]=PV.mon.split('-').map(Number),t=new Date(y,m-1+k,1);PV.mon=t.getFullYear()+'-'+pad(t.getMonth()+1);renderAll()}
 $('#aPrev').onclick=()=>pvMon(-1);$('#aNext').onclick=()=>pvMon(1);
@@ -995,6 +1019,7 @@ ${$('#aiAsk').value.trim()||'(여기에 원하는 수정 내용을 적으세요)
 [답변 형식 — 앱이 읽으므로 꼭 지켜 주세요]
 - 내용이 바뀌는 날짜만, 코드 블록 하나에 한 줄씩 적습니다.
 - 한 줄 형식: YYYY-MM-DD | 역량 | 내체표 | 모형
+- 한 칸에 항목이 여러 개면 " / "로 나눕니다. 항목 하나 안에서는 / 를 쓰지 않습니다.
 - 바뀌지 않는 칸도 원래 내용을 그대로 적고, 비우는 칸은 - 로 적습니다.
 - 항목을 다른 날로 옮기면 원래 날짜의 줄도 함께 적습니다. 빠지거나 두 번 들어가는 항목이 없게 해 주세요.
 - 칸 안에서는 | 기호를 쓰지 않고, "이하 생략"처럼 줄이지 않습니다.
@@ -1023,49 +1048,53 @@ $('#aiCopy').onclick=async()=>{const t=aiPrompt();let ok=false;try{await navigat
   toast(ok?'복사했습니다. 쓰는 AI에 붙여 넣으세요.':'자동 복사가 안 됩니다. 아래 칸의 내용을 길게 눌러 전체 복사해 주세요.',ok?'':'warn')};
 $('#aiCheck').onclick=()=>{
   const{out,bad}=aiParse($('#aiIn').value),D=[];
-  for(const[ds,c]of[...out].sort((a,b)=>a[0]<b[0]?-1:1)){const p=pvDay(ds),ch=PK.map(([k,l],i)=>({k,l,a:p[k],b:c[i],dn:p['d'+k]})).filter(x=>x.a!==x.b);if(ch.length)D.push({ds,ch})}
-  AI.diff=D;$('#aiRes').hidden=false;$('#aiApply').hidden=!D.length;const cl=D.reduce((n,x)=>n+x.ch.filter(c=>c.dn).length,0);
-  $('#aiSum').textContent=(D.length?D.length+'일이 바뀝니다.'+(cl?' 이미 완료한 '+cl+'칸은 내용이 바뀌어 체크가 풀립니다.':''):out.size?'지금 계획과 같아서 바뀌는 내용이 없습니다.':'읽을 수 있는 계획을 찾지 못했습니다. AI에게 “답변 형식대로 다시 적어 줘”라고 한 뒤 다시 붙여 넣어 주세요.')+(bad.length?' 형식이 맞지 않아 건너뛴 줄이 '+bad.length+'개 있습니다: '+bad.slice(0,3).join(' / '):'');
+  for(const[ds,c]of[...out].sort((a,b)=>a[0]<b[0]?-1:1)){const p=pvDay(ds),ch=PK.map(([k,l],i)=>({k,l,a:p[k],b:c[i],m:qKeep(p.q[k],c[i]),lost:p.q[k].filter(x=>x.dn).length-[...qKeep(p.q[k],c[i])].filter(z=>z==='1').length})).filter(x=>x.a!==x.b);if(ch.length)D.push({ds,ch})}
+  AI.diff=D;$('#aiRes').hidden=false;$('#aiApply').hidden=!D.length;const cl=D.reduce((n,x)=>n+x.ch.reduce((a,c)=>a+c.lost,0),0);
+  $('#aiSum').textContent=(D.length?D.length+'일이 바뀝니다.'+(cl?' 이미 완료한 '+cl+'개는 내용이 바뀌거나 빠져서 체크가 사라집니다.':''):out.size?'지금 계획과 같아서 바뀌는 내용이 없습니다.':'읽을 수 있는 계획을 찾지 못했습니다. AI에게 “답변 형식대로 다시 적어 줘”라고 한 뒤 다시 붙여 넣어 주세요.')+(bad.length?' 형식이 맞지 않아 건너뛴 줄이 '+bad.length+'개 있습니다: '+bad.slice(0,3).join(' / '):'');
   $('#aiDiff').innerHTML=D.map(x=>`<div class="dif"><b>${esc(shortD(x.ds))}</b>${x.ch.map(c=>`<div>${c.l}: <del>${esc(c.a||'없음')}</del> → <ins>${esc(c.b||'비움')}</ins></div>`).join('')}</div>`).join('');
   $('#aiRes').scrollIntoView({block:'nearest'})};
 function aiWrite(map,label){const mo={};for(const[ds,o]of Object.entries(map))(mo[ds.slice(0,7)]=mo[ds.slice(0,7)]||{})[ds]=o;
   return run(label,()=>{const b=db.writeBatch(db.fs);for(const[k,days]of Object.entries(mo))b.set(db.doc(db.fs,'rooms',PV.room,'plans','ynm-'+k),{days},{merge:true});return b.commit()})}
-$('#aiApply').onclick=async()=>{const D=AI.diff;if(!D||!D.length)return;const now={},old={};
-  for(const{ds,ch}of D){now[ds]={};old[ds]={};const p=pvDay(ds);for(const c of ch){now[ds][c.k]=c.b;now[ds]['d'+c.k]=0;old[ds][c.k]=p[c.k];old[ds]['d'+c.k]=p['d'+c.k]?Date.now():0}}
+$('#aiApply').onclick=async()=>{const D=AI.diff;if(!D||!D.length)return;const now={};
+  for(const{ds,ch}of D){now[ds]={};for(const c of ch){now[ds][c.k]=c.b;now[ds]['d'+c.k]=c.m}}const old=oldOf(now);
   if(await aiWrite(now,'AI 수정 적용')){store.set('jindo-ai-undo',JSON.stringify({room:PV.room,old}));AI.diff=null;PV.und=true;uiClose('ai');renderAll();toast(D.length+'일의 계획을 바꿨습니다. 아래 버튼으로 되돌릴 수 있습니다.')}};
 $('#aiUndo').onclick=async()=>{if(await lastUndo())uiClose('ai')};
 
-/* ===== 못한 것 미루기 ===== */
-const DF={ds:null,sel:new Set()};
+/* ===== 못한 것 미루기 (항목 하나씩) ===== */
+const DF={ds:null,off:new Set()};
 /* 공부하는 요일: 계획이 한 번이라도 들어 있는 요일 (보통 월~토) */
 function dfWeek(){const w=new Set();for(const[ds]of PV.days){const p=pvDay(ds);if(p.y||p.t||p.m)w.add(wdOf(ds))}return w.size?w:new Set([1,2,3,4,5,6])}
 function dfNext(ds,w){let d=addDays(ds,1);while(!w.has(wdOf(d)))d=addDays(d,1);return d}
 /* 옮겨 갈 첫날: 지난 날짜의 것은 오늘부터, 오늘·미래 것은 그다음 날부터 */
 function dfBase(ds){return ds<TODAY?addDays(TODAY,-1):ds}
-function dfShift(ds,keys){const w=dfWeek(),res={},last={};let first='';
-  const put=(d,k,v,dn)=>{(res[d]=res[d]||{})[k]=v;res[d]['d'+k]=dn?Date.now():0};
-  for(const k of keys){const end=[...PV.days.keys()].filter(d=>pvDay(d)[k]).sort().pop();let cur={v:pvDay(ds)[k],dn:false},d=dfNext(dfBase(ds),w);put(ds,k,'',false);
-    for(let i=0;i<600;i++,d=dfNext(d,w)){const p=pvDay(d);if(p['d'+k]||p[k].includes('말터디'))continue;/* 이미 끝낸 것과 말터디는 제 날짜에 그대로 */if(!first||d<first)first=d;
-      const nx={v:p[k],dn:p['d'+k]};if(cur.v!==nx.v||cur.dn!==nx.dn)put(d,k,cur.v,cur.dn);if(cur.v)last[k]=d;cur=nx;if(!cur.v&&d>=end)break}}
+/* 고른 항목: {y:[0,1],m:[1]} */
+function dfPick(){const p=pvDay(DF.ds),o={};for(const[k]of PK){const a=p.q[k].map((x,i)=>i).filter(i=>!p.q[k][i].dn&&!DF.off.has(k+i));if(a.length)o[k]=a}return o}
+const setQ=(res,d,k,q)=>{(res[d]=res[d]||{})[k]=qTxt(q);res[d]['d'+k]=qMask(q)};
+function dfShift(ds,pick){const w=dfWeek(),res={},last={};let first='';
+  for(const k of Object.keys(pick)){const q0=pvDay(ds).q[k],end=[...PV.days.keys()].filter(d=>pvDay(d)[k]).sort().pop();
+    let cur=q0.filter((x,i)=>pick[k].includes(i)),d=dfNext(dfBase(ds),w);setQ(res,ds,k,q0.filter((x,i)=>!pick[k].includes(i)));
+    for(let i=0;i<600;i++,d=dfNext(d,w)){const q=pvDay(d).q[k],stay=q.filter(x=>x.dn||x.v.includes('말터디')),go=q.filter(x=>!stay.includes(x));
+      if(stay.length&&!go.length)continue;/* 끝낸 것과 말터디만 있는 날은 그대로 */
+      if(!first||d<first)first=d;const nx=stay.concat(cur);if(qTxt(nx)!==qTxt(q)||qMask(nx)!==qMask(q))setQ(res,d,k,nx);if(cur.length)last[k]=d;cur=go;if(!cur.length&&d>=end)break}}
   return{res,last,first}}
-function dfAdd(ds,keys,to){const res={[ds]:{}},p=pvDay(ds),q=pvDay(to);res[to]={};for(const k of keys){res[ds][k]='';res[ds]['d'+k]=0;res[to][k]=(q[k]?q[k]+' / ':'')+p[k];res[to]['d'+k]=0}return res}
-function openDF(ds){DF.ds=ds;const p=pvDay(ds);DF.sel=new Set(PK.filter(([k])=>p[k]&&!p['d'+k]).map(([k])=>k));$('#ov6').classList.add('on');pushOv('df');renderDF();$('#dfClose').focus()}
+function dfAdd(ds,pick,to){const res={};for(const k of Object.keys(pick)){const a=pvDay(ds).q[k],b=pvDay(to).q[k];setQ(res,ds,k,a.filter((x,i)=>!pick[k].includes(i)));setQ(res,to,k,b.concat(a.filter((x,i)=>pick[k].includes(i))))}return res}
+function openDF(ds){DF.ds=ds;DF.off=new Set();$('#ov6').classList.add('on');pushOv('df');renderDF();$('#dfClose').focus()}
 function closeDFNow(){DF.ds=null;$('#ov6').classList.remove('on')}
-function renderDF(){const ds=DF.ds;if(!ds)return;const p=pvDay(ds),w=dfWeek(),keys=PK.map(([k])=>k).filter(k=>DF.sel.has(k)&&p[k]&&!p['d'+k]),dis=keys.length?'':'disabled';
+function renderDF(){const ds=DF.ds;if(!ds)return;const p=pvDay(ds),w=dfWeek(),pick=dfPick(),any=Object.keys(pick).length,dis=any?'':'disabled';
   $('#dfTitle').innerHTML='못한 것 미루기<small>'+esc(shortD(ds))+'</small>';
-  $('#dfItems').innerHTML=PK.filter(([k])=>p[k]&&!p['d'+k]).map(([k,l])=>`<label><input type="checkbox" data-df="${k}" ${DF.sel.has(k)?'checked':''}><span><b>${l}</b> ${esc(p[k])}</span></label>`).join('')||'<p class="sdnote">미룰 것이 없습니다. 모두 끝냈습니다.</p>';
-  const b=dfBase(ds),t1=addDays(b,1),t2=dfNext(b,w),nm=d=>d===TODAY?'오늘':d===addDays(TODAY,1)?'내일':shortD(d),sd=d=>nm(d)===shortD(d)?'':' '+shortD(d);
-  const add=d=>`<button type="button" data-dfa="${d}" ${dis}><b>${esc(nm(d))} 할 일에 더하기</b><small>${esc((sd(d)||shortD(d)).trim())} 계획에 덧붙입니다. 나머지 날짜는 그대로입니다.${w.has(wdOf(d))?'':' (원래 쉬는 날)'}</small></button>`;
-  let end='',st=t2;if(keys.length){const s=dfShift(ds,keys);st=s.first||t2;end=PK.filter(([k])=>s.last[k]).map(([k,l])=>l+' '+shortD(s.last[k])).join(', ')}
-  $('#dfOpts').innerHTML=add(t1)+(t1!==t2?add(t2):'')+`<button type="button" data-dfs="1" ${dis}><b>전체 계획을 하루씩 밀기</b><small>고른 항목의 계획을 ${esc(nm(st))}부터 끝까지 하루씩 뒤로 옮깁니다. 쉬는 요일은 건너뛰고, 끝낸 것과 말터디는 그대로 둡니다.${end?' 마지막 날: '+esc(end):''}</small></button>`}
-async function dfSave(map,msg){const old={};for(const[d,o]of Object.entries(map)){const p=pvDay(d);old[d]={};for(const[k]of PK)if(k in o){old[d][k]=p[k];old[d]['d'+k]=p['d'+k]?Date.now():0}}
+  $('#dfItems').innerHTML=PK.map(([k,l])=>p.q[k].map((x,i)=>x.dn?'':`<label><input type="checkbox" data-df="${k}${i}" ${DF.off.has(k+i)?'':'checked'}><span class="lb ${k}">${l}</span><span>${esc(x.v)}</span></label>`).join('')).join('')||'<p class="sdnote">미룰 것이 없습니다. 모두 끝냈습니다.</p>';
+  const b=dfBase(ds),t1=addDays(b,1),t2=dfNext(b,w),nm=d=>d===TODAY?'오늘':d===addDays(TODAY,1)?'내일':shortD(d);
+  const add=d=>`<button type="button" data-dfa="${d}" ${dis}><b>${esc(nm(d))} 할 일에 더하기</b><small>${esc(shortD(d))} 계획에 덧붙입니다. 나머지 날짜는 그대로입니다.${w.has(wdOf(d))?'':' (원래 쉬는 날)'}</small></button>`;
+  let end='',st=t2;if(any){const s=dfShift(ds,pick);st=s.first||t2;end=PK.filter(([k])=>s.last[k]).map(([k,l])=>l+' '+shortD(s.last[k])).join(', ')}
+  $('#dfOpts').innerHTML=add(t1)+(t1!==t2?add(t2):'')+`<button type="button" data-dfs="1" ${dis}><b>전체 계획을 하루씩 밀기</b><small>고른 것이 있는 칸(역량·내체표·모형)의 계획을 ${esc(nm(st))}부터 끝까지 하루씩 뒤로 옮깁니다. 쉬는 요일은 건너뛰고, 끝낸 것과 말터디는 그대로 둡니다.${end?' 마지막 날: '+esc(end):''}</small></button>`}
+function oldOf(map){const old={};for(const[d,o]of Object.entries(map)){const p=pvDay(d);old[d]={};for(const[k]of PK)if(k in o){old[d][k]=p[k];old[d]['d'+k]=qMask(p.q[k])}}return old}
+async function dfSave(map,msg){const old=oldOf(map);if(Object.values(map).some(o=>PK.some(([k])=>(o[k]||'').length>400))){toast('옮길 날의 내용이 너무 길어 더할 수 없습니다.','warn');return}
   if(await aiWrite(map,'미루기')){store.set('jindo-ai-undo',JSON.stringify({room:PV.room,old}));PV.und=true;uiClose('df');renderAll();toast(msg)}}
 $('#dfClose').onclick=()=>uiClose('df');$('#ov6').addEventListener('click',e=>{if(e.target.id==='ov6')uiClose('df')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov6').classList.contains('on'))uiClose('df')});
-$('#dfItems').addEventListener('change',e=>{const k=e.target.dataset.df;if(!k)return;if(e.target.checked)DF.sel.add(k);else DF.sel.delete(k);renderDF()});
-$('#dfOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!DF.ds)return;const p=pvDay(DF.ds),keys=PK.map(([k])=>k).filter(k=>DF.sel.has(k)&&p[k]&&!p['d'+k]);if(!keys.length)return;
-  if(b.dataset.dfa){const over=keys.some(k=>(pvDay(b.dataset.dfa)[k]+' / '+p[k]).length>400);if(over){toast('옮길 날의 내용이 너무 길어 더할 수 없습니다.','warn');return}dfSave(dfAdd(DF.ds,keys,b.dataset.dfa),shortD(b.dataset.dfa)+' 할 일에 더했습니다.')}
-  else dfSave(dfShift(DF.ds,keys).res,'전체 계획을 하루씩 밀었습니다.')});
+$('#dfItems').addEventListener('change',e=>{const k=e.target.dataset.df;if(!k)return;if(e.target.checked)DF.off.delete(k);else DF.off.add(k);renderDF()});
+$('#dfOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!DF.ds)return;const pick=dfPick();if(!Object.keys(pick).length)return;
+  if(b.dataset.dfa)dfSave(dfAdd(DF.ds,pick,b.dataset.dfa),shortD(b.dataset.dfa)+' 할 일에 더했습니다.');else dfSave(dfShift(DF.ds,pick).res,'전체 계획을 하루씩 밀었습니다.')});
 async function lastUndo(){const u=aiUndoData();if(!u)return false;if(await aiWrite(u.old,'되돌리기')){store.set('jindo-ai-undo','');PV.und=false;renderAll();toast('마지막 변경을 되돌렸습니다.');return true}return false}
 
 Object.assign(CLOSERS,{ai:closeAINow,df:closeDFNow,day:closeDayNow,sday:closeSDayNow,lp:closeLPNow,sel:()=>{S.sel=null;renderCards();renderCal()},gate:()=>$('#gate').classList.remove('on')});
