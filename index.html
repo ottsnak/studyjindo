@@ -330,7 +330,7 @@ details.dvc{margin-top:24px;color:var(--mute);font-size:14px}details.dvc summary
 .qzr.ok textarea{border-color:var(--qok)}.qzr.bad textarea{border-color:var(--qbad)}
 .qzr span{font-weight:800;text-align:center;font-size:18px}.qzr.ok span{color:var(--qok)}.qzr.bad span{color:var(--qbad)}
 .qza{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:var(--surf);font-size:15px;line-height:1.55}.qza b{display:block;font-size:13px;color:var(--mute)}.qza p{margin:4px 0 0;overflow-wrap:anywhere}.qza mark{background:none;color:var(--qbad);font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.qzb{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line)}
+.qzb{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line)}.qzb .btn{min-width:0;white-space:nowrap;padding-inline:4px;flex:1 1 0;max-width:180px}
 .qzs{border-radius:14px;padding:14px 16px;background:var(--surf);margin-bottom:12px;font-size:16px}.qzs b{font-size:24px;margin-inline-end:8px;font-variant-numeric:tabular-nums}
 </style>
 <div id="vQuiz" class="wrap dv"><div class="dvh"><button type="button" class="up" id="qzUp" aria-label="뒤로" hidden>‹</button><h2 id="qzName" tabindex="-1">암기 채점</h2></div><div id="qzBody"></div></div>
@@ -1041,13 +1041,15 @@ function qzDraft(){if(QZ.sec===null||QZ.sec==='miss')return;const k='jindo-qd-'+
 function renderQZ(){if(document.body.dataset.view!=='quiz')return;const B=$('#qzBody'),s=QZ.set;$('#qzUp').hidden=!s;
   if(!QZ.data){$('#qzName').textContent='암기 채점';B.innerHTML=`<p class="anone">${QZ.err?esc(QZ.err):'불러오는 중…'}</p>`;return}
   const pct=r=>`<i class="${r.s===r.n?'ok':''}">${r.s} / ${r.n}</i>`;
-  if(!s){$('#qzName').textContent='암기 채점';B.innerHTML='<p class="sdnote">띄어쓰기와 문장부호는 채점하지 않습니다. 한 묶음 안에서는 순서도 상관없습니다.</p>'+QZ_CAT.map(c=>`<h3 class="qzc">${esc(c)}</h3><div class="qzl two">`+QZ.data.filter(x=>x.c===c).map(x=>{const R=x.s.map((_,i)=>qzRec(qzKey(x,i))).filter(Boolean),n=R.reduce((a,r)=>a+r.n,0),k=R.reduce((a,r)=>a+r.s,0),done=R.length===x.s.length&&n===k;return `<button type="button" class="qzi" data-qs="${x.id}"><b>${esc(x.n)}</b><small>${R.length?`${x.s.length}개 중 ${R.length}개 풀어 봄`:`${x.s.length}개 · 정답 ${qzTot(x.s.flatMap(y=>y.g))}칸`}</small>${R.length?`<i class="${done?'ok':''}">${Math.floor(k/n*100)}%</i>`:'<i></i>'}</button>`}).join('')+'</div>').join('');return}
+  if(!s){$('#qzName').textContent='암기 채점';B.innerHTML='<p class="sdnote">띄어쓰기와 문장부호는 채점하지 않습니다. 한 묶음 안에서는 순서도 상관없습니다.</p>'+QZ_CAT.map(c=>`<h3 class="qzc">${esc(c)}</h3><div class="qzl two">`+QZ.data.filter(x=>x.c===c).map(x=>{const R=x.s.map((_,i)=>qzRec(qzKey(x,i))).filter(Boolean);return `<button type="button" class="qzi" data-qs="${x.id}"><b>${esc(x.n)}</b><small>${R.length?`${x.s.length}개 중 ${R.length}개 풀어 봄`:`${x.s.length}개 · 정답 ${qzTot(x.s.flatMap(y=>y.g))}칸`}</small><i></i></button>`}).join('')+'</div>').join('');return}
   if(QZ.sec===null){$('#qzName').textContent=s.n;const m=qzMiss(s);
     B.innerHTML=(m.length?`<button type="button" class="btn pri" data-qm="1" style="margin-bottom:12px">틀린 묶음만 모아 풀기 (${m.length})</button>`:'')+'<div class="qzl">'+s.s.map((x,i)=>{const r=qzRec(qzKey(s,i));return `<button type="button" class="qzi" data-qi="${i}"><b>${esc(x.n)}</b><small>${r?`최근 ${bdWhen(+r.at||0)} · ${+r.c||1}번 풂 · 최고 ${+r.b||r.s} / ${r.n}`:`정답 ${qzTot(x.g)}칸`}</small>${r?pct(r):'<i></i>'}</button>`}).join('')+'</div>';return}
   const miss=QZ.sec==='miss';$('#qzName').textContent=miss?'틀린 묶음 다시':s.s[QZ.sec].n;
   B.innerHTML='<div id="qzScore"></div>'+QZ.gs.map((x,k)=>`<section class="qzg" data-g="${k}"><h4>${esc(x.l)}${x.g[1].length>1?`<small>${x.g[1].length}개</small>`:''}</h4>${x.v.map((v,n)=>`<div class="qzr"><textarea rows="1" data-n="${n}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="${esc(x.l)} ${n+1}번 답">${esc(v)}</textarea><span aria-live="polite"></span></div>`).join('')}<div class="qzx"></div></section>`).join('')+
     `<div class="qzb"><button type="button" class="btn pri" data-qa="grade">채점하기</button><button type="button" class="btn" data-qa="show">정답 보기</button><button type="button" class="btn ghost" data-qa="clear">모두 지우기</button></div>`;
   B.querySelectorAll('textarea').forEach(qzFit);QZ.gs.forEach((x,k)=>qzMark(k));qzPanel()}
+/* 글자가 바뀔 때 버튼을 새로 그려 잔상이 남지 않게 함 */
+function qzLabel(b,t){if(b.textContent===t)return b;const f=document.activeElement===b,n=b.cloneNode(false);n.textContent=t;b.replaceWith(n);if(f)n.focus({preventScroll:true});return n}
 const qzFit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+3+'px'};
 /* 쓰고 있는 칸은 빼고 표시 (쓰는 도중에 빨갛게 되지 않게) */
 function qzMark(k,skip){const x=QZ.gs[k],g=qzGrade(x.g[1],x.v,QZ.set.o),el=$('#qzBody').querySelector(`[data-g="${k}"]`);if(!el)return g;
@@ -1058,7 +1060,7 @@ function qzPanel(){QZ.gs.forEach((x,k)=>{const el=$('#qzBody').querySelector(`[d
     if(!g.miss.length){el.innerHTML='';return}const left=x.v.filter((v,n)=>g.r[n]==='bad'),pr=new Map();
     for(const v of left){let b=null;for(const i of g.miss){if(pr.has(i))continue;const d=qzDiff(x.g[1][i],v);if(d.p>=.5&&(!b||d.p>b.d.p))b={i,d}}if(b)pr.set(b.i,b.d)}
     el.innerHTML=`<div class="qza"><b>${pr.size?'못 맞힌 정답 (밑줄은 빠졌거나 다르게 쓴 부분)':'못 맞힌 정답'}</b>${g.miss.map(i=>`<p>${pr.has(i)?pr.get(i).h:esc(x.g[1][i])}</p>`).join('')}</div>`});
-  const b=$('#qzBody').querySelector('[data-qa=show]');if(b)b.textContent=QZ.show?'정답 숨기기':'정답 보기'}
+  const b=$('#qzBody').querySelector('[data-qa=show]');if(b)qzLabel(b,QZ.show?'정답 숨기기':'정답 보기')}
 function qzFinish(){const s=QZ.set,at=Date.now();let ok=0,n=0;const bad=new Map();QZ.done=true;qzDraft();QZ.gs.forEach((x,k)=>{const g=qzMark(k);n+=x.g[1].length;ok+=x.g[1].length-g.miss.length;if(!bad.has(x.i))bad.set(x.i,[]);if(g.miss.length)bad.get(x.i).push(x.j)});
   const seen=QZ.peek;QZ.show=false;qzPanel();$('#qzScore').innerHTML=`<div class="qzs" role="status"><b>${ok} / ${n}</b>${ok===n?'모두 맞았습니다!':`${n-ok}칸을 못 맞혔습니다.`}${seen?'<br><small>정답을 본 뒤라 기록하지 않았습니다. 모두 지우고 다시 풀면 기록됩니다.</small>':''}</div>`;window.scrollTo({top:0,behavior:'smooth'});
   if(seen)return;if(!ok&&!QZ.gs.some(x=>x.v.some(v=>v.trim())))return;const o={};
@@ -1067,7 +1069,7 @@ function qzFinish(){const s=QZ.set,at=Date.now();let ok=0,n=0;const bad=new Map(
   Object.assign(QZ.rec,o);if(!db||!myName()){toast('이름을 고르면 점수가 기록됩니다.','warn');return}run('점수 기록',()=>db.setDoc(R('settings',qzRecId()),{by:myName(),r:o},{merge:true}));QZ.peek=true}
 $('#qzBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.qs)qzOpenSet(D.qs);else if(D.qi){QZ.peek=false;qzOpen(+D.qi)}else if(D.qm){QZ.peek=false;qzOpen('miss')}
   else if(D.qa==='grade')qzFinish();else if(D.qa==='show'){QZ.show=!QZ.show;if(QZ.show)QZ.peek=true;qzPanel()}
-  else if(D.qa==='clear'){if(QZ.gs.some(x=>x.v.some(Boolean))&&!QZ.arm){QZ.arm=setTimeout(()=>{QZ.arm=0;b.textContent='모두 지우기'},3500);b.textContent='한 번 더 누르면 지웁니다';return}clearTimeout(QZ.arm);QZ.arm=0;QZ.gs.forEach(x=>x.v=x.v.map(()=>''));QZ.done=QZ.show=QZ.peek=false;qzDraft();renderQZ();window.scrollTo(0,0)}});
+  else if(D.qa==='clear'){if(QZ.gs.some(x=>x.v.some(Boolean))&&!QZ.arm){const c=qzLabel(b,'지우기 확인');QZ.arm=setTimeout(()=>{QZ.arm=0;qzLabel(c,'모두 지우기')},3500);return}clearTimeout(QZ.arm);QZ.arm=0;QZ.gs.forEach(x=>x.v=x.v.map(()=>''));QZ.done=QZ.show=QZ.peek=false;qzDraft();renderQZ();window.scrollTo(0,0)}});
 const qzAt=t=>[+t.closest('[data-g]').dataset.g,+t.dataset.n];
 $('#qzBody').addEventListener('input',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;if(/\n/.test(t.value)&&!e.isComposing)t.value=t.value.replace(/\s*\n\s*/g,' ');const[k,n]=qzAt(t);QZ.gs[k].v[n]=t.value;qzFit(t);qzMark(k,n);clearTimeout(QZ.dt);QZ.dt=setTimeout(qzDraft,400)});
 $('#qzBody').addEventListener('focusout',e=>{if(e.target.tagName!=='TEXTAREA'||QZ.sec===null)return;const[k]=qzAt(e.target);if(QZ.gs[k])qzMark(k);qzDraft()});
@@ -1129,6 +1131,8 @@ const oldApp=()=>!!(window.Jindo&&!window.Jindo.saveStart);
 const flSize=n=>n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
 const flDir=()=>FL.path.length?FL.path[FL.path.length-1].id:'';
 const flSafe=u=>/^https:\/\/(drive|docs)\.google\.com\//.test(u)?u:'';
+/* 드라이브·암기 채점 탭을 쓰는 스터디인지 (우리 스터디 또는 설정에 full) */
+function ourOn(v){if(FL.ours===v)return;FL.ours=v;$('#goQuiz').hidden=!v;if(v){FL.on=true;$('#goDrive').hidden=false;if(QZ.want){QZ.want=false;setView('quiz')}else if(FL.want){FL.want=false;setView('drive')}}}
 function flConn(x){const u=x&&typeof x.url==='string'&&FL_URL.test(x.url)?x.url:'';if(u!==FL.url){FL.url=u;FL.cache.clear();FL.err=''}
   FL.on=!!u||FL.ours;$('#goDrive').hidden=!FL.on;if(FL.on&&FL.want){FL.want=false;setView('drive')}else flShow()}
 async function flCall(o,url){let r,j;try{r=await fetch(url||FL.url,{method:'POST',body:JSON.stringify({...o,key:db.dkey})})}catch(e){throw Error(navigator.onLine?'드라이브에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.':'인터넷에 연결되어 있지 않습니다.')}
@@ -1458,13 +1462,13 @@ $('#gClose').onclick=()=>uiClose('gate');
   let F,fs;
   try{({F,fs}=await fbInit())}
   catch(e){db=null;clearTimeout(slowT);if(e&&e.code==='sdk-load'){setStatus('err','연결 실패');toast('Firebase를 불러오지 못했습니다. 인터넷 연결을 확인하고 앱을 다시 열어 주세요.','err')}else{setStatus('err','로그인 실패');toast('익명 로그인 실패 — '+reason(e),'err')}return}
-  const room=await roomId(code),dm=DEFAULT_MEMBERS[await sha('jindo-members:'+room)],dkey=await sha('jindo-drive:'+code);FL.ours=!!dm;$('#goQuiz').hidden=!FL.ours;
+  const room=await roomId(code),dm=DEFAULT_MEMBERS[await sha('jindo-members:'+room)],dkey=await sha('jindo-drive:'+code);ourOn(!!dm);
   db={fs,room,dkey,doc:F.doc,collection:F.collection,setDoc:F.setDoc,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc,deleteField:F.deleteField,FieldPath:F.FieldPath,writeBatch:F.writeBatch};pvStart(F);BD.F=F;QZ.F=F;if(document.body.dataset.view==='board')bdShow();if(QZ.want&&FL.ours){QZ.want=false;setView('quiz')}
   F.onSnapshot(F.doc(fs,'rooms',room,'settings','board'),{includeMetadataChanges:false},s=>bdMeta(s.exists()?s.data():null),()=>{});
   const O={includeMetadataChanges:true};
   F.onSnapshot(F.collection(fs,'rooms',room,'plans'),O,s=>{const m=new Map();for(const d of s.docs){const p=cleanPlan(d.id,d.data()||{});if(p)m.set(d.id,p)}S.plans=m;if(!s.metadata.fromCache)loaded.plans=true;render();allLoaded()},lost);
   F.onSnapshot(F.collection(fs,'rooms',room,'cards'),O,s=>{const m=new Map();for(const d of s.docs){const x=d.data()||{};m.set(d.id,{id:d.id,subject:str(x.subject,30)||'과목',range:str(x.range,40),createdAt:+x.createdAt||0})}S.cards=m;if(!s.metadata.fromCache)loaded.cards=true;render();allLoaded()},lost);
-  F.onSnapshot(F.doc(fs,'rooms',room,'settings','members'),O,s=>{const x=s.exists()?s.data():null;let list=x&&Array.isArray(x.names)?x.names.filter(v=>typeof v==='string').map(v=>v.trim().slice(0,20)).filter(Boolean):null;
+  F.onSnapshot(F.doc(fs,'rooms',room,'settings','members'),O,s=>{const x=s.exists()?s.data():null;if(x&&x.full===true)ourOn(true);let list=x&&Array.isArray(x.names)?x.names.filter(v=>typeof v==='string').map(v=>v.trim().slice(0,20)).filter(Boolean):null;
     if(list)list=[...new Set(list)].slice(0,12);if(!list||!list.length){if(s.metadata.fromCache)return;list=dm||[]}
     if(list.join('|')!==MEMBERS.join('|')||!membersLoaded)setMembers(list)},lost);
   F.onSnapshot(F.collection(fs,'rooms',room,'study'),O,s=>{const m=new Map();for(const d of s.docs){if(DATE_RE.test(d.id))m.set(d.id,cleanStudy(d.data()||{}))}S.study=m;if(!s.metadata.fromCache)loaded.study=true;render();allLoaded()},lost);
