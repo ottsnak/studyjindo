@@ -67,11 +67,11 @@ select{font-size:16px;border:1px solid var(--line);background:var(--card);border
 .secnav{display:flex;gap:6px;margin-top:12px}
 .secnav button{flex:1 1 0;min-height:44px;border-radius:12px;border:1px solid #3a4d7a;background:transparent;color:#cdd6ee;font-weight:600}
 .secnav button[aria-current=page]{background:var(--coral);border-color:var(--coral);color:#fff}
-body[data-view=home] .secnav,body[data-view=home] .tabs,body[data-view=study] .tabs,body[data-view=all] .tabs,body[data-view=drive] .tabs,body[data-view=board] .tabs{display:none}
-body[data-view=home] header,body[data-view=study] header,body[data-view=all] header,body[data-view=drive] header,body[data-view=board] header{padding-bottom:14px}
+body[data-view=home] .secnav,body[data-view=home] .tabs,body[data-view=study] .tabs,body[data-view=all] .tabs,body[data-view=drive] .tabs,body[data-view=board] .tabs,body[data-view=quiz] .tabs{display:none}
+body[data-view=home] header,body[data-view=study] header,body[data-view=all] header,body[data-view=drive] header,body[data-view=board] header,body[data-view=quiz] header{padding-bottom:14px}
 #goBoard{position:relative}#goBoard.new::after{content:'';position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#FF6B5A;box-shadow:0 0 0 2px var(--hd)}
-@media(max-width:480px){.secnav{gap:4px}.secnav button{padding:4px 1px;font-size:14px;line-height:1.25;word-break:keep-all;letter-spacing:-.3px;min-width:0}}
-body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not([data-view=all]) #vAll,body:not([data-view=drive]) #vDrive,body:not([data-view=board]) #vBoard{display:none}
+@media(max-width:480px){.secnav{gap:4px}.secnav button{padding:4px 1px;font-size:14px;line-height:1.25;word-break:keep-all;letter-spacing:-.3px;min-width:0}.secnav.six{display:grid;grid-template-columns:repeat(3,1fr)}.secnav.six button{min-height:40px}}
+body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not([data-view=all]) #vAll,body:not([data-view=drive]) #vDrive,body:not([data-view=board]) #vBoard,body:not([data-view=quiz]) #vQuiz{display:none}
 </style>
 <header>
   <div class="wrap">
@@ -84,7 +84,7 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not
         <button type="button" class="lnk" id="roomBtn">스터디 암호</button>
       </div>
     </div>
-    <nav class="secnav" aria-label="화면 이동"><button type="button" data-go="jindo">인강 진도판</button><button type="button" data-go="study">스터디 계획표</button><button type="button" data-go="board" id="goBoard">게시판</button><button type="button" data-go="drive" id="goDrive" hidden>드라이브</button><button type="button" data-go="all" id="goAll" hidden>플래너</button></nav>
+    <nav class="secnav" aria-label="화면 이동"><button type="button" data-go="jindo">인강 진도판</button><button type="button" data-go="study">스터디 계획표</button><button type="button" data-go="board" id="goBoard">게시판</button><button type="button" data-go="drive" id="goDrive" hidden>드라이브</button><button type="button" data-go="all" id="goAll" hidden>플래너</button><button type="button" data-go="quiz" id="goQuiz" hidden>암기 채점</button></nav>
     <div class="tabs" role="tablist" id="tabs"></div>
   </div>
 </header>
@@ -317,6 +317,23 @@ details.dvc{margin-top:24px;color:var(--mute);font-size:14px}details.dvc summary
 .bdr button{border:0;background:none;color:var(--mute);min-height:36px;font-size:13px;padding:0 4px}
 .bdf{display:grid;gap:12px}.bdf label{display:grid;gap:6px;font-size:14px;color:var(--mute)}.bdf input:not([type=checkbox]),.bdf textarea,#bcIn{width:100%;box-sizing:border-box;font-size:16px}.bdf label.ck{display:flex;align-items:center;gap:10px;min-height:44px;color:inherit;font-size:16px}.bdf .ck input{width:22px;height:22px;accent-color:var(--coral)}
 </style>
+<style>
+.qzc{margin:18px 0 8px;font-size:15px;color:var(--mute);font-weight:600}
+.qzl{display:grid;gap:8px}@media(min-width:760px){.qzl.two{grid-template-columns:1fr 1fr}}
+.qzi{font:inherit;color:inherit;text-align:start;width:100%;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;min-height:56px}
+.qzi b{font-size:16px;line-height:1.35;overflow-wrap:anywhere;word-break:keep-all}.qzi small{font-size:13px;color:var(--mute);grid-column:1}.qzi i{font-style:normal;font-weight:700;grid-column:2;grid-row:1/span 2;font-variant-numeric:tabular-nums}
+.qzi i.ok{color:var(--qok)}:root{--qok:light-dark(#1a7f4b,#5fd49a);--qbad:light-dark(#c43d2c,#ff8f80)}
+.qzg{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);margin-bottom:10px}
+.qzg h4{margin:0 0 8px;font-size:15px;line-height:1.4;word-break:keep-all}.qzg h4 small{font-weight:500;color:var(--mute);margin-inline-start:6px;white-space:nowrap}
+.qzr{display:grid;grid-template-columns:minmax(0,1fr) 26px;gap:4px;align-items:center;margin-bottom:6px}
+.qzr textarea{width:100%;box-sizing:border-box;font-size:16px;line-height:1.45;padding:10px 12px;min-height:44px;resize:none;overflow:hidden;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font-family:inherit}
+.qzr.ok textarea{border-color:var(--qok)}.qzr.bad textarea{border-color:var(--qbad)}
+.qzr span{font-weight:800;text-align:center;font-size:18px}.qzr.ok span{color:var(--qok)}.qzr.bad span{color:var(--qbad)}
+.qza{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:var(--surf);font-size:15px;line-height:1.55}.qza b{display:block;font-size:13px;color:var(--mute)}.qza p{margin:4px 0 0;overflow-wrap:anywhere}.qza mark{background:none;color:var(--qbad);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.qzb{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line)}
+.qzs{border-radius:14px;padding:14px 16px;background:var(--surf);margin-bottom:12px;font-size:16px}.qzs b{font-size:24px;margin-inline-end:8px;font-variant-numeric:tabular-nums}
+</style>
+<div id="vQuiz" class="wrap dv"><div class="dvh"><button type="button" class="up" id="qzUp" aria-label="뒤로" hidden>‹</button><h2 id="qzName" tabindex="-1">암기 채점</h2></div><div id="qzBody"></div></div>
 <div id="vBoard" class="wrap dv">
   <div class="bdh"><h2>게시판</h2><button type="button" class="btn pri" id="bdNew">글쓰기</button></div>
   <div class="bdl" id="bdList"></div>
@@ -992,6 +1009,72 @@ $('#sDays').addEventListener('click',e=>{const b=e.target.closest('[data-dw]');i
   S.sset={...S.sset,days};render();ops.setSset(S.sset)});
 $('#sTime').addEventListener('change',e=>{if(!/^\d\d:\d\d$/.test(e.target.value))return;if(db&&!loaded.sset){toast('기본 일정을 아직 불러오는 중입니다.','warn');return}S.sset={...S.sset,time:e.target.value};render();ops.setSset(S.sset)});
 
+/* ===== 암기 채점 (정답 자료 quiz.json, 기록 settings/quiz-이름) ===== */
+const QZ={want:false,F:null,data:null,err:'',set:null,sec:null,rec:{},recOf:'',mode:'',gs:[],done:false,show:false,arm:0};
+const QZ_CAT=['역량','내용체계표','체육','총론'];
+/* 띄어쓰기와 문장부호는 채점하지 않음 */
+const qzN=(s,o)=>{let t=String(s).normalize('NFC').toLowerCase().replace(/[\s\p{P}\p{S}\u302e\u302f\u119e\u318d]/gu,'');if(o)t=t.replace(/(활동|운동|게임)$/,'')||t;return t};
+/* 한 묶음 채점: 순서는 상관없고, 같은 답을 두 번 쓰면 한 번만 인정 */
+function qzGrade(ans,inp,o){const A=ans.map(a=>qzN(a,o)),used=new Set(),r=inp.map(v=>{const n=qzN(v,o);if(!n)return String(v).trim()?'bad':'';const i=A.findIndex((a,k)=>a===n&&!used.has(k));if(i>=0){used.add(i);return'ok'}return A.includes(n)?'dup':'bad'});return{r,miss:ans.map((a,i)=>i).filter(i=>!used.has(i))}}
+/* 정답에서 내 답에 없는 글자 찾기 */
+function qzDiff(a,u){const X=[...a],ix=[],n=[];X.forEach((c,i)=>{const t=qzN(c);if(t){ix.push(i);n.push(t)}});const U=[...qzN(u)],W=U.length+1,D=new Uint16Array((n.length+1)*W);
+  for(let i=n.length-1;i>=0;i--)for(let j=U.length-1;j>=0;j--)D[i*W+j]=n[i]===U[j]?D[(i+1)*W+j+1]+1:Math.max(D[(i+1)*W+j],D[i*W+j+1]);
+  const hit=new Set();let i=0,j=0;while(i<n.length&&j<U.length){if(n[i]===U[j]){hit.add(ix[i]);i++;j++}else if(D[(i+1)*W+j]>=D[i*W+j+1])i++;else j++}
+  return{p:n.length+U.length?2*D[0]/(n.length+U.length):0,h:(()=>{const s=new Set(ix);let o='',m=false;X.forEach((c,k)=>{const b=s.has(k)?!hit.has(k):m&&/\s/.test(c);if(b!==m){o+=b?'<mark>':'</mark>';m=b}o+=esc(c)});return o+(m?'</mark>':'')})()}}
+const qzKey=(s,i)=>s.id+'_'+i;
+const qzTot=g=>g.reduce((n,x)=>n+x[1].length,0);
+const qzRecId=()=>'quiz-'+encodeURIComponent(myName()).slice(0,200);
+async function qzLoad(){if(!QZ.data){try{const r=await fetch('quiz.json?v=1');if(!r.ok)throw 0;QZ.data=await r.json();QZ.err=''}catch(e){QZ.err='문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'}}
+  const me=myName();if(db&&QZ.F&&me&&QZ.recOf!==me){QZ.recOf=me;QZ.rec={};QZ.F.onSnapshot(R('settings',qzRecId()),{includeMetadataChanges:false},s=>{if(QZ.recOf!==me)return;const x=s.exists()?s.data():null;QZ.rec=x&&x.r&&typeof x.r==='object'?x.r:{};if(QZ.sec===null)renderQZ()},()=>{})}
+  renderQZ()}
+function qzShow(){if(QZ.sec===null)renderQZ();qzLoad()}
+const qzRec=k=>{const r=QZ.rec[k];return r&&typeof r==='object'&&+r.n>0?r:null};
+const qzMiss=s=>s.s.flatMap((x,i)=>{const r=qzRec(qzKey(s,i)),w=r&&Array.isArray(r.w)?r.w:[];return x.g.map((g,j)=>({i,j,g})).filter(y=>w.includes(y.j))});
+function qzOpenSet(id){QZ.set=QZ.data.find(s=>s.id===id);if(!QZ.set)return;CLOSERS.qset=()=>{QZ.set=null;renderQZ()};pushOv('qset');renderQZ();window.scrollTo(0,0)}
+/* sec: 영역 번호, 'miss': 틀린 묶음만 모아 풀기 */
+function qzOpen(sec){const s=QZ.set;QZ.sec=sec;QZ.done=QZ.show=false;
+  QZ.gs=sec==='miss'?qzMiss(s).map(y=>({...y,l:s.s[y.i].n+' › '+y.g[0]})):s.s[sec].g.map((g,j)=>({i:sec,j,g,l:g[0]}));
+  let d=null;if(sec!=='miss')try{d=JSON.parse(store.get('jindo-qd-'+qzKey(s,sec))||'null')}catch(e){}
+  QZ.gs.forEach((x,k)=>{const v=Array.isArray(d)&&Array.isArray(d[k])?d[k]:[];x.v=x.g[1].map((_,n)=>str(v[n],1000))});
+  CLOSERS.qsec=()=>{QZ.sec=null;renderQZ();window.scrollTo(0,0)};pushOv('qsec');renderQZ();window.scrollTo(0,0)}
+function qzDraft(){if(QZ.sec===null||QZ.sec==='miss')return;const k='jindo-qd-'+qzKey(QZ.set,QZ.sec);store.set(k,!QZ.done&&QZ.gs.some(x=>x.v.some(Boolean))?JSON.stringify(QZ.gs.map(x=>x.v)):'')}
+function renderQZ(){if(document.body.dataset.view!=='quiz')return;const B=$('#qzBody'),s=QZ.set;$('#qzUp').hidden=!s;
+  if(!QZ.data){$('#qzName').textContent='암기 채점';B.innerHTML=`<p class="anone">${QZ.err?esc(QZ.err):'불러오는 중…'}</p>`;return}
+  const pct=r=>`<i class="${r.s===r.n?'ok':''}">${r.s} / ${r.n}</i>`;
+  if(!s){$('#qzName').textContent='암기 채점';B.innerHTML='<p class="sdnote">띄어쓰기와 문장부호는 채점하지 않습니다. 한 묶음 안에서는 순서도 상관없습니다.</p>'+QZ_CAT.map(c=>`<h3 class="qzc">${esc(c)}</h3><div class="qzl two">`+QZ.data.filter(x=>x.c===c).map(x=>{const R=x.s.map((_,i)=>qzRec(qzKey(x,i))).filter(Boolean),n=R.reduce((a,r)=>a+r.n,0),k=R.reduce((a,r)=>a+r.s,0),done=R.length===x.s.length&&n===k;return `<button type="button" class="qzi" data-qs="${x.id}"><b>${esc(x.n)}</b><small>${R.length?`${x.s.length}개 중 ${R.length}개 풀어 봄`:`${x.s.length}개 · 정답 ${qzTot(x.s.flatMap(y=>y.g))}칸`}</small>${R.length?`<i class="${done?'ok':''}">${Math.floor(k/n*100)}%</i>`:'<i></i>'}</button>`}).join('')+'</div>').join('');return}
+  if(QZ.sec===null){$('#qzName').textContent=s.n;const m=qzMiss(s);
+    B.innerHTML=(m.length?`<button type="button" class="btn pri" data-qm="1" style="margin-bottom:12px">틀린 묶음만 모아 풀기 (${m.length})</button>`:'')+'<div class="qzl">'+s.s.map((x,i)=>{const r=qzRec(qzKey(s,i));return `<button type="button" class="qzi" data-qi="${i}"><b>${esc(x.n)}</b><small>${r?`최근 ${bdWhen(+r.at||0)} · ${+r.c||1}번 풂 · 최고 ${+r.b||r.s} / ${r.n}`:`정답 ${qzTot(x.g)}칸`}</small>${r?pct(r):'<i></i>'}</button>`}).join('')+'</div>';return}
+  const miss=QZ.sec==='miss';$('#qzName').textContent=miss?'틀린 묶음 다시':s.s[QZ.sec].n;
+  B.innerHTML='<div id="qzScore"></div>'+QZ.gs.map((x,k)=>`<section class="qzg" data-g="${k}"><h4>${esc(x.l)}${x.g[1].length>1?`<small>${x.g[1].length}개</small>`:''}</h4>${x.v.map((v,n)=>`<div class="qzr"><textarea rows="1" data-n="${n}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="${esc(x.l)} ${n+1}번 답">${esc(v)}</textarea><span aria-live="polite"></span></div>`).join('')}<div class="qzx"></div></section>`).join('')+
+    `<div class="qzb"><button type="button" class="btn pri" data-qa="grade">채점하기</button><button type="button" class="btn" data-qa="show">정답 보기</button><button type="button" class="btn ghost" data-qa="clear">모두 지우기</button></div>`;
+  B.querySelectorAll('textarea').forEach(qzFit);QZ.gs.forEach((x,k)=>qzMark(k));qzPanel()}
+const qzFit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+3+'px'};
+/* 쓰고 있는 칸은 빼고 표시 (쓰는 도중에 빨갛게 되지 않게) */
+function qzMark(k,skip){const x=QZ.gs[k],g=qzGrade(x.g[1],x.v,QZ.set.o),el=$('#qzBody').querySelector(`[data-g="${k}"]`);if(!el)return g;
+  el.querySelectorAll('.qzr').forEach((r,n)=>{const c=n===skip&&g.r[n]!=='ok'?'':g.r[n];r.classList.toggle('ok',c==='ok');r.classList.toggle('bad',c==='bad'||c==='dup'||(QZ.done&&!c&&n!==skip));const s=r.querySelector('span');s.textContent=c==='ok'?'✓':c==='bad'?'✕':c==='dup'?'중복':'';s.style.fontSize=c==='dup'?'12px':''});return g}
+/* 정답 표시 */
+function qzPanel(){QZ.gs.forEach((x,k)=>{const el=$('#qzBody').querySelector(`[data-g="${k}"] .qzx`);if(!el)return;if(!QZ.done&&!QZ.show){el.innerHTML='';return}
+    const g=qzGrade(x.g[1],x.v,QZ.set.o);if(QZ.show){el.innerHTML=`<div class="qza"><b>정답</b>${x.g[1].map(a=>`<p>${esc(a)}</p>`).join('')}</div>`;return}
+    if(!g.miss.length){el.innerHTML='';return}const left=x.v.filter((v,n)=>g.r[n]==='bad'),pr=new Map();
+    for(const v of left){let b=null;for(const i of g.miss){if(pr.has(i))continue;const d=qzDiff(x.g[1][i],v);if(d.p>=.5&&(!b||d.p>b.d.p))b={i,d}}if(b)pr.set(b.i,b.d)}
+    el.innerHTML=`<div class="qza"><b>${pr.size?'못 맞힌 정답 (밑줄은 빠졌거나 다르게 쓴 부분)':'못 맞힌 정답'}</b>${g.miss.map(i=>`<p>${pr.has(i)?pr.get(i).h:esc(x.g[1][i])}</p>`).join('')}</div>`});
+  const b=$('#qzBody').querySelector('[data-qa=show]');if(b)b.textContent=QZ.show?'정답 숨기기':'정답 보기'}
+function qzFinish(){const s=QZ.set,at=Date.now();let ok=0,n=0;const bad=new Map();QZ.done=true;qzDraft();QZ.gs.forEach((x,k)=>{const g=qzMark(k);n+=x.g[1].length;ok+=x.g[1].length-g.miss.length;if(!bad.has(x.i))bad.set(x.i,[]);if(g.miss.length)bad.get(x.i).push(x.j)});
+  const seen=QZ.peek;QZ.show=false;qzPanel();$('#qzScore').innerHTML=`<div class="qzs" role="status"><b>${ok} / ${n}</b>${ok===n?'모두 맞았습니다!':`${n-ok}칸을 못 맞혔습니다.`}${seen?'<br><small>정답을 본 뒤라 기록하지 않았습니다. 모두 지우고 다시 풀면 기록됩니다.</small>':''}</div>`;window.scrollTo({top:0,behavior:'smooth'});
+  if(seen)return;if(!ok&&!QZ.gs.some(x=>x.v.some(v=>v.trim())))return;const o={};
+  if(QZ.sec==='miss'){for(const[i,w]of bad){const k=qzKey(s,i),r=qzRec(k);if(!r)continue;const mine=QZ.gs.filter(x=>x.i===i).map(x=>x.j);o[k]={...r,w:[...new Set((r.w||[]).filter(j=>!mine.includes(j)).concat(w))]}}}
+  else{const k=qzKey(s,QZ.sec),r=qzRec(k)||{};o[k]={s:ok,n,b:Math.max(ok,Math.min(n,+r.b||0)),c:(+r.c||0)+1,at,w:bad.get(QZ.sec)||[]}}
+  Object.assign(QZ.rec,o);if(!db||!myName()){toast('이름을 고르면 점수가 기록됩니다.','warn');return}run('점수 기록',()=>db.setDoc(R('settings',qzRecId()),{by:myName(),r:o},{merge:true}));QZ.peek=true}
+$('#qzBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.qs)qzOpenSet(D.qs);else if(D.qi){QZ.peek=false;qzOpen(+D.qi)}else if(D.qm){QZ.peek=false;qzOpen('miss')}
+  else if(D.qa==='grade')qzFinish();else if(D.qa==='show'){QZ.show=!QZ.show;if(QZ.show)QZ.peek=true;qzPanel()}
+  else if(D.qa==='clear'){if(QZ.gs.some(x=>x.v.some(Boolean))&&!QZ.arm){QZ.arm=setTimeout(()=>{QZ.arm=0;b.textContent='모두 지우기'},3500);b.textContent='한 번 더 누르면 지웁니다';return}clearTimeout(QZ.arm);QZ.arm=0;QZ.gs.forEach(x=>x.v=x.v.map(()=>''));QZ.done=QZ.show=QZ.peek=false;qzDraft();renderQZ();window.scrollTo(0,0)}});
+const qzAt=t=>[+t.closest('[data-g]').dataset.g,+t.dataset.n];
+$('#qzBody').addEventListener('input',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;if(/\n/.test(t.value)&&!e.isComposing)t.value=t.value.replace(/\s*\n\s*/g,' ');const[k,n]=qzAt(t);QZ.gs[k].v[n]=t.value;qzFit(t);qzMark(k,n);clearTimeout(QZ.dt);QZ.dt=setTimeout(qzDraft,400)});
+$('#qzBody').addEventListener('focusout',e=>{if(e.target.tagName!=='TEXTAREA'||QZ.sec===null)return;const[k]=qzAt(e.target);if(QZ.gs[k])qzMark(k);qzDraft()});
+$('#qzBody').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||e.keyCode===229||e.target.tagName!=='TEXTAREA')return;e.preventDefault();const L=[...$('#qzBody').querySelectorAll('textarea')],i=L.indexOf(e.target);if(L[i+1])L[i+1].focus();else e.target.blur()});
+$('#qzUp').onclick=()=>uiClose(QZ.sec!==null?'qsec':'qset');
+{const nav=document.querySelector('.secnav'),f=()=>nav.classList.toggle('six',nav.querySelectorAll('button:not([hidden])').length>5);new MutationObserver(f).observe(nav,{subtree:true,attributes:true,attributeFilter:['hidden']});f()}
+
 /* ===== 게시판 (settings/post-*, 새 글 알림용 settings/board) ===== */
 const BD={posts:[],F:null,lim:30,sub:null,ready:false,err:'',last:0,by:'',mark:null,id:null,edit:null,arm:null,armT:0};
 const bdRoomKey=()=>'jindo-bseen-'+(db?db.room.slice(0,8):'');
@@ -1178,7 +1261,7 @@ function pvMon(k){const cm=TODAY.slice(0,7),two=TODAY.slice(8)!=='01';
   if(PV.mon===cm&&two&&(k<0)===!PV.past){PV.past=k<0;renderAll();return}
   const[y,m]=PV.mon.split('-').map(Number),t=new Date(y,m-1+k,1);PV.mon=t.getFullYear()+'-'+pad(t.getMonth()+1);PV.past=k>0&&PV.mon===cm&&two;renderAll()}
 /* 앱을 켜 둔 채 날짜가 바뀌면 새 오늘로 다시 열기 (입력 중이거나 창이 열려 있으면 기다림) */
-function dayCheck(){const n=new Date();if(document.hidden||ymd(n.getFullYear(),n.getMonth()+1,n.getDate())===TODAY)return;if(FL.busy||PV.edit||OV.some(n=>!n.startsWith('dir'))||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')&&document.activeElement.type!=='checkbox')return;location.reload()}
+function dayCheck(){const n=new Date();if(document.hidden||ymd(n.getFullYear(),n.getMonth()+1,n.getDate())===TODAY)return;if(FL.busy||PV.edit||OV.some(n=>!n.startsWith('dir')&&n!=='qset')||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')&&document.activeElement.type!=='checkbox')return;location.reload()}
 document.addEventListener('visibilitychange',dayCheck);window.addEventListener('pageshow',dayCheck);window.addEventListener('focus',dayCheck);setInterval(dayCheck,30000);
 $('#aPrev').onclick=()=>pvMon(-1);$('#aNext').onclick=()=>pvMon(1);
 $('#aHide').onclick=()=>{const b=$('#aHide');if(!PV.arm){PV.arm=setTimeout(()=>{PV.arm=0;b.textContent='이 기기에서 플래너 탭 숨기기'},3500);b.textContent='한 번 더 누르면 숨깁니다 (다시 보려면 개인 암호 필요)';return}store.set('jindo-priv','');store.set('jindo-view','jindo');location.reload()};
@@ -1285,12 +1368,12 @@ async function lastUndo(){const u=aiUndoData();if(!u)return false;if(await aiWri
 
 Object.assign(CLOSERS,{bp:()=>{BD.id=null;$('#ov7').classList.remove('on')},bw:()=>{BD.edit=null;$('#ov8').classList.remove('on')},ai:closeAINow,df:closeDFNow,day:closeDayNow,sday:closeSDayNow,lp:closeLPNow,sel:()=>{S.sel=null;renderCards();renderCal()},gate:()=>$('#gate').classList.remove('on')});
 function setSel(id){if(id){const was=S.sel;S.sel=id;if(!was)pushOv('sel');renderCards();renderCal()}else if(S.sel)uiClose('sel')}
-function setView(v){if(v==='all'&&!PV.on)PV.want=true;if(v==='drive'&&!FL.on)FL.want=true;const view=v==='study'?'study':v==='all'&&PV.on?'all':v==='drive'&&FL.on?'drive':v==='board'?'board':'jindo';
+function setView(v){if(v==='quiz'&&!FL.ours)QZ.want=true;if(v==='all'&&!PV.on)PV.want=true;if(v==='drive'&&!FL.on)FL.want=true;const view=v==='study'?'study':v==='all'&&PV.on?'all':v==='drive'&&FL.on?'drive':v==='board'?'board':v==='quiz'&&FL.ours?'quiz':'jindo';
   if(S.sel)setSel(null);if(S.lp)closeLP();if(S.sopen)closeSDay();if(S.open)closeDay();
-  document.body.dataset.view=view;if(!PV.want&&!FL.want)store.set('jindo-view',view);
+  document.body.dataset.view=view;if(!PV.want&&!FL.want&&!QZ.want)store.set('jindo-view',view);
   try{history.replaceState(history.state,'','#'+view)}catch(e){}
-  document.querySelectorAll('.secnav [data-go]').forEach(b=>{if(b.dataset.go===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(view==='all'){PV.edit=false;renderAll()}if(view==='drive')flShow();if(view==='board')bdShow();window.scrollTo(0,0)}
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)PV.want=FL.want=false;if(g&&document.body.dataset.view!==g.dataset.go)setView(g.dataset.go)});
+  document.querySelectorAll('.secnav [data-go]').forEach(b=>{if(b.dataset.go===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(view==='all'){PV.edit=false;renderAll()}if(view==='drive')flShow();if(view==='board')bdShow();if(view==='quiz')qzShow();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)PV.want=FL.want=QZ.want=false;if(g&&document.body.dataset.view!==g.dataset.go)setView(g.dataset.go)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.lp)closeLP();else if(S.sopen)closeSDay()}});
 setView(location.hash.slice(1)||store.get('jindo-view'));
 
@@ -1375,8 +1458,8 @@ $('#gClose').onclick=()=>uiClose('gate');
   let F,fs;
   try{({F,fs}=await fbInit())}
   catch(e){db=null;clearTimeout(slowT);if(e&&e.code==='sdk-load'){setStatus('err','연결 실패');toast('Firebase를 불러오지 못했습니다. 인터넷 연결을 확인하고 앱을 다시 열어 주세요.','err')}else{setStatus('err','로그인 실패');toast('익명 로그인 실패 — '+reason(e),'err')}return}
-  const room=await roomId(code),dm=DEFAULT_MEMBERS[await sha('jindo-members:'+room)],dkey=await sha('jindo-drive:'+code);FL.ours=!!dm;
-  db={fs,room,dkey,doc:F.doc,collection:F.collection,setDoc:F.setDoc,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc,deleteField:F.deleteField,FieldPath:F.FieldPath,writeBatch:F.writeBatch};pvStart(F);BD.F=F;if(document.body.dataset.view==='board')bdShow();
+  const room=await roomId(code),dm=DEFAULT_MEMBERS[await sha('jindo-members:'+room)],dkey=await sha('jindo-drive:'+code);FL.ours=!!dm;$('#goQuiz').hidden=!FL.ours;
+  db={fs,room,dkey,doc:F.doc,collection:F.collection,setDoc:F.setDoc,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc,deleteField:F.deleteField,FieldPath:F.FieldPath,writeBatch:F.writeBatch};pvStart(F);BD.F=F;QZ.F=F;if(document.body.dataset.view==='board')bdShow();if(QZ.want&&FL.ours){QZ.want=false;setView('quiz')}
   F.onSnapshot(F.doc(fs,'rooms',room,'settings','board'),{includeMetadataChanges:false},s=>bdMeta(s.exists()?s.data():null),()=>{});
   const O={includeMetadataChanges:true};
   F.onSnapshot(F.collection(fs,'rooms',room,'plans'),O,s=>{const m=new Map();for(const d of s.docs){const p=cleanPlan(d.id,d.data()||{});if(p)m.set(d.id,p)}S.plans=m;if(!s.metadata.fromCache)loaded.plans=true;render();allLoaded()},lost);
