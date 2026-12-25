@@ -1014,8 +1014,10 @@ const QZ={want:false,F:null,data:null,err:'',set:null,sec:null,rec:{},recOf:'',m
 const QZ_CAT=['역량','내용체계표','체육','총론'];
 /* 띄어쓰기와 문장부호는 채점하지 않음 */
 const qzN=(s,o)=>{let t=String(s).normalize('NFC').toLowerCase().replace(/[\s\p{P}\p{S}\u302e\u302f\u119e\u318d]/gu,'');if(o)t=t.replace(/(활동|운동|게임)$/,'')||t;return t};
+/* 정답이 'A|B'면 둘 중 하나만 써도 맞음 */
+const qzOr=a=>a.split('|').join(' 또는 ');
 /* 한 묶음 채점: 순서는 상관없고, 같은 답을 두 번 쓰면 한 번만 인정 */
-function qzGrade(ans,inp,o){const A=ans.map(a=>qzN(a,o)),used=new Set(),r=inp.map(v=>{const n=qzN(v,o);if(!n)return String(v).trim()?'bad':'';const i=A.findIndex((a,k)=>a===n&&!used.has(k));if(i>=0){used.add(i);return'ok'}return A.includes(n)?'dup':'bad'});return{r,miss:ans.map((a,i)=>i).filter(i=>!used.has(i))}}
+function qzGrade(ans,inp,o){const A=ans.map(a=>a.split('|').map(t=>qzN(t,o))),used=new Set(),r=inp.map(v=>{const n=qzN(v,o);if(!n)return String(v).trim()?'bad':'';const i=A.findIndex((a,k)=>a.includes(n)&&!used.has(k));if(i>=0){used.add(i);return'ok'}return A.some(a=>a.includes(n))?'dup':'bad'});return{r,miss:ans.map((a,i)=>i).filter(i=>!used.has(i))}}
 /* 정답에서 내 답에 없는 글자 찾기 */
 function qzDiff(a,u){const X=[...a],ix=[],n=[];X.forEach((c,i)=>{const t=qzN(c);if(t){ix.push(i);n.push(t)}});const U=[...qzN(u)],W=U.length+1,D=new Uint16Array((n.length+1)*W);
   for(let i=n.length-1;i>=0;i--)for(let j=U.length-1;j>=0;j--)D[i*W+j]=n[i]===U[j]?D[(i+1)*W+j+1]+1:Math.max(D[(i+1)*W+j],D[i*W+j+1]);
@@ -1024,17 +1026,18 @@ function qzDiff(a,u){const X=[...a],ix=[],n=[];X.forEach((c,i)=>{const t=qzN(c);
 const qzKey=(s,i)=>s.id+'_'+i;
 const qzTot=g=>g.reduce((n,x)=>n+x[1].length,0);
 const qzRecId=()=>'quiz-'+encodeURIComponent(myName()).slice(0,200);
-async function qzLoad(){if(!QZ.data){try{const r=await fetch('quiz.json?v=2');if(!r.ok)throw 0;QZ.data=await r.json();QZ.err=''}catch(e){QZ.err='문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'}}
+async function qzLoad(){if(!QZ.data){try{const r=await fetch('quiz.json?v=3');if(!r.ok)throw 0;QZ.data=await r.json();QZ.err=''}catch(e){QZ.err='문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'}}
   const me=myName();if(db&&QZ.F&&me&&QZ.recOf!==me){QZ.recOf=me;QZ.rec={};QZ.F.onSnapshot(R('settings',qzRecId()),{includeMetadataChanges:false},s=>{if(QZ.recOf!==me)return;const x=s.exists()?s.data():null;QZ.rec=x&&x.r&&typeof x.r==='object'?x.r:{};if(QZ.sec===null)renderQZ()},()=>{})}
   renderQZ()}
 function qzShow(){if(QZ.sec===null)renderQZ();qzLoad()}
-const qzRec=k=>{const r=QZ.rec[k];return r&&typeof r==='object'&&+r.n>0?r:null};
+const qzRec=k=>{const r=QZ.rec[k],j=k.lastIndexOf('_'),s=(QZ.data||[]).find(x=>x.id===k.slice(0,j)),x=s&&s.s[+k.slice(j+1)];return r&&typeof r==='object'&&x&&+r.n===qzTot(x.g)?r:null};
 const qzMiss=s=>s.s.flatMap((x,i)=>{const r=qzRec(qzKey(s,i)),w=r&&Array.isArray(r.w)?r.w:[];return x.g.map((g,j)=>({i,j,g})).filter(y=>w.includes(y.j))});
 function qzOpenSet(id){QZ.set=QZ.data.find(s=>s.id===id);if(!QZ.set)return;CLOSERS.qset=()=>{QZ.set=null;renderQZ()};pushOv('qset');renderQZ();window.scrollTo(0,0)}
 /* sec: 영역 번호, 'miss': 틀린 묶음만 모아 풀기 */
 function qzOpen(sec){const s=QZ.set;QZ.sec=sec;QZ.done=QZ.show=false;
   QZ.gs=sec==='miss'?qzMiss(s).map(y=>({...y,l:s.s[y.i].n+' › '+y.g[0]})):s.s[sec].g.map((g,j)=>({i:sec,j,g,l:g[0]}));
   let d=null;if(sec!=='miss')try{d=JSON.parse(store.get('jindo-qd-'+qzKey(s,sec))||'null')}catch(e){}
+  if(!Array.isArray(d)||d.length!==QZ.gs.length||d.some((v,k)=>!Array.isArray(v)||v.length!==QZ.gs[k].g[1].length))d=null;
   QZ.gs.forEach((x,k)=>{const v=Array.isArray(d)&&Array.isArray(d[k])?d[k]:[];x.v=x.g[1].map((_,n)=>str(v[n],1000))});
   CLOSERS.qsec=()=>{QZ.sec=null;renderQZ();window.scrollTo(0,0)};pushOv('qsec');renderQZ();window.scrollTo(0,0)}
 function qzDraft(){if(QZ.sec===null||QZ.sec==='miss')return;const k='jindo-qd-'+qzKey(QZ.set,QZ.sec);store.set(k,!QZ.done&&QZ.gs.some(x=>x.v.some(Boolean))?JSON.stringify(QZ.gs.map(x=>x.v)):'')}
@@ -1056,10 +1059,10 @@ function qzMark(k,skip){const x=QZ.gs[k],g=qzGrade(x.g[1],x.v,QZ.set.o),el=$('#q
   el.querySelectorAll('.qzr').forEach((r,n)=>{const c=n===skip&&g.r[n]!=='ok'?'':g.r[n];r.classList.toggle('ok',c==='ok');r.classList.toggle('bad',c==='bad'||c==='dup'||(QZ.done&&!c&&n!==skip));const s=r.querySelector('span');s.textContent=c==='ok'?'✓':c==='bad'?'✕':c==='dup'?'중복':'';s.style.fontSize=c==='dup'?'12px':''});return g}
 /* 정답 표시 */
 function qzPanel(){QZ.gs.forEach((x,k)=>{const el=$('#qzBody').querySelector(`[data-g="${k}"] .qzx`);if(!el)return;if(!QZ.done&&!QZ.show){el.innerHTML='';return}
-    const g=qzGrade(x.g[1],x.v,QZ.set.o);if(QZ.show){el.innerHTML=`<div class="qza"><b>정답</b>${x.g[1].map(a=>`<p>${esc(a)}</p>`).join('')}</div>`;return}
+    const g=qzGrade(x.g[1],x.v,QZ.set.o);if(QZ.show){el.innerHTML=`<div class="qza"><b>정답</b>${x.g[1].map(a=>`<p>${esc(qzOr(a))}</p>`).join('')}</div>`;return}
     if(!g.miss.length){el.innerHTML='';return}const left=x.v.filter((v,n)=>g.r[n]==='bad'),pr=new Map();
-    for(const v of left){let b=null;for(const i of g.miss){if(pr.has(i))continue;const d=qzDiff(x.g[1][i],v);if(d.p>=.5&&(!b||d.p>b.d.p))b={i,d}}if(b)pr.set(b.i,b.d)}
-    el.innerHTML=`<div class="qza"><b>${pr.size?'못 맞힌 정답 (밑줄은 빠졌거나 다르게 쓴 부분)':'못 맞힌 정답'}</b>${g.miss.map(i=>`<p>${pr.has(i)?pr.get(i).h:esc(x.g[1][i])}</p>`).join('')}</div>`});
+    for(const v of left){let b=null;for(const i of g.miss){if(pr.has(i))continue;const d=x.g[1][i].split('|').map(a=>qzDiff(a,v)).sort((a,b)=>b.p-a.p)[0];if(d.p>=.5&&(!b||d.p>b.d.p))b={i,d}}if(b)pr.set(b.i,b.d)}
+    el.innerHTML=`<div class="qza"><b>${pr.size?'못 맞힌 정답 (밑줄은 빠졌거나 다르게 쓴 부분)':'못 맞힌 정답'}</b>${g.miss.map(i=>`<p>${pr.has(i)?pr.get(i).h:esc(qzOr(x.g[1][i]))}</p>`).join('')}</div>`});
   const b=$('#qzBody').querySelector('[data-qa=show]');if(b)qzLabel(b,QZ.show?'정답 숨기기':'정답 보기')}
 function qzFinish(){const s=QZ.set,at=Date.now();let ok=0,n=0;const bad=new Map();QZ.done=true;qzDraft();QZ.gs.forEach((x,k)=>{const g=qzMark(k);n+=x.g[1].length;ok+=x.g[1].length-g.miss.length;if(!bad.has(x.i))bad.set(x.i,[]);if(g.miss.length)bad.get(x.i).push(x.j)});
   const seen=QZ.peek;QZ.show=false;qzPanel();$('#qzScore').innerHTML=`<div class="qzs" role="status"><b>${ok} / ${n}</b>${ok===n?'모두 맞았습니다!':`${n-ok}칸을 못 맞혔습니다.`}${seen?'<br><small>정답을 본 뒤라 기록하지 않았습니다. 모두 지우고 다시 풀면 기록됩니다.</small>':''}</div>`;window.scrollTo({top:0,behavior:'smooth'});
