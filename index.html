@@ -69,7 +69,7 @@ select{font-size:16px;border:1px solid var(--line);background:var(--card);border
 .secnav button[aria-current=page]{background:var(--coral);border-color:var(--coral);color:#fff}
 body[data-view=home] .secnav,body[data-view=home] .tabs,body[data-view=study] .tabs,body[data-view=all] .tabs,body[data-view=drive] .tabs,body[data-view=board] .tabs,body[data-view=quiz] .tabs{display:none}
 body[data-view=home] header,body[data-view=study] header,body[data-view=all] header,body[data-view=drive] header,body[data-view=board] header,body[data-view=quiz] header{padding-bottom:14px}
-#goBoard{position:relative}#goBoard.new::after{content:'';position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#FF6B5A;box-shadow:0 0 0 2px var(--hd)}
+body[data-view="quiz"] #goQuiz::after{display:none!important}#goBoard,#goQuiz{position:relative}#goBoard.new::after,#goQuiz.new::after{content:'';position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#FF6B5A;box-shadow:0 0 0 2px var(--hd)}
 @media(max-width:480px){.secnav{gap:4px}.secnav button{padding:4px 1px;font-size:14px;line-height:1.25;word-break:keep-all;letter-spacing:-.3px;min-width:0}.secnav.six{display:grid;grid-template-columns:repeat(3,1fr)}.secnav.six button{min-height:40px}}
 body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not([data-view=all]) #vAll,body:not([data-view=drive]) #vDrive,body:not([data-view=board]) #vBoard,body:not([data-view=quiz]) #vQuiz{display:none}
 </style>
@@ -322,7 +322,7 @@ details.dvc{margin-top:24px;color:var(--mute);font-size:14px}details.dvc summary
 .qzl{display:grid;gap:8px}@media(min-width:760px){.qzl.two{grid-template-columns:1fr 1fr}}
 .qzi{font:inherit;color:inherit;text-align:start;width:100%;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;min-height:56px}
 .qzi b{font-size:16px;line-height:1.35;overflow-wrap:anywhere;word-break:keep-all}.qzi small{font-size:13px;color:var(--mute);grid-column:1}.qzi i{font-style:normal;font-weight:700;grid-column:2;grid-row:1/span 2;font-variant-numeric:tabular-nums}
-.qzi i.ok{color:var(--qok)}:root{--qok:light-dark(#1a7f4b,#5fd49a);--qbad:light-dark(#c43d2c,#ff8f80)}
+.qzi.due{border-inline-start:4px solid var(--coral)}.qzi i.ok{color:var(--qok)}:root{--qok:light-dark(#1a7f4b,#5fd49a);--qbad:light-dark(#c43d2c,#ff8f80)}
 .qzg{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);margin-bottom:10px}
 .qzg h4{margin:0 0 8px;font-size:15px;line-height:1.4;word-break:keep-all}.qzg h4 small{font-weight:500;color:var(--mute);margin-inline-start:6px;white-space:nowrap}
 .qzr{display:grid;grid-template-columns:minmax(0,1fr) 26px;gap:4px;align-items:center;margin-bottom:6px}
@@ -722,9 +722,9 @@ const DEFAULT_MEMBERS={'dc3fcdf8d5ff8c8eaaadd9ea4a18ee2f71149d01ff955ee7990f3059
 let MEMBERS=[],membersLoaded=false,NAME=store.get('jindo-name')||'';
 const opts=sel=>'<option value="">'+(MEMBERS.length?'이름 선택':'멤버 불러오는 중…')+'</option>'+MEMBERS.map(n=>`<option value="${esc(n)}"${n===sel?' selected':''}>${esc(n)}</option>`).join('');
 const me=$('#me');me.innerHTML=opts('');
-me.addEventListener('change',()=>{NAME=me.value;store.set('jindo-name',NAME);render()});
+me.addEventListener('change',()=>{NAME=me.value;store.set('jindo-name',NAME);render();if(QZ.on)qzLoad()});
 const myName=()=>MEMBERS.includes(NAME)?NAME:'';
-function setMembers(list){MEMBERS=list;membersLoaded=true;me.innerHTML=opts(myName());render();
+function setMembers(list){MEMBERS=list;membersLoaded=true;if(QZ.on)qzLoad();me.innerHTML=opts(myName());render();
   if(!MEMBERS.length){setStatus('err','멤버 미등록');toast('이 스터디의 멤버 목록이 아직 등록되지 않았습니다. 진도판 운영자에게 알려 주세요.','warn');return}
   if(!myName())showGate('목록에서 내 이름을 누르면 완료됩니다.',false,2)}
 function needName(){if(myName())return true;showGate('완료를 체크하려면 내 이름을 눌러 주세요.',true,2);return false}
@@ -1010,7 +1010,7 @@ $('#sDays').addEventListener('click',e=>{const b=e.target.closest('[data-dw]');i
 $('#sTime').addEventListener('change',e=>{if(!/^\d\d:\d\d$/.test(e.target.value))return;if(db&&!loaded.sset){toast('기본 일정을 아직 불러오는 중입니다.','warn');return}S.sset={...S.sset,time:e.target.value};render();ops.setSset(S.sset)});
 
 /* ===== 암기 채점 (정답 자료 quiz.json, 기록 settings/quiz-이름) ===== */
-const QZ={on:false,want:false,F:null,data:null,err:'',set:null,sec:null,rec:{},recOf:'',mode:'',gs:[],done:false,show:false,arm:0};
+const QZ={got:false,due:[],soon:[],all:false,on:false,want:false,F:null,data:null,err:'',set:null,sec:null,rec:{},recOf:'',mode:'',gs:[],done:false,show:false,arm:0};
 const QZ_CAT=['역량','내용체계표','모형','체육','총론'];
 /* 띄어쓰기와 문장부호는 채점하지 않음 */
 const qzN=(s,o)=>{let t=String(s).normalize('NFC').toLowerCase().replace(/[\s\p{P}\p{S}\u302e\u302f\u119e\u318d]/gu,'');if(o)t=t.replace(/(활동|운동|게임)$/,'')||t;return t};
@@ -1030,26 +1030,40 @@ const qzKey=(s,i)=>s.id+'_'+i;
 const qzTot=g=>g.reduce((n,x)=>n+x[1].length,0);
 const qzRecId=()=>'quiz-'+encodeURIComponent(myName()).slice(0,200);
 async function qzLoad(){if(!QZ.data){try{const r=await fetch('quiz.json?v=4');if(!r.ok)throw 0;QZ.data=await r.json();QZ.err=''}catch(e){QZ.err='문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'}}
-  const me=myName();if(db&&QZ.F&&me&&QZ.recOf!==me){QZ.recOf=me;QZ.rec={};QZ.F.onSnapshot(R('settings',qzRecId()),{includeMetadataChanges:false},s=>{if(QZ.recOf!==me)return;const x=s.exists()?s.data():null;QZ.rec=x&&x.r&&typeof x.r==='object'?x.r:{};if(QZ.sec===null)renderQZ()},()=>{})}
-  renderQZ()}
+  const me=myName();if(db&&QZ.F&&me&&QZ.recOf!==me){QZ.recOf=me;QZ.rec={};QZ.got=false;QZ.F.onSnapshot(R('settings',qzRecId()),{includeMetadataChanges:false},s=>{if(QZ.recOf!==me)return;const x=s.exists()?s.data():null;QZ.rec=x&&x.r&&typeof x.r==='object'?x.r:{};QZ.got=true;qzDue();if(QZ.sec===null)renderQZ()},()=>{})}
+  qzDue();renderQZ()}
 function qzShow(){if(QZ.sec===null)renderQZ();qzLoad()}
 const qzRec=k=>{const r=QZ.rec[k],j=k.lastIndexOf('_'),s=(QZ.data||[]).find(x=>x.id===k.slice(0,j)),x=s&&s.s[+k.slice(j+1)];return r&&typeof r==='object'&&x&&+r.n===qzTot(x.g)?r:null};
+/* ----- 간격 복습: 실제로 채점한 날과 점수로 다음 복습일을 정함 -----
+   lv 단계(1·3·7·14·30일), d 다음 복습일. 90% 이상이면 다음 단계, 70% 이상이면 같은 간격, 그 아래면 내일부터 다시 */
+const QZ_IV=[1,3,7,14,30],QZ_END='2027-11-05';
+const qzNow=()=>{const t=new Date();return ymd(t.getFullYear(),t.getMonth()+1,t.getDate())};
+const qzDate=(t,lv)=>{const d=addDays(t,t>='2027-09-06'?Math.min(QZ_IV[lv],14):QZ_IV[lv]);return t<QZ_END&&d>QZ_END?QZ_END:d};
+function qzPlan(r){if(DATE_RE.test(r.d)&&QZ_IV[r.lv])return{lv:+r.lv,d:r.d};const t=new Date(+r.at||0);return{lv:0,d:addDays(ymd(t.getFullYear(),t.getMonth()+1,t.getDate()),1)}}
+function qzNext(r,s,n){const t=qzNow(),p=s/n;if(!r)return{lv:0,d:qzDate(t,0)};const o=qzPlan(r);if(p<.7)return{lv:0,d:qzDate(t,0)};if(t<o.d)return o;const lv=p>=.9?Math.min(o.lv+1,QZ_IV.length-1):o.lv;return{lv,d:qzDate(t,lv)}}
+/* 오늘 복습할 것: 오래 밀린 것부터, 같은 날이면 새로 외운 것부터 */
+function qzDue(){const t=qzNow(),A=[];if(QZ.data&&QZ.got)for(const s of QZ.data)s.s.forEach((x,i)=>{const r=qzRec(qzKey(s,i));if(r)A.push({s,i,x,r,...qzPlan(r)})});
+  A.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.lv-b.lv);QZ.due=A.filter(a=>a.d<=t);QZ.soon=A.filter(a=>a.d>t);const n=QZ.due.length>0;$('#goQuiz').classList.toggle('new',n);if(n)$('#goQuiz').setAttribute('aria-label','암기 채점, 오늘 복습 '+QZ.due.length+'개');else $('#goQuiz').removeAttribute('aria-label');
+  if(document.body.dataset.view==='all'&&!PV.edit)renderAll()}
+const qzDays=(a,b)=>Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/864e5);
+function qzDueHTML(){if(!QZ.got)return'';const t=qzNow(),D=QZ.due,S=QZ.soon,L=QZ.all?D:D.slice(0,8);if(!D.length&&!S.length)return'<h3 class="qzc">오늘 복습할 것</h3><p class="sdnote">한 번 채점한 것부터 복습 날짜가 저절로 정해집니다. 외운 날 바로 채점해 보세요.</p>';
+  return `<h3 class="qzc">오늘 복습할 것${D.length?' '+D.length+'개':''}</h3>`+(D.length?'<div class="qzl two">'+L.map(a=>{const late=qzDays(a.d,t);return `<button type="button" class="qzi due" data-qd="${a.s.id}|${a.i}"><b>${esc(a.x.n)}</b><small>${esc(a.s.n)} · ${late?late+'일 밀림':QZ_IV[a.lv]+'일 간격'}</small><i>${a.r.s} / ${a.r.n}</i></button>`}).join('')+'</div>'+(D.length>L.length?`<button type="button" class="btn" data-qall="1" style="margin-top:8px">${D.length-L.length}개 더 보기</button>`:''):`<p class="sdnote">오늘 복습할 것을 모두 끝냈습니다. 다음은 ${shortD(S[0].d)} ${S.filter(a=>a.d===S[0].d).length}개입니다.</p>`)}
 const qzMiss=s=>s.s.flatMap((x,i)=>{const r=qzRec(qzKey(s,i)),w=r&&Array.isArray(r.w)?r.w:[];return x.g.map((g,j)=>({i,j,g})).filter(y=>w.includes(y.j))});
 function qzOpenSet(id){QZ.set=QZ.data.find(s=>s.id===id);if(!QZ.set)return;CLOSERS.qset=()=>{QZ.set=null;renderQZ()};pushOv('qset');renderQZ();window.scrollTo(0,0)}
 /* sec: 영역 번호, 'miss': 틀린 묶음만 모아 풀기 */
-function qzOpen(sec){const s=QZ.set;QZ.sec=sec;QZ.done=QZ.show=false;
+function qzOpen(sec,direct){const s=QZ.set;QZ.sec=sec;QZ.done=QZ.show=false;
   QZ.gs=sec==='miss'?qzMiss(s).map(y=>({...y,l:s.s[y.i].n+' › '+y.g[0]})):s.s[sec].g.map((g,j)=>({i:sec,j,g,l:g[0]}));
   let d=null;if(sec!=='miss')try{d=JSON.parse(store.get('jindo-qd-'+qzKey(s,sec))||'null')}catch(e){}
   if(!Array.isArray(d)||d.length!==QZ.gs.length||d.some((v,k)=>!Array.isArray(v)||v.length!==QZ.gs[k].g[1].length))d=null;
   QZ.gs.forEach((x,k)=>{const v=Array.isArray(d)&&Array.isArray(d[k])?d[k]:[];x.v=x.g[1].map((_,n)=>str(v[n],1000))});
-  CLOSERS.qsec=()=>{QZ.sec=null;renderQZ();window.scrollTo(0,0)};pushOv('qsec');renderQZ();window.scrollTo(0,0)}
+  CLOSERS.qsec=()=>{QZ.sec=null;if(direct)QZ.set=null;renderQZ();window.scrollTo(0,0)};pushOv('qsec');renderQZ();window.scrollTo(0,0)}
 function qzDraft(){if(QZ.sec===null||QZ.sec==='miss')return;const k='jindo-qd-'+qzKey(QZ.set,QZ.sec);store.set(k,!QZ.done&&QZ.gs.some(x=>x.v.some(Boolean))?JSON.stringify(QZ.gs.map(x=>x.v)):'')}
 function renderQZ(){if(document.body.dataset.view!=='quiz')return;const B=$('#qzBody'),s=QZ.set;$('#qzUp').hidden=!s;
   if(!QZ.data){$('#qzName').textContent='암기 채점';B.innerHTML=`<p class="anone">${QZ.err?esc(QZ.err):'불러오는 중…'}</p>`;return}
   const pct=r=>`<i class="${r.s===r.n?'ok':''}">${r.s} / ${r.n}</i>`;
-  if(!s){$('#qzName').textContent='암기 채점';B.innerHTML='<p class="sdnote">띄어쓰기와 문장부호는 채점하지 않습니다. 한 묶음 안에서는 순서도 상관없습니다. 모형 단계는 순서까지 맞아야 합니다.</p>'+QZ_CAT.map(c=>`<h3 class="qzc">${esc(c)}</h3><div class="qzl two">`+QZ.data.filter(x=>x.c===c).map(x=>{const R=x.s.map((_,i)=>qzRec(qzKey(x,i))).filter(Boolean);return `<button type="button" class="qzi" data-qs="${x.id}"><b>${esc(x.n)}</b><small>${R.length?`${x.s.length}개 중 ${R.length}개 풀어 봄`:`${x.s.length}개 · 정답 ${qzTot(x.s.flatMap(y=>y.g))}칸`}</small><i></i></button>`}).join('')+'</div>').join('');return}
+  if(!s){$('#qzName').textContent='암기 채점';B.innerHTML='<p class="sdnote">띄어쓰기와 문장부호는 채점하지 않습니다. 한 묶음 안에서는 순서도 상관없습니다. 모형 단계는 순서까지 맞아야 합니다.</p>'+qzDueHTML()+QZ_CAT.map(c=>`<h3 class="qzc">${esc(c)}</h3><div class="qzl two">`+QZ.data.filter(x=>x.c===c).map(x=>{const R=x.s.map((_,i)=>qzRec(qzKey(x,i))).filter(Boolean);return `<button type="button" class="qzi" data-qs="${x.id}"><b>${esc(x.n)}</b><small>${R.length?`${x.s.length}개 중 ${R.length}개 풀어 봄`:`${x.s.length}개 · 정답 ${qzTot(x.s.flatMap(y=>y.g))}칸`}</small><i></i></button>`}).join('')+'</div>').join('');return}
   if(QZ.sec===null){$('#qzName').textContent=s.n;const m=qzMiss(s);
-    B.innerHTML=(m.length?`<button type="button" class="btn pri" data-qm="1" style="margin-bottom:12px">틀린 묶음만 모아 풀기 (${m.length})</button>`:'')+'<div class="qzl">'+s.s.map((x,i)=>{const r=qzRec(qzKey(s,i));return `<button type="button" class="qzi" data-qi="${i}"><b>${esc(x.n)}</b><small>${r?`최근 ${bdWhen(+r.at||0)} · ${+r.c||1}번 풂 · 최고 ${+r.b||r.s} / ${r.n}`:`정답 ${qzTot(x.g)}칸`}</small>${r?pct(r):'<i></i>'}</button>`}).join('')+'</div>';return}
+    B.innerHTML=(m.length?`<button type="button" class="btn pri" data-qm="1" style="margin-bottom:12px">틀린 묶음만 모아 풀기 (${m.length})</button>`:'')+'<div class="qzl">'+s.s.map((x,i)=>{const r=qzRec(qzKey(s,i));return `<button type="button" class="qzi" data-qi="${i}"><b>${esc(x.n)}</b><small>${r?`최근 ${bdWhen(+r.at||0)} · ${+r.c||1}번 풂 · 최고 ${+r.b||r.s} / ${r.n} · 다음 복습 ${shortD(qzPlan(r).d)}`:`정답 ${qzTot(x.g)}칸`}</small>${r?pct(r):'<i></i>'}</button>`}).join('')+'</div>';return}
   const miss=QZ.sec==='miss';$('#qzName').textContent=miss?'틀린 묶음 다시':s.s[QZ.sec].n;
   B.innerHTML='<div id="qzScore"></div>'+QZ.gs.map((x,k)=>`<section class="qzg" data-g="${k}"><h4>${esc(x.l)}${x.g[1].length>1?`<small>${x.g[1].length}개${s.q?' · 순서대로':''}</small>`:''}</h4>${x.v.map((v,n)=>`<div class="qzr"><textarea rows="1" data-n="${n}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" ${s.q?`placeholder="${n+1}"`:''} aria-label="${esc(x.l)} ${n+1}번 답">${esc(v)}</textarea><span aria-live="polite"></span></div>`).join('')}<div class="qzx"></div></section>`).join('')+
     `<div class="qzb"><button type="button" class="btn pri" data-qa="grade">채점하기</button><button type="button" class="btn" data-qa="show">정답 보기</button><button type="button" class="btn ghost" data-qa="clear">모두 지우기</button></div>`;
@@ -1071,9 +1085,9 @@ function qzFinish(){const s=QZ.set,at=Date.now();let ok=0,n=0;const bad=new Map(
   const seen=QZ.peek;QZ.show=false;qzPanel();$('#qzScore').innerHTML=`<div class="qzs" role="status"><b>${ok} / ${n}</b>${ok===n?'모두 맞았습니다!':`${n-ok}칸을 못 맞혔습니다.`}${seen?'<br><small>정답을 본 뒤라 기록하지 않았습니다. 모두 지우고 다시 풀면 기록됩니다.</small>':''}</div>`;window.scrollTo({top:0,behavior:'smooth'});
   if(seen)return;if(!ok&&!QZ.gs.some(x=>x.v.some(v=>v.trim())))return;const o={};
   if(QZ.sec==='miss'){for(const[i,w]of bad){const k=qzKey(s,i),r=qzRec(k);if(!r)continue;const mine=QZ.gs.filter(x=>x.i===i).map(x=>x.j);o[k]={...r,w:[...new Set((r.w||[]).filter(j=>!mine.includes(j)).concat(w))]}}}
-  else{const k=qzKey(s,QZ.sec),r=qzRec(k)||{};o[k]={s:ok,n,b:Math.max(ok,Math.min(n,+r.b||0)),c:(+r.c||0)+1,at,w:bad.get(QZ.sec)||[]}}
-  Object.assign(QZ.rec,o);if(!db||!myName()){toast('이름을 고르면 점수가 기록됩니다.','warn');return}run('점수 기록',()=>db.setDoc(R('settings',qzRecId()),{by:myName(),r:o},{merge:true}));QZ.peek=true}
-$('#qzBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.qs)qzOpenSet(D.qs);else if(D.qi){QZ.peek=false;qzOpen(+D.qi)}else if(D.qm){QZ.peek=false;qzOpen('miss')}
+  else{const k=qzKey(s,QZ.sec),r0=qzRec(k),r=r0||{},nx=qzNext(r0,ok,n);$('#qzScore .qzs').insertAdjacentHTML('beforeend',`<br><small>다음 복습: ${shortD(nx.d)}</small>`);o[k]={...nx,s:ok,n,b:Math.max(ok,Math.min(n,+r.b||0)),c:(+r.c||0)+1,at,w:bad.get(QZ.sec)||[]}}
+  Object.assign(QZ.rec,o);qzDue();if(!db||!myName()){toast('이름을 고르면 점수가 기록됩니다.','warn');return}run('점수 기록',()=>db.setDoc(R('settings',qzRecId()),{by:myName(),r:o},{merge:true}));QZ.peek=true}
+$('#qzBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.qd){const[a,i]=D.qd.split('|');QZ.set=QZ.data.find(x=>x.id===a);QZ.peek=false;if(QZ.set)qzOpen(+i,true)}else if(D.qall){QZ.all=true;renderQZ()}else if(D.qs)qzOpenSet(D.qs);else if(D.qi){QZ.peek=false;qzOpen(+D.qi)}else if(D.qm){QZ.peek=false;qzOpen('miss')}
   else if(D.qa==='grade')qzFinish();else if(D.qa==='show'){QZ.show=!QZ.show;if(QZ.show)QZ.peek=true;qzPanel()}
   else if(D.qa==='clear'){if(QZ.gs.some(x=>x.v.some(Boolean))&&!QZ.arm){const c=qzLabel(b,'지우기 확인');QZ.arm=setTimeout(()=>{QZ.arm=0;qzLabel(c,'모두 지우기')},3500);return}clearTimeout(QZ.arm);QZ.arm=0;QZ.gs.forEach(x=>x.v=x.v.map(()=>''));QZ.done=QZ.show=QZ.peek=false;qzDraft();renderQZ();window.scrollTo(0,0)}});
 const qzAt=t=>[+t.closest('[data-g]').dataset.g,+t.dataset.n];
@@ -1140,7 +1154,7 @@ const flSafe=u=>/^https:\/\/(drive|docs)\.google\.com\//.test(u)?u:'';
 /* 드라이브·암기 채점 탭을 쓰는 스터디인지 (우리 스터디 또는 설정에 full) */
 function ourOn(v){qzOn(v);if(FL.ours===v)return;FL.ours=v;if(v){FL.on=true;$('#goDrive').hidden=false;if(FL.want){FL.want=false;setView('drive')}}}
 /* 암기 채점만 켜는 스터디 (설정에 quiz) */
-function qzOn(v){if(QZ.on===v)return;QZ.on=v;$('#goQuiz').hidden=!v;if(v&&QZ.want){QZ.want=false;setView('quiz')}}
+function qzOn(v){if(QZ.on===v)return;QZ.on=v;$('#goQuiz').hidden=!v;if(v&&db)qzLoad();if(v&&QZ.want){QZ.want=false;setView('quiz')}}
 function flConn(x){const u=x&&typeof x.url==='string'&&FL_URL.test(x.url)?x.url:'';if(u!==FL.url){FL.url=u;FL.cache.clear();FL.err=''}
   FL.on=!!u||FL.ours;$('#goDrive').hidden=!FL.on;if(FL.on&&FL.want){FL.want=false;setView('drive')}else flShow()}
 async function flCall(o,url){let r,j;try{r=await fetch(url||FL.url,{method:'POST',body:JSON.stringify({...o,key:db.dkey})})}catch(e){throw Error(navigator.onLine?'드라이브에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.':'인터넷에 연결되어 있지 않습니다.')}
@@ -1238,6 +1252,7 @@ function renderAll(){
      +`<div class="asec"><h3><span class="lb s">짝스터디</span><button type="button" data-a="st">수정</button></h3><div>${st?st.off?'<div class="anone">휴강</div>':`<div class="arow"><span><b>${esc(st.time)}</b> ${st.mate?esc(st.mate)+' 님과':'짝 미정'}${st.att==='y'?' · 참석':st.att==='n'?' · 불참':''}</span></div>${st.txt?`<div class="aln">${esc(st.txt)}</div>`:'<div class="asub">범위 미정</div>'}${st.auto?`<div class="asub">${esc(shortD(st.src))} 인강 기준</div>`:''}`:'<div class="anone">없음</div>'}</div></div>`
      +(PV.edit?`<div class="aed">${PK.map(([k,l])=>`<label>${l} (항목이 여러 개면 / 로 나누세요)<textarea data-e="${k}" maxlength="400">${esc(p[k])}</textarea></label>`).join('')}</div><div class="aft"><button type="button" class="btn ghost" data-a="cancel">취소</button><button type="button" class="btn pri" data-a="save">저장</button></div>`
       :PK.map(([k,l])=>`<div class="asec"><h3><span class="lb ${k}">${l}</span></h3><div>${p.q[k].length?p.q[k].map((x,i)=>`<label class="arow${x.dn?' dn':''}"><input type="checkbox" data-pk="${k}" data-i="${i}" ${x.dn?'checked':''}><span>${esc(x.v)}</span></label>`).join(''):`<div class="anone">${PV.ready?'없음':'불러오는 중…'}</div>`}</div></div>`).join('')
+      +(ds===TODAY&&QZ.on&&QZ.due&&QZ.due.length?`<div class="asec"><h3><span class="lb">복습</span></h3><div><button type="button" class="btn" data-a="quiz" style="width:100%;text-align:start">오늘 복습할 것 ${QZ.due.length}개 채점하기 ›</button></div></div>`:'')
       +`<div class="aft"><span>${tot?dn+' / '+tot+' 완료':''}</span>${ds===TODAY?'':'<button type="button" class="btn ghost" data-a="today">오늘로</button>'}${PV.und?'<button type="button" class="btn ghost" data-a="undo">방금 변경 되돌리기</button>':''}${its.some(x=>!x.dn)?'<button type="button" class="btn pri" data-a="defer">못한 것 미루기</button>':''}<button type="button" class="btn" data-a="edit">역내모 수정</button><button type="button" class="btn" data-a="ai">AI로 수정</button></div>`);
   }
   const[y,m]=PV.mon.split('-').map(Number),nowM=PV.mon===TODAY.slice(0,7),td=+TODAY.slice(8);
@@ -1255,7 +1270,7 @@ function renderAll(){
 }
 function pvGo(ds){PV.date=ds;PV.mon=ds.slice(0,7);PV.past=PV.mon===TODAY.slice(0,7)&&ds<TODAY;PV.edit=false;renderAll()}
 $('#aCard').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,ds=PV.date;
-  if(a==='defer')openDF(ds);
+  if(a==='defer')openDF(ds);else if(a==='quiz')setView('quiz');
   else if(a==='undo')lastUndo();
   else if(a==='prev'||a==='next')pvGo(addDays(ds,a==='prev'?-1:1));
   else if(a==='today')pvGo(TODAY);
@@ -1471,7 +1486,7 @@ $('#gClose').onclick=()=>uiClose('gate');
   try{({F,fs}=await fbInit())}
   catch(e){db=null;clearTimeout(slowT);if(e&&e.code==='sdk-load'){setStatus('err','연결 실패');toast('Firebase를 불러오지 못했습니다. 인터넷 연결을 확인하고 앱을 다시 열어 주세요.','err')}else{setStatus('err','로그인 실패');toast('익명 로그인 실패 — '+reason(e),'err')}return}
   const room=await roomId(code),dm=DEFAULT_MEMBERS[await sha('jindo-members:'+room)],dkey=await sha('jindo-drive:'+code);ourOn(!!dm);
-  db={fs,room,dkey,doc:F.doc,collection:F.collection,setDoc:F.setDoc,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc,deleteField:F.deleteField,FieldPath:F.FieldPath,writeBatch:F.writeBatch};pvStart(F);BD.F=F;QZ.F=F;if(document.body.dataset.view==='board')bdShow();if(QZ.want&&QZ.on){QZ.want=false;setView('quiz')}
+  db={fs,room,dkey,doc:F.doc,collection:F.collection,setDoc:F.setDoc,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc,deleteField:F.deleteField,FieldPath:F.FieldPath,writeBatch:F.writeBatch};pvStart(F);BD.F=F;QZ.F=F;if(document.body.dataset.view==='board')bdShow();if(QZ.on)qzLoad();if(QZ.want&&QZ.on){QZ.want=false;setView('quiz')}
   F.onSnapshot(F.doc(fs,'rooms',room,'settings','board'),{includeMetadataChanges:false},s=>bdMeta(s.exists()?s.data():null),()=>{});
   const O={includeMetadataChanges:true};
   F.onSnapshot(F.collection(fs,'rooms',room,'plans'),O,s=>{const m=new Map();for(const d of s.docs){const p=cleanPlan(d.id,d.data()||{});if(p)m.set(d.id,p)}S.plans=m;if(!s.metadata.fromCache)loaded.plans=true;render();allLoaded()},lost);
