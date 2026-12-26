@@ -1076,7 +1076,9 @@ function qzLearn(){const ev=new Map(),part=new Map();let cur=null;
   return M}
 /* 하루 8개가 넘으면 가까운 뒷날 중 한가한 날로 나눔 */
 const QZ_MAX=8,QZ_GAP=[2,2,3,5,8];
-function qzSpread(t,lv,key){const base=qzDate(t,lv),n={};for(const a of [...QZ.due,...QZ.soon])if(qzKey(a.s,a.i)!==key)n[a.d]=(n[a.d]||0)+1;let best=base;for(let i=0;i<=QZ_GAP[lv];i++){const d=addDays(base,i);if(d>QZ_END&&i)break;if((n[d]||0)<QZ_MAX)return d;if((n[d]||0)<(n[best]||0))best=d}return best}
+function qzSpread(t,lv,key){const base=qzDate(t,lv),n={},one={},m15=key.startsWith('mu15_');for(const a of [...QZ.due,...QZ.soon])if(qzKey(a.s,a.i)!==key){
+    /* 음악요소 7개는 짧아서 하루에 묶고, 1개로 셈 */
+    if(a.s.id==='mu15'){if(m15&&a.r&&a.d>=base&&a.d<=addDays(base,QZ_GAP[lv]))return a.d;if(one[a.d])continue;one[a.d]=1}n[a.d]=(n[a.d]||0)+1}let best=base;for(let i=0;i<=QZ_GAP[lv];i++){const d=addDays(base,i);if(d>QZ_END&&i)break;if((n[d]||0)<QZ_MAX)return d;if((n[d]||0)<(n[best]||0))best=d}return best}
 function qzNext(r,s,n,key){const t=qzNow(),p=s/n,o=r?qzPlan(r):qzPre(key);if(!o)return{lv:0,d:p<.7?qzDate(t,0):qzSpread(t,0,key)};if(p<.7)return{lv:0,d:qzDate(t,0)};if(t<o.d)return o;const lv=p>=.9?Math.min(o.lv+1,QZ_IV.length-1):o.lv;return{lv,d:qzSpread(t,lv,key)}}
 /* 오늘 복습할 것: 오래 밀린 것부터, 같은 날이면 새로 외운 것부터 */
 function qzDue(){QZ.learn=qzLearn();const t=qzNow(),A=[];if(QZ.data&&QZ.got)for(const s of QZ.data)s.s.forEach((x,i)=>{const k=qzKey(s,i),r=qzRec(k),p=r?qzPlan(r):qzPre(k);if(p)A.push({s,i,x,r,...p})});
