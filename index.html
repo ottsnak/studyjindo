@@ -1010,7 +1010,7 @@ $('#sDays').addEventListener('click',e=>{const b=e.target.closest('[data-dw]');i
 $('#sTime').addEventListener('change',e=>{if(!/^\d\d:\d\d$/.test(e.target.value))return;if(db&&!loaded.sset){toast('기본 일정을 아직 불러오는 중입니다.','warn');return}S.sset={...S.sset,time:e.target.value};render();ops.setSset(S.sset)});
 
 /* ===== 암기 채점 (정답 자료 quiz.json, 기록 settings/quiz-이름) ===== */
-const QZ={want:false,F:null,data:null,err:'',set:null,sec:null,rec:{},recOf:'',mode:'',gs:[],done:false,show:false,arm:0};
+const QZ={on:false,want:false,F:null,data:null,err:'',set:null,sec:null,rec:{},recOf:'',mode:'',gs:[],done:false,show:false,arm:0};
 const QZ_CAT=['역량','내용체계표','모형','체육','총론'];
 /* 띄어쓰기와 문장부호는 채점하지 않음 */
 const qzN=(s,o)=>{let t=String(s).normalize('NFC').toLowerCase().replace(/[\s\p{P}\p{S}\u302e\u302f\u119e\u318d]/gu,'');if(o)t=t.replace(/(활동|운동|게임)$/,'')||t;return t};
@@ -1138,7 +1138,9 @@ const flSize=n=>n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1
 const flDir=()=>FL.path.length?FL.path[FL.path.length-1].id:'';
 const flSafe=u=>/^https:\/\/(drive|docs)\.google\.com\//.test(u)?u:'';
 /* 드라이브·암기 채점 탭을 쓰는 스터디인지 (우리 스터디 또는 설정에 full) */
-function ourOn(v){if(FL.ours===v)return;FL.ours=v;$('#goQuiz').hidden=!v;if(v){FL.on=true;$('#goDrive').hidden=false;if(QZ.want){QZ.want=false;setView('quiz')}else if(FL.want){FL.want=false;setView('drive')}}}
+function ourOn(v){qzOn(v);if(FL.ours===v)return;FL.ours=v;if(v){FL.on=true;$('#goDrive').hidden=false;if(FL.want){FL.want=false;setView('drive')}}}
+/* 암기 채점만 켜는 스터디 (설정에 quiz) */
+function qzOn(v){if(QZ.on===v)return;QZ.on=v;$('#goQuiz').hidden=!v;if(v&&QZ.want){QZ.want=false;setView('quiz')}}
 function flConn(x){const u=x&&typeof x.url==='string'&&FL_URL.test(x.url)?x.url:'';if(u!==FL.url){FL.url=u;FL.cache.clear();FL.err=''}
   FL.on=!!u||FL.ours;$('#goDrive').hidden=!FL.on;if(FL.on&&FL.want){FL.want=false;setView('drive')}else flShow()}
 async function flCall(o,url){let r,j;try{r=await fetch(url||FL.url,{method:'POST',body:JSON.stringify({...o,key:db.dkey})})}catch(e){throw Error(navigator.onLine?'드라이브에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.':'인터넷에 연결되어 있지 않습니다.')}
@@ -1378,7 +1380,7 @@ async function lastUndo(){const u=aiUndoData();if(!u)return false;if(await aiWri
 
 Object.assign(CLOSERS,{bp:()=>{BD.id=null;$('#ov7').classList.remove('on')},bw:()=>{BD.edit=null;$('#ov8').classList.remove('on')},ai:closeAINow,df:closeDFNow,day:closeDayNow,sday:closeSDayNow,lp:closeLPNow,sel:()=>{S.sel=null;renderCards();renderCal()},gate:()=>$('#gate').classList.remove('on')});
 function setSel(id){if(id){const was=S.sel;S.sel=id;if(!was)pushOv('sel');renderCards();renderCal()}else if(S.sel)uiClose('sel')}
-function setView(v){if(v==='quiz'&&!FL.ours)QZ.want=true;if(v==='all'&&!PV.on)PV.want=true;if(v==='drive'&&!FL.on)FL.want=true;const view=v==='study'?'study':v==='all'&&PV.on?'all':v==='drive'&&FL.on?'drive':v==='board'?'board':v==='quiz'&&FL.ours?'quiz':'jindo';
+function setView(v){if(v==='quiz'&&!QZ.on)QZ.want=true;if(v==='all'&&!PV.on)PV.want=true;if(v==='drive'&&!FL.on)FL.want=true;const view=v==='study'?'study':v==='all'&&PV.on?'all':v==='drive'&&FL.on?'drive':v==='board'?'board':v==='quiz'&&QZ.on?'quiz':'jindo';
   if(S.sel)setSel(null);if(S.lp)closeLP();if(S.sopen)closeSDay();if(S.open)closeDay();
   document.body.dataset.view=view;if(!PV.want&&!FL.want&&!QZ.want)store.set('jindo-view',view);
   try{history.replaceState(history.state,'','#'+view)}catch(e){}
@@ -1469,12 +1471,12 @@ $('#gClose').onclick=()=>uiClose('gate');
   try{({F,fs}=await fbInit())}
   catch(e){db=null;clearTimeout(slowT);if(e&&e.code==='sdk-load'){setStatus('err','연결 실패');toast('Firebase를 불러오지 못했습니다. 인터넷 연결을 확인하고 앱을 다시 열어 주세요.','err')}else{setStatus('err','로그인 실패');toast('익명 로그인 실패 — '+reason(e),'err')}return}
   const room=await roomId(code),dm=DEFAULT_MEMBERS[await sha('jindo-members:'+room)],dkey=await sha('jindo-drive:'+code);ourOn(!!dm);
-  db={fs,room,dkey,doc:F.doc,collection:F.collection,setDoc:F.setDoc,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc,deleteField:F.deleteField,FieldPath:F.FieldPath,writeBatch:F.writeBatch};pvStart(F);BD.F=F;QZ.F=F;if(document.body.dataset.view==='board')bdShow();if(QZ.want&&FL.ours){QZ.want=false;setView('quiz')}
+  db={fs,room,dkey,doc:F.doc,collection:F.collection,setDoc:F.setDoc,updateDoc:F.updateDoc,deleteDoc:F.deleteDoc,deleteField:F.deleteField,FieldPath:F.FieldPath,writeBatch:F.writeBatch};pvStart(F);BD.F=F;QZ.F=F;if(document.body.dataset.view==='board')bdShow();if(QZ.want&&QZ.on){QZ.want=false;setView('quiz')}
   F.onSnapshot(F.doc(fs,'rooms',room,'settings','board'),{includeMetadataChanges:false},s=>bdMeta(s.exists()?s.data():null),()=>{});
   const O={includeMetadataChanges:true};
   F.onSnapshot(F.collection(fs,'rooms',room,'plans'),O,s=>{const m=new Map();for(const d of s.docs){const p=cleanPlan(d.id,d.data()||{});if(p)m.set(d.id,p)}S.plans=m;if(!s.metadata.fromCache)loaded.plans=true;render();allLoaded()},lost);
   F.onSnapshot(F.collection(fs,'rooms',room,'cards'),O,s=>{const m=new Map();for(const d of s.docs){const x=d.data()||{};m.set(d.id,{id:d.id,subject:str(x.subject,30)||'과목',range:str(x.range,40),createdAt:+x.createdAt||0})}S.cards=m;if(!s.metadata.fromCache)loaded.cards=true;render();allLoaded()},lost);
-  F.onSnapshot(F.doc(fs,'rooms',room,'settings','members'),O,s=>{const x=s.exists()?s.data():null;if(x&&x.full===true)ourOn(true);let list=x&&Array.isArray(x.names)?x.names.filter(v=>typeof v==='string').map(v=>v.trim().slice(0,20)).filter(Boolean):null;
+  F.onSnapshot(F.doc(fs,'rooms',room,'settings','members'),O,s=>{const x=s.exists()?s.data():null;if(x&&x.full===true)ourOn(true);else if(x&&x.quiz===true)qzOn(true);let list=x&&Array.isArray(x.names)?x.names.filter(v=>typeof v==='string').map(v=>v.trim().slice(0,20)).filter(Boolean):null;
     if(list)list=[...new Set(list)].slice(0,12);if(!list||!list.length){if(s.metadata.fromCache)return;list=dm||[]}
     if(list.join('|')!==MEMBERS.join('|')||!membersLoaded)setMembers(list)},lost);
   F.onSnapshot(F.collection(fs,'rooms',room,'study'),O,s=>{const m=new Map();for(const d of s.docs){if(DATE_RE.test(d.id))m.set(d.id,cleanStudy(d.data()||{}))}S.study=m;if(!s.metadata.fromCache)loaded.study=true;render();allLoaded()},lost);
