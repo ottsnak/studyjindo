@@ -1032,7 +1032,7 @@ const qzKey=(s,i)=>s.id+'_'+i;
 const qzNm=(s,x)=>/학년$/.test(x.n)?s.n.replace(/ \(2022\)$/,'')+' '+x.n:x.n;
 const qzTot=g=>g.reduce((n,x)=>n+x[1].length,0);
 const qzRecId=()=>'quiz-'+encodeURIComponent(myName()).slice(0,200);
-async function qzLoad(){if(!QZ.data){try{const r=await fetch('quiz.json?v=5');if(!r.ok)throw 0;QZ.data=await r.json();QZ.err=''}catch(e){QZ.err='문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'}}
+async function qzLoad(){if(!QZ.data){try{const r=await fetch('quiz.json?v=6');if(!r.ok)throw 0;QZ.data=await r.json();QZ.err=''}catch(e){QZ.err='문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'}}
   const me=myName();if(db&&QZ.F&&me&&QZ.recOf!==me){QZ.recOf=me;QZ.rec={};QZ.plan={};QZ.got=false;QZ.F.onSnapshot(R('settings',qzRecId()),{includeMetadataChanges:false},s=>{if(QZ.recOf!==me)return;const x=s.exists()?s.data():null;QZ.rec=x&&x.r&&typeof x.r==='object'?x.r:{};QZ.plan=x&&x.p&&typeof x.p==='object'?x.p:{};QZ.got=true;qzDue();if(QZ.sec===null)renderQZ()},()=>{})}
   qzDue();renderQZ()}
 function qzShow(){if(QZ.sec===null)renderQZ();qzLoad()}
