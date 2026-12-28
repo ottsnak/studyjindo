@@ -1032,7 +1032,7 @@ const qzKey=(s,i)=>s.id+'_'+i;
 const qzNm=(s,x)=>/학년$/.test(x.n)?s.n.replace(/ \(2022\)$/,'')+' '+x.n:x.n;
 const qzTot=g=>g.reduce((n,x)=>n+x[1].length,0);
 const qzRecId=()=>'quiz-'+encodeURIComponent(myName()).slice(0,200);
-async function qzLoad(){if(!QZ.data){try{const r=await fetch('quiz.json?v=7');if(!r.ok)throw 0;QZ.data=await r.json();QZ.err=''}catch(e){QZ.err='문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'}}
+async function qzLoad(){if(!QZ.data){try{const r=await fetch('quiz.json?v=9');if(!r.ok)throw 0;QZ.data=await r.json();QZ.err=''}catch(e){QZ.err='문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'}}
   const me=myName();if(db&&QZ.F&&me&&QZ.recOf!==me){QZ.recOf=me;QZ.rec={};QZ.plan={};QZ.got=false;QZ.F.onSnapshot(R('settings',qzRecId()),{includeMetadataChanges:false},s=>{if(QZ.recOf!==me)return;const x=s.exists()?s.data():null;QZ.rec=x&&x.r&&typeof x.r==='object'?x.r:{};QZ.plan=x&&x.p&&typeof x.p==='object'?x.p:{};QZ.got=true;qzDue();if(QZ.sec===null)renderQZ()},()=>{})}
   qzDue();renderQZ()}
 function qzShow(){if(QZ.sec===null)renderQZ();qzLoad()}
@@ -1064,8 +1064,8 @@ const QL_M={ms:[[0,/마시알라스/],[1,/탐구.*뱅크스/],[4,/개인적의�
 /* 돌려주는 값: [영역들, 부분 이름, 모두 모여야 하는 부분들] — 34·56처럼 나눠 외우면 다 외운 날에 추가 */
 function qlTable(txt){const out=[],all=(id,n)=>Array.from({length:n},(_,i)=>id+'_'+i);
   for(const v of txt.replace(/\s+/g,'').split(/[,·]/)){const a=/3~?4/.test(v),b=/5~?6/.test(v),gr=k=>out.push(a!==b?[k,a?'34':'56',['34','56']]:[k]),g2=id=>out.push([[...(a||!b?[id+'_0']:[]),...(b||!a?[id+'_1']:[])]]);let m;
-    if(/음악요소|개체표|개념체계/.test(v))out.push([all('mu15',7)]);else if(/신체활동/.test(v)){if(a||!b)out.push([all('pa34',4)]);if(b||!a)out.push([all('pa56',4)])}else if(/체육.*(뒷교|교학방|교수학습|평가)/.test(v))out.push([all('pe22',5)]);
-    else if(/음악/.test(v))g2('mu2');else if(/미술/.test(v))g2('ar2');else if(/도덕/.test(v))gr(all('mo',5));
+    if(/음악요소|개체표|개념체계/.test(v))g2('mr');else if(/신체활동/.test(v)){if(a||!b)out.push([all('pa34',4)]);if(b||!a)out.push([all('pa56',4)])}else if(/체육.*(뒷교|교학방|교수학습|평가)/.test(v))out.push([all('pe22',5)]);
+    else if(/음악/.test(v))g2('mu2');else if(/미술/.test(v))g2('ar2');else if(/체육/.test(v))g2('pt');else if(/도덕/.test(v))gr(all('mo',5));
     else if((m=v.match(/실과\(?([1-5])/))){const p=v.match(/지식이해|과정기능|가치태도/);out.push(p?[['sg22_'+(m[1]-1)],p[0],['지식이해','과정기능','가치태도']]:[['sg22_'+(m[1]-1)]])}else if(/^실과/.test(v))out.push([all('sg22',5)]);
     else if((m=v.match(/바생|슬생|즐생/)))out.push([all('in',5),m[0],['바생','슬생','즐생']]);else if(/^통합/.test(v))out.push([all('in',5)]);
     else if(/국어.*범주/.test(v))out.push([['ko_6']]);else if(/국어/.test(v)){const g=[/듣기|말하기/,/읽기/,/쓰기/,/문법/,/문학/,/매체/].flatMap((r,i)=>r.test(v)?['ko_'+i]:[]);out.push([g.length?g:all('ko',7)])}}return out}
@@ -1083,9 +1083,9 @@ function qzLearn(){const ev=new Map(),part=new Map();let cur=null;
   return M}
 /* 하루 8개가 넘으면 가까운 뒷날 중 한가한 날로 나눔 */
 const QZ_MAX=8,QZ_GAP=[2,2,3,5,8];
-function qzSpread(t,lv,key){const base=qzDate(t,lv),n={},one={},m15=key.startsWith('mu15_');for(const a of [...QZ.due,...QZ.soon])if(qzKey(a.s,a.i)!==key){
-    /* 음악요소 7개는 짧아서 하루에 묶고, 1개로 셈 */
-    if(a.s.id==='mu15'){if(m15&&a.r&&a.d>=base&&a.d<=addDays(base,QZ_GAP[lv]))return a.d;if(one[a.d])continue;one[a.d]=1}n[a.d]=(n[a.d]||0)+1}let best=base;for(let i=0;i<=QZ_GAP[lv];i++){const d=addDays(base,i);if(d>QZ_END&&i)break;if((n[d]||0)<QZ_MAX)return d;if((n[d]||0)<(n[best]||0))best=d}return best}
+function qzSpread(t,lv,key){const base=qzDate(t,lv),n={},one={},m15=key.startsWith('mr_');for(const a of [...QZ.due,...QZ.soon])if(qzKey(a.s,a.i)!==key){
+    /* 음악요소는 짧아서 하루에 묶고, 1개로 셈 */
+    if(a.s.id==='mr'){if(m15&&a.r&&a.d>=base&&a.d<=addDays(base,QZ_GAP[lv]))return a.d;if(one[a.d])continue;one[a.d]=1}n[a.d]=(n[a.d]||0)+1}let best=base;for(let i=0;i<=QZ_GAP[lv];i++){const d=addDays(base,i);if(d>QZ_END&&i)break;if((n[d]||0)<QZ_MAX)return d;if((n[d]||0)<(n[best]||0))best=d}return best}
 function qzNext(r,s,n,key){const t=qzNow(),p=s/n,o=r?qzPlan(r):qzPre(key);if(!o)return{lv:0,d:p<.7?qzDate(t,0):qzSpread(t,0,key)};if(p<.7)return{lv:0,d:qzDate(t,0)};if(t<o.d)return o;const lv=p>=.9?Math.min(o.lv+1,QZ_IV.length-1):o.lv;return{lv,d:qzSpread(t,lv,key)}}
 /* 오늘 복습할 것: 오래 밀린 것부터, 같은 날이면 새로 외운 것부터 */
 function qzDue(){QZ.learn=qzLearn();const t=qzNow(),A=[];if(QZ.data&&QZ.got)for(const s of QZ.data)s.s.forEach((x,i)=>{const k=qzKey(s,i),r=qzRec(k),p=r?qzPlan(r):qzPre(k);if(p)A.push({s,i,x,r,...p})});
