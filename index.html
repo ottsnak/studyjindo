@@ -315,6 +315,10 @@ details.dvc{margin-top:24px;color:var(--mute);font-size:14px}details.dvc summary
 .bdt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.6;margin:0}.bdt a,.bdr p a{color:inherit;text-decoration:underline}
 .bdr{border-top:1px solid var(--line);padding:10px 0}.bdr>div{display:flex;align-items:center;gap:8px;font-size:14px}.bdr>div span{color:var(--mute);flex:1;font-size:13px}.bdr p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
 .bdr button{border:0;background:none;color:var(--mute);min-height:36px;font-size:13px;padding:0 4px}
+.bff{display:grid;gap:8px;margin-top:12px}.bff:empty{display:none}
+.bfi{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surf);color:var(--mute);font:inherit;cursor:pointer;min-height:60px}.bfi img{display:block;width:100%;height:auto}
+.bfr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px;min-height:60px;box-sizing:border-box;background:var(--card)}.bfr.im{grid-template-columns:52px minmax(0,1fr) auto;padding-inline-start:8px}.bfr img{width:52px;height:52px;object-fit:cover;border-radius:8px}.bfr b{display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere;line-height:1.35}.bfr small{color:var(--mute);font-size:13px}
+#ov9{padding:0;background:#000}#ov9 .bz{position:absolute;inset:0;overflow:auto;display:grid}#ov9 img{margin:auto;max-width:100%;max-height:100dvh;cursor:zoom-in}#ov9 .bz.z{display:block}#ov9 .bz.z img{max-width:none;max-height:none;width:250%;cursor:zoom-out}#ov9 .bt{position:absolute;inset-block-start:calc(8px + env(safe-area-inset-top));inset-inline:8px;display:flex;justify-content:space-between;pointer-events:none}#ov9 .bt button{pointer-events:auto;min-height:44px;min-width:44px;border:0;border-radius:12px;background:rgb(0 0 0/.65);color:#fff;font-size:16px;font-weight:700;padding:0 16px}
 .bdf{display:grid;gap:12px}.bdf label{display:grid;gap:6px;font-size:14px;color:var(--mute)}.bdf input:not([type=checkbox]),.bdf textarea,#bcIn{width:100%;box-sizing:border-box;font-size:16px}.bdf label.ck{display:flex;align-items:center;gap:10px;min-height:44px;color:inherit;font-size:16px}.bdf .ck input{width:22px;height:22px;accent-color:var(--coral)}
 </style>
 <style>
@@ -346,8 +350,9 @@ details.dvc{margin-top:24px;color:var(--mute);font-size:14px}details.dvc summary
 </div></div>
 <div class="ov" id="ov8"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="bwHead">
   <div class="shd"><h3 id="bwHead">글쓰기</h3><button id="bwClose" aria-label="닫기">✕</button></div>
-  <div class="sbody"><div class="bdf"><label>제목<input id="bwT" maxlength="100"></label><label>내용<textarea id="bwB" rows="9" maxlength="5000"></textarea></label><label class="ck"><input type="checkbox" id="bwP">공지로 맨 위에 고정</label><div><button type="button" class="btn pri" id="bwSave">올리기</button></div></div></div>
+  <div class="sbody"><div class="bdf"><label>제목<input id="bwT" maxlength="100"></label><label>내용<textarea id="bwB" rows="9" maxlength="5000"></textarea></label><div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="bwImg">사진 넣기</button><button type="button" class="btn" id="bwFile">파일 넣기</button></div><input type="file" id="bwImgIn" accept="image/*" multiple hidden><input type="file" id="bwFileIn" multiple hidden><div class="bff" id="bwAtt"></div></div><label class="ck"><input type="checkbox" id="bwP">공지로 맨 위에 고정</label><div><button type="button" class="btn pri" id="bwSave">올리기</button></div></div></div>
 </div></div>
+<div class="ov" id="ov9" role="dialog" aria-modal="true" aria-label="사진 크게 보기"><div class="bz" id="biBox"></div><div class="bt"><button type="button" id="biSave">저장</button><button type="button" id="biClose" aria-label="닫기">✕</button></div></div>
 <div id="vDrive" class="wrap dv">
   <div id="flMain" hidden>
     <div class="dvh"><button type="button" class="up" id="flUpDir" aria-label="위 폴더로" hidden>‹</button><h2 id="flName">드라이브</h2></div>
@@ -1143,12 +1148,12 @@ $('#qzUp').onclick=()=>uiClose(QZ.sec!==null?'qsec':'qset');
 {const nav=document.querySelector('.secnav'),f=()=>nav.classList.toggle('six',nav.querySelectorAll('button:not([hidden])').length>5);new MutationObserver(f).observe(nav,{subtree:true,attributes:true,attributeFilter:['hidden']});f()}
 
 /* ===== 게시판 (settings/post-*, 새 글 알림용 settings/board) ===== */
-const BD={posts:[],F:null,lim:30,sub:null,ready:false,err:'',last:0,by:'',mark:null,id:null,edit:null,arm:null,armT:0};
+const BD={posts:[],F:null,lim:30,sub:null,ready:false,err:'',last:0,by:'',mark:null,id:null,edit:null,arm:null,armT:0,att:[],wid:0,busy:false,gs:new Map(),view:null};
 const bdRoomKey=()=>'jindo-bseen-'+(db?db.room.slice(0,8):'');
 const bdWhen=t=>{const d=new Date(t),n=new Date(),hm=d.getHours()+':'+pad(d.getMinutes());return d.toDateString()===n.toDateString()?'오늘 '+hm:(d.getFullYear()!==n.getFullYear()?d.getFullYear()+'.':'')+(d.getMonth()+1)+'.'+d.getDate()+' '+hm};
 const bdLink=s=>esc(s).replace(/https?:\/\/[^\s<]+/g,u=>{const m=u.match(/(?:[.,!?)\]]|&(?:quot|#39|gt|lt);)+$/),e=m?m[0]:'';u=e?u.slice(0,-e.length):u;return `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>${e}`});
 function bdClean(id,x){const c=x.c&&typeof x.c==='object'?Object.entries(x.c).filter(([,v])=>v&&typeof v==='object').map(([k,v])=>({k,by:str(v.by,20),t:str(v.t,1000),at:+v.at||0})).sort((a,b)=>a.at-b.at):[];
-  const p={id,pin:id.startsWith('post-a'),title:str(x.title,100)||'제목 없음',body:str(x.body,5000),by:str(x.by,20),at:+x.at||0,ed:+x.ed||0,c,raw:x};const l=c[c.length-1];p.up=l?l.at:p.at;p.upBy=l?l.by:p.by;return p}
+  const p={id,pin:id.startsWith('post-a'),title:str(x.title,100)||'제목 없음',body:str(x.body,5000),by:str(x.by,20),at:+x.at||0,ed:+x.ed||0,c,raw:x};const l=c[c.length-1];p.f=bfClean(x.f);p.up=l?l.at:p.at;p.upBy=l?l.by:p.by;return p}
 function bdSub(){if(!BD.F||!db)return;if(BD.sub)BD.sub();const F=BD.F,id=F.documentId();
   BD.sub=F.onSnapshot(F.query(F.collection(db.fs,'rooms',db.room,'settings'),F.where(id,'>=','post-'),F.where(id,'<','post.'),F.orderBy(id),F.limit(BD.lim)),{includeMetadataChanges:false},s=>{BD.posts=s.docs.map(d=>bdClean(d.id,d.data()||{}));BD.ready=true;BD.err='';renderBD()},e=>{BD.sub=null;BD.err='게시판을 불러오지 못했습니다. 앱을 다시 열어 주세요.';renderBD()})}
 function bdMeta(x){BD.last=x?+x.last||0:0;BD.by=x?str(x.by,20):'';bdDot()}
@@ -1157,37 +1162,83 @@ function bdDot(){const on=document.body.dataset.view==='board',seen=+store.get(b
 function bdShow(){if(db){BD.mark=+store.get(bdRoomKey())||0;if(!BD.sub)bdSub()}bdDot();renderBD()}
 function renderBD(){if(document.body.dataset.view!=='board')return;const me=myName();
   let h=BD.err?`<p class="flmsg">${esc(BD.err)}</p>`:'';if(!BD.ready)h+=BD.err?'':'<p class="anone">불러오는 중…</p>';else if(!BD.posts.length)h+='<p class="anone">아직 글이 없습니다. 첫 글을 남겨 보세요.</p>';
-  h+=BD.posts.map(p=>`<button type="button" class="bdi${p.pin?' pin':''}" data-bp="${esc(p.id)}">${p.pin?'<span class="bdc">공지</span>':''}<b>${esc(p.title)}</b>${p.body?`<p>${esc(p.body)}</p>`:''}<small>${BD.mark!==null&&p.up>BD.mark&&p.upBy!==me?`<span class="bdc n">${p.c.length&&p.at<=BD.mark?'새 댓글':'새 글'}</span>`:''}${esc(p.by)} · ${bdWhen(p.at)}${p.c.length?' · 댓글 '+p.c.length:''}</small></button>`).join('');
+  h+=BD.posts.map(p=>`<button type="button" class="bdi${p.pin?' pin':''}" data-bp="${esc(p.id)}">${p.pin?'<span class="bdc">공지</span>':''}<b>${esc(p.title)}</b>${p.body?`<p>${esc(p.body)}</p>`:''}<small>${BD.mark!==null&&p.up>BD.mark&&p.upBy!==me?`<span class="bdc n">${p.c.length&&p.at<=BD.mark?'새 댓글':'새 글'}</span>`:''}${esc(p.by)} · ${bdWhen(p.at)}${p.f.some(f=>f.k==='img')?' · 사진 '+p.f.filter(f=>f.k==='img').length:''}${p.f.some(f=>f.k!=='img')?' · 파일 '+p.f.filter(f=>f.k!=='img').length:''}${p.c.length?' · 댓글 '+p.c.length:''}</small></button>`).join('');
   $('#bdList').innerHTML=h;$('#bdMore').hidden=!(BD.ready&&BD.posts.length>=BD.lim);renderBP()}
 function renderBP(){if(!BD.id)return;const p=BD.posts.find(x=>x.id===BD.id);if(!p){if(BD.ready&&OV.includes('bp')){toast('삭제된 글입니다.','warn');BD.id=null;uiClose('bp')}return}const me=myName();
-  $('#bpTitle').textContent=p.title;$('#bpBody').innerHTML=`${p.body?`<p class="bdt">${bdLink(p.body)}</p>`:''}<span class="bdm">${p.pin?'공지 · ':''}${esc(p.by)} · ${bdWhen(p.at)}${p.ed?' · 수정됨':''}</span>`;
+  $('#bpTitle').textContent=p.title;$('#bpBody').innerHTML=`${p.body?`<p class="bdt">${bdLink(p.body)}</p>`:''}<span class="bdm">${p.pin?'공지 · ':''}${esc(p.by)} · ${bdWhen(p.at)}${p.ed?' · 수정됨':''}</span>${bfHTML(p.f)}`;bfPaint(p.f);
   $('#bpAct').innerHTML=me&&p.by===me?`<button type="button" class="btn" data-ba="edit">수정</button><button type="button" class="btn ghost" data-ba="del">${BD.arm==='post'?'한 번 더 누르면 삭제':'삭제'}</button>`:'';
   $('#bcHead').textContent='댓글 '+p.c.length;$('#bcList').innerHTML=p.c.map(c=>`<div class="bdr"><div><b>${esc(c.by)}</b><span>${bdWhen(c.at)}</span>${me&&c.by===me?`<button type="button" data-bcd="${esc(c.k)}">${BD.arm===c.k?'삭제 확인':'삭제'}</button>`:''}</div><p>${bdLink(c.t)}</p></div>`).join('')}
 const bdArm=k=>{if(BD.arm===k){BD.arm=null;clearTimeout(BD.armT);return true}BD.arm=k;clearTimeout(BD.armT);BD.armT=setTimeout(()=>{BD.arm=null;renderBP()},3500);renderBP();return false};
+/* ----- 사진·파일 (settings/bf-<id>-<조각>, 글 문서의 f 에 목록) -----
+   사진은 긴 쪽 1600px JPEG로 줄이고, 파일은 69만 바이트씩 나눠 저장. 조각 크기가 3의 배수라 base64를 그대로 이어 붙일 수 있음 */
+const BF_MAX=10*1048576,BF_PART=690000,BF_N=10,BF_IMG=/^image\/(jpeg|png|gif|webp)$/;
+const bfClean=a=>(Array.isArray(a)?a:[]).filter(f=>f&&/^[a-z0-9]{8,24}$/.test(f.i)&&f.p>=1&&f.p<=20).slice(0,BF_N).map(f=>({i:f.i,n:str(f.n,150)||'파일',s:+f.s||0,k:f.k==='img'&&BF_IMG.test(f.t)?'img':'file',t:str(f.t,100)||'application/octet-stream',p:Math.floor(f.p),w:Math.max(0,Math.floor(+f.w)||0),h:Math.max(0,Math.floor(+f.h)||0)}));
+const bfSize=n=>n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
+const bfRef=(i,k)=>R('settings','bf-'+i+'-'+k);
+const bfDrop=L=>{for(const f of L)for(let k=0;k<f.p;k++)db.deleteDoc(bfRef(f.i,k)).catch(()=>{})};
+async function bfShrink(file){if(file.type==='image/gif')return null;const url=URL.createObjectURL(file);
+  try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('x'));i.src=url});let m=1600,q=.82,b=null,w,h;
+    for(let n=0;n<6;n++){const r=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight));w=Math.max(1,Math.round(im.naturalWidth*r));h=Math.max(1,Math.round(im.naturalHeight*r));const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q));if(b&&b.size<=BF_PART)break;if(q>.6)q-=.12;else m=Math.round(m*.8)}
+    return b?{b,w,h}:null}catch(e){return null}finally{URL.revokeObjectURL(url)}}
+async function bfAdd(files){const my=BD.wid;for(const f of[...files]){if(BD.att.length>=BF_N){toast('사진과 파일은 한 글에 '+BF_N+'개까지 넣을 수 있습니다.','warn');break}if(!f.size){toast(f.name+' — 빈 파일입니다.','warn');continue}
+    const n=f.name.slice(-150),s=/^image\//.test(f.type)?await bfShrink(f):null;if(BD.wid!==my)return;let a;
+    if(s)a={nw:s.b,n:n.replace(/\.[^.]*$/,'')+'.jpg',s:s.b.size,k:'img',t:'image/jpeg',w:s.w,h:s.h};else{if(f.size>BF_MAX){toast(n+' — 10MB보다 큰 파일은 올릴 수 없습니다.','warn');continue}a={nw:f,n,s:f.size,k:f.type==='image/gif'?'img':'file',t:f.type||'application/octet-stream',w:0,h:0}}
+    if(a.k==='img')a.u=URL.createObjectURL(a.nw);BD.att.push(a);bfDraw()}}
+function bfDraw(){$('#bwAtt').innerHTML=BD.att.map((a,k)=>`<div class="bfr${a.u?' im':''}">${a.u?`<img src="${a.u}" alt="">`:''}<div><b>${esc(a.n)}</b><small>${a.k==='img'?'사진 · ':''}${bfSize(a.s)}</small></div><button type="button" class="btn ghost" data-bx="${k}" aria-label="${esc(a.n)} 빼기">빼기</button></div>`).join('')}
+/* 새로 넣은 것을 조각내어 올리고 글에 적을 목록을 돌려줌. 창을 닫으면 멈추고 올린 조각을 지움 */
+async function bfUpload(att,say){const my=BD.wid,out=[],up=[],N=att.filter(a=>a.nw).length;let c=0;
+  try{for(const a of att){if(!a.nw){out.push(a.f);continue}c++;const i=Date.now().toString(36)+bdRnd(),p=Math.ceil(a.nw.size/BF_PART),m={i,n:a.n,s:a.nw.size,k:a.k,t:a.t,p,w:a.w,h:a.h};up.push(m);
+      for(let k=0;k<p;k++){say(`올리는 중 ${c}/${N}${p>1?' · '+Math.round(k/p*100)+'%':''}`);const d=await flRead(a.nw.slice(k*BF_PART,(k+1)*BF_PART));let t;await Promise.race([db.setDoc(bfRef(i,k),{d,by:myName(),at:Date.now()}),new Promise((_,no)=>{t=setTimeout(()=>no(Error('인터넷이 느리거나 끊겼습니다. 다시 눌러 주세요.')),90000)})]).finally(()=>clearTimeout(t));if(BD.wid!==my)throw Error('stop')}
+      out.push(m)}return out}
+  catch(e){bfDrop(up);throw e}}
+const bfMem=new Map();
+function bfLoad(f){if(bfMem.has(f.i))return bfMem.get(f.i);const F=BD.F,p=Promise.all(Array.from({length:f.p},async(_,k)=>{let s=null;try{s=await F.getDocFromCache(bfRef(f.i,k))}catch(e){}if(!s||!s.exists())s=await F.getDoc(bfRef(f.i,k));const d=s.exists()&&s.data().d;if(typeof d!=='string')throw Error('지워진 파일입니다.');return d})).then(a=>{const b64=a.join('');return{b64,url:f.k==='img'?URL.createObjectURL(new Blob([flBytes(b64)],{type:f.t})):''}});
+  bfMem.set(f.i,p);p.catch(()=>bfMem.delete(f.i));if(f.k!=='img')p.then(()=>setTimeout(()=>bfMem.delete(f.i),120000),()=>{});return p}
+const bfHTML=L=>L.length?'<div class="bff">'+L.map(f=>f.k==='img'?`<button type="button" class="bfi" data-bi="${f.i}" aria-label="${esc(f.n)} 크게 보기"${f.w&&f.h?` style="aspect-ratio:${f.w}/${f.h}"`:''}>사진 불러오는 중…</button>`:`<div class="bfr"><div><b>${esc(f.n)}</b><small>${bfSize(f.s)}</small></div><button type="button" class="btn" data-bg="${f.i}">${BD.gs.get(f.i)==='get'?'받는 중…':BD.gs.has(f.i)?'저장·열기':'받기'}</button></div>`).join('')+'</div>':'';
+function bfPaint(L){for(const f of L)if(f.k==='img')bfLoad(f).then(r=>{const b=$('#bpBody').querySelector(`[data-bi="${f.i}"]`);if(b&&!b.firstElementChild){const im=new Image();im.alt=f.n;im.onload=()=>{b.style.aspectRatio=''};im.src=r.url;b.replaceChildren(im)}}).catch(()=>{const b=$('#bpBody').querySelector(`[data-bi="${f.i}"]`);if(b)b.textContent='사진을 불러오지 못했습니다. 누르면 다시 시도합니다.'})}
+function bfOut(f,b64){if(window.Jindo&&window.Jindo.saveStart){const J=window.Jindo;if(!J.saveStart(f.n,f.t))throw Error('이 휴대폰에는 저장할 수 없습니다. 안드로이드 10 이상이 필요합니다.');for(let i=0;i<b64.length;i+=1048576)if(!J.saveChunk(b64.slice(i,i+1048576)))throw Error('저장 공간이 부족하거나 파일을 쓰지 못했습니다.');if(!J.saveEnd())throw Error('파일을 저장하지 못했습니다.');toast('다운로드 폴더에 저장했습니다.');return null}
+  const file=new File([flBytes(b64)],f.n,{type:f.t});if(isIOS&&navigator.canShare&&navigator.canShare({files:[file]}))return file;flSave(file);toast('다운로드했습니다.');return null}
+const bfShare=async file=>{try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')flSave(file)}};
+const bfOld=()=>{if(!oldApp())return false;toast('사진과 파일을 쓰려면 새 앱(v1.3)을 설치해 주세요. 기존 앱 위에 그대로 설치하면 됩니다.','warn');return true};
+async function bfGet(f){const s=BD.gs.get(f.i);if(s==='get'||bfOld())return;if(s){BD.gs.delete(f.i);renderBP();return bfShare(s)}BD.gs.set(f.i,'get');renderBP();
+  try{const r=bfOut(f,(await bfLoad(f)).b64);if(r){BD.gs.set(f.i,r);toast('받았습니다. "저장·열기"를 누르세요.')}else BD.gs.delete(f.i)}catch(e){BD.gs.delete(f.i);toast(f.n+' — '+(e.message||'받지 못했습니다.'),'warn')}renderBP()}
+async function bfView(f){try{const r=await bfLoad(f);if(BD.id===null)return;BD.view={f,b64:r.b64};const im=new Image();im.src=r.url;im.alt=f.n;$('#biBox').className='bz';$('#biBox').replaceChildren(im);$('#ov9').classList.add('on');pushOv('bi');$('#biClose').focus()}catch(e){bfPaint([f])}}
 const bdRnd=()=>Math.random().toString(36).slice(2,8).padEnd(6,'0');
 const bdId=(pin,at)=>'post-'+(pin?'a':'b')+'-'+String(9999999999999-at).padStart(13,'0')+'-'+bdRnd();
 const bdTouch=b=>b.set(R('settings','board'),{last:Date.now(),by:myName()});
 const bdCan=()=>{if(!db){toast('아직 연결 중입니다. 잠시 후 다시 시도해 주세요.','warn');return false}return needName()};
 function openBP(id){BD.id=id;BD.arm=null;$('#bcIn').value='';$('#ov7').classList.add('on');pushOv('bp');renderBP();$('#ov7 .sbody').scrollTop=0;$('#bpClose').focus()}
 function openBW(p){if(!bdCan())return;BD.edit=p||null;let d={};if(!p)try{d=JSON.parse(store.get('jindo-bdraft')||'{}')||{}}catch(e){}
-  $('#bwHead').textContent=p?'글 수정':'글쓰기';$('#bwSave').textContent=p?'저장':'올리기';$('#bwT').value=p?p.title:str(d.t,100);$('#bwB').value=p?p.body:str(d.b,5000);$('#bwP').checked=!!(p&&p.pin);
+  $('#bwHead').textContent=p?'글 수정':'글쓰기';$('#bwSave').textContent=p?'저장':'올리기';$('#bwT').value=p?p.title:str(d.t,100);$('#bwB').value=p?p.body:str(d.b,5000);$('#bwP').checked=!!(p&&p.pin);BD.wid++;BD.att=p?p.f.map(f=>({f,n:f.n,s:f.s,k:f.k})):[];bfDraw();
   $('#ov8').classList.add('on');pushOv('bw');$('#bwT').focus()}
 for(const s of['#bwT','#bwB'])$(s).addEventListener('input',()=>{if(!BD.edit)store.set('jindo-bdraft',JSON.stringify({t:$('#bwT').value,b:$('#bwB').value}))});
-$('#bwSave').onclick=()=>{if(!bdCan())return;const t=$('#bwT').value.trim(),body=$('#bwB').value.trim(),pin=$('#bwP').checked,e=BD.edit;if(!t){toast('제목을 적어 주세요.','warn');$('#bwT').focus();return}
-  if(e){const cur=BD.posts.find(x=>x.id===e.id);if(!cur){toast('이미 삭제된 글입니다.','warn');return}
-    if(cur.pin===pin)run('글 수정',()=>db.updateDoc(R('settings',cur.id),{title:t,body,ed:Date.now()}));
-    else{const id=bdId(pin,cur.at||Date.now());BD.id=null;run('글 수정',()=>{const b=db.writeBatch(db.fs);b.set(R('settings',id),{...cur.raw,title:t,body,ed:Date.now()});b.delete(R('settings',cur.id));return b.commit()});BD.id=id}}
-  else{const at=Date.now();run('글 올리기',()=>{const b=db.writeBatch(db.fs);b.set(R('settings',bdId(pin,at)),{title:t,body,by:myName(),at});bdTouch(b);return b.commit()});store.set('jindo-bdraft','')}
+$('#bwSave').onclick=async()=>{if(BD.busy||!bdCan())return;const t=$('#bwT').value.trim(),body=$('#bwB').value.trim(),pin=$('#bwP').checked,e=BD.edit;if(!t){toast('제목을 적어 주세요.','warn');$('#bwT').focus();return}
+  if(e&&!BD.posts.some(x=>x.id===e.id)){toast('이미 삭제된 글입니다.','warn');return}
+  const my=BD.wid,sv=$('#bwSave'),lb=sv.textContent;let f=BD.att.map(a=>a.f);
+  if(BD.att.some(a=>a.nw)){if(!navigator.onLine){toast('인터넷에 연결된 뒤 올려 주세요.','warn');return}BD.busy=true;sv.disabled=true;$('#bwAtt').inert=true;
+    try{f=await bfUpload(BD.att,m=>{if(BD.wid===my)sv.textContent=m})}catch(x){if(BD.wid===my&&x.message!=='stop')toast(x.code==='resource-exhausted'?'오늘 쓸 수 있는 저장량을 넘었습니다. 내일 다시 올려 주세요.':x.code?'올리지 못했습니다. 잠시 후 다시 시도해 주세요.':x.message,'warn');return}
+    finally{BD.busy=false;sv.disabled=false;$('#bwAtt').inert=false;if(BD.wid===my)sv.textContent=lb}}
+  if(e){const cur=BD.posts.find(x=>x.id===e.id);if(!cur){bfDrop(f.filter(x=>!e.f.some(y=>y.i===x.i)));toast('이미 삭제된 글입니다.','warn');return}
+    if(cur.pin===pin)run('글 수정',()=>db.updateDoc(R('settings',cur.id),{title:t,body,f,ed:Date.now()}));
+    else{const id=bdId(pin,cur.at||Date.now());BD.id=null;run('글 수정',()=>{const b=db.writeBatch(db.fs);b.set(R('settings',id),{...cur.raw,title:t,body,f,ed:Date.now()});b.delete(R('settings',cur.id));return b.commit()});BD.id=id}
+    bfDrop(cur.f.filter(x=>!f.some(y=>y.i===x.i)))}
+  else{const at=Date.now();run('글 올리기',()=>{const b=db.writeBatch(db.fs);b.set(R('settings',bdId(pin,at)),{title:t,body,by:myName(),at,...(f.length?{f}:{})});bdTouch(b);return b.commit()});store.set('jindo-bdraft','')}
   uiClose('bw');toast(e?'고쳤습니다.':'글을 올렸습니다.')};
 $('#bcAdd').onclick=()=>{if(!bdCan())return;const t=$('#bcIn').value.trim(),id=BD.id;if(!t||!id)return;const at=Date.now();
   run('댓글',()=>{const b=db.writeBatch(db.fs);b.update(R('settings',id),new db.FieldPath('c','c'+at+bdRnd()),{by:myName(),t,at});bdTouch(b);return b.commit()});$('#bcIn').value=''};
 $('#bcList').addEventListener('click',e=>{const b=e.target.closest('[data-bcd]');if(!b||!db)return;const k=b.dataset.bcd,id=BD.id;if(bdArm(k))run('댓글 삭제',()=>db.updateDoc(R('settings',id),new db.FieldPath('c',k),db.deleteField()))});
-$('#bpAct').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!db)return;const p=BD.posts.find(x=>x.id===BD.id);if(!p)return;if(b.dataset.ba==='edit')openBW(p);else if(bdArm('post')){const id=p.id;BD.id=null;uiClose('bp');run('글 삭제',()=>db.deleteDoc(R('settings',id)));toast('삭제했습니다.')}});
+$('#bpAct').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!db)return;const p=BD.posts.find(x=>x.id===BD.id);if(!p)return;if(b.dataset.ba==='edit')openBW(p);else if(bdArm('post')){const id=p.id;BD.id=null;uiClose('bp');run('글 삭제',()=>db.deleteDoc(R('settings',id)));bfDrop(p.f);toast('삭제했습니다.')}});
+$('#bwImg').onclick=()=>{if(BD.busy||bfOld())return;const i=$('#bwImgIn');i.value='';i.click()};$('#bwFile').onclick=()=>{if(BD.busy||bfOld())return;const i=$('#bwFileIn');i.value='';i.click()};
+for(const s of['#bwImgIn','#bwFileIn'])$(s).addEventListener('change',e=>{if(e.target.files.length)bfAdd(e.target.files)});
+$('#bwAtt').addEventListener('click',e=>{const b=e.target.closest('[data-bx]');if(!b||BD.busy)return;const a=BD.att.splice(+b.dataset.bx,1)[0];if(a&&a.u)URL.revokeObjectURL(a.u);bfDraw()});
+$('#bpBody').addEventListener('click',e=>{const b=e.target.closest('[data-bi],[data-bg]');if(!b||!db)return;const p=BD.posts.find(x=>x.id===BD.id),f=p&&p.f.find(x=>x.i===(b.dataset.bi||b.dataset.bg));if(f)b.dataset.bi?bfView(f):bfGet(f)});
+$('#biBox').onclick=e=>{const B=$('#biBox');if(e.target.tagName!=='IMG')return uiClose('bi');const z=B.classList.toggle('z');if(z){B.scrollLeft=(B.scrollWidth-B.clientWidth)/2;B.scrollTop=Math.max(0,(B.scrollHeight-B.clientHeight)/2)}};
+$('#biClose').onclick=()=>uiClose('bi');$('#biSave').onclick=()=>{const v=BD.view;if(!v||bfOld())return;try{const r=bfOut(v.f,v.b64);if(r)bfShare(r)}catch(e){toast(e.message,'warn')}};
 $('#bdNew').onclick=()=>openBW();$('#bdMore').onclick=()=>{BD.lim+=30;bdSub()};
 $('#bdList').addEventListener('click',e=>{const b=e.target.closest('[data-bp]');if(b)openBP(b.dataset.bp)});
 $('#bpClose').onclick=()=>uiClose('bp');$('#bwClose').onclick=()=>uiClose('bw');
 $('#ov7').addEventListener('click',e=>{if(e.target.id==='ov7')uiClose('bp')});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#ov8').classList.contains('on'))uiClose('bw');else if($('#ov7').classList.contains('on'))uiClose('bp')});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#ov9').classList.contains('on'))uiClose('bi');else if($('#ov8').classList.contains('on'))uiClose('bw');else if($('#ov7').classList.contains('on'))uiClose('bp')});
 
 /* ===== 드라이브 (스터디 공유 폴더) ===== */
 const FL={on:false,ours:false,want:false,url:'',path:[],cache:new Map(),busy:0,q:'',err:'',load:0,arm:null,armT:0,st:new Map(),msg:''};
@@ -1438,7 +1489,7 @@ $('#dfOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(
   if(b.dataset.dfa)dfSave(dfAdd(DF.ds,pick,b.dataset.dfa),shortD(b.dataset.dfa)+' 할 일에 더했습니다.');else dfSave(dfShift(DF.ds,pick).res,'전체 계획을 하루씩 밀었습니다.')});
 async function lastUndo(){const u=aiUndoData();if(!u)return false;if(await aiWrite(u.old,'되돌리기')){store.set('jindo-ai-undo','');PV.und=false;renderAll();toast('마지막 변경을 되돌렸습니다.');return true}return false}
 
-Object.assign(CLOSERS,{bp:()=>{BD.id=null;$('#ov7').classList.remove('on')},bw:()=>{BD.edit=null;$('#ov8').classList.remove('on')},ai:closeAINow,df:closeDFNow,day:closeDayNow,sday:closeSDayNow,lp:closeLPNow,sel:()=>{S.sel=null;renderCards();renderCal()},gate:()=>$('#gate').classList.remove('on')});
+Object.assign(CLOSERS,{bp:()=>{BD.id=null;$('#ov7').classList.remove('on')},bi:()=>{BD.view=null;$('#ov9').classList.remove('on');$('#biBox').replaceChildren()},bw:()=>{BD.edit=null;BD.wid++;for(const a of BD.att)if(a.u)URL.revokeObjectURL(a.u);BD.att=[];bfDraw();$('#ov8').classList.remove('on')},ai:closeAINow,df:closeDFNow,day:closeDayNow,sday:closeSDayNow,lp:closeLPNow,sel:()=>{S.sel=null;renderCards();renderCal()},gate:()=>$('#gate').classList.remove('on')});
 function setSel(id){if(id){const was=S.sel;S.sel=id;if(!was)pushOv('sel');renderCards();renderCal()}else if(S.sel)uiClose('sel')}
 function setView(v){if(v==='quiz'&&!QZ.on)QZ.want=true;if(v==='all'&&!PV.on)PV.want=true;if(v==='drive'&&!FL.on)FL.want=true;const view=v==='study'?'study':v==='all'&&PV.on?'all':v==='drive'&&FL.on?'drive':v==='board'?'board':v==='quiz'&&QZ.on?'quiz':'jindo';
   if(S.sel)setSel(null);if(S.lp)closeLP();if(S.sopen)closeSDay();if(S.open)closeDay();
