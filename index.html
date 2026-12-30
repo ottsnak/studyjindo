@@ -261,6 +261,8 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not
 label.arow{cursor:pointer}
 .arow input{width:24px;height:24px;min-height:0;margin:1px 0 0;flex:none;accent-color:var(--coral)}
 .arow b{font-weight:700}
+.lrc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 6px;font-size:16px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}.lrc small{display:block;font-size:13px;color:var(--mute);margin-top:2px}.lrc.dn{background:var(--surf);color:var(--mute);position:relative;padding-inline-end:76px}.lrc.dn button{position:absolute;inset-inline-end:8px;inset-block-start:8px;min-height:44px;padding:0 10px;font-size:14px}
+.lrb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lrb button{flex:1 1 auto;min-height:44px;padding:0 4px;font-size:14px;white-space:nowrap}.lrc+.asub{margin:2px 0 8px}.lrn{display:block;margin-top:6px;font-size:14px;color:var(--mute)}
 .asec label.arow{border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:0 0 6px}.asec label.arow:last-child{margin-bottom:0}.asec label.arow.dn{background:var(--surf)}
 .arow.dn span{text-decoration:line-through;opacity:.55}
 .anone{color:var(--mute);font-size:15px;padding:9px 0}
@@ -1338,6 +1340,20 @@ function stInfo(ds){const s=sess(ds);if(s.st!=='on')return s.st==='off'?{off:tru
   const n=myName(),pr=[s.p1,s.p2].find(p=>p.includes(n)),src=srcDate(ds),auto=lecOn(src).map(lecTxt).join('\n');
   return{time:s.time,mate:pr?pr.filter(x=>x!==n).join('·'):'',txt:s.content.trim()||auto,auto:!s.content.trim()&&!!auto,src,att:s.att[n]}}
 const tg=(k,id,on,tx,i=0)=>`<button type="button" class="tg" data-tg="${k}" data-i="${i}" data-id="${esc(id)}" aria-pressed="${!!on}"><span class="bx" aria-hidden="true">✓</span><span class="tx">${esc(tx)}</span></button>`;
+/* ----- 인강 복습: 들었음을 누른 날부터 1·3·7·14·30일. 개인 방 settings/lecrev 가 on 인 플래너에서만 -----
+   r[강의id]={lv,d,at,g,p:[이전 lv,이전 d]} — g 2 잘 떠오름(한 단계 위) 1 조금 막힘(그대로) 0 기억 안 남(내일부터) */
+const LR={on:false,r:{}},LR_DAY='2026-12-30',LR_G=['기억 안 남','조금 막힘','잘 떠오름'];
+const lrDay=t=>{const d=new Date(t);return ymd(d.getFullYear(),d.getMonth()+1,d.getDate())};
+const lrFrom=p=>{const t=p.doneMap[myName()];return p.date<=LR_DAY||!(t>1e12)?p.date:lrDay(t)};
+function lrPlan(p){const r=LR.r[p.id];if(r&&DATE_RE.test(r.d)&&QZ_IV[r.lv])return{lv:+r.lv,d:r.d};const s=lrFrom(p);let lv=0,d=addDays(s,1);
+  /* 기능이 생기기 전에 들은 강의: 들은 날부터 세어 아직 오지 않은 첫 날 */
+  if(s<=LR_DAY)while(d<=LR_DAY){if(lv<4)lv++;d=addDays(d,QZ_IV[lv])}return{lv,d}}
+function lrList(ds){if(!LR.on||ds<TODAY)return[];return[...S.plans.values()].filter(isMine).map(p=>({p,...lrPlan(p)})).filter(x=>ds===TODAY?x.d<=ds:x.d===ds).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.p.date<b.p.date?-1:1)}
+const lrDone=()=>LR.on?[...S.plans.values()].filter(p=>isMine(p)&&LR.r[p.id]&&lrDay(+LR.r[p.id].at||0)===TODAY):[];
+function lrSave(id,v){LR.r={...LR.r,[id]:v};const ok=run('인강 복습',()=>db.setDoc(db.doc(db.fs,'rooms',PV.room,'settings','lecrev'),{r:{[id]:v}},{merge:true}));renderAll();return ok}
+function lrMark(id,g){const p=S.plans.get(id);if(!p||!db)return;const o=lrPlan(p),lv=g===2?Math.min(o.lv+1,QZ_IV.length-1):g===1?o.lv:0,d=qzDate(TODAY,lv);lrSave(id,{lv,d,at:Date.now(),g,p:[o.lv,o.d]});toast('다음 복습: '+shortD(d))}
+function lrHTML(ds){if(!LR.on)return'';const L=lrList(ds),D=ds===TODAY?lrDone():[];if(!L.length&&!D.length)return'';
+  return `<div class="asec"><h3><span class="lb l">인강 복습</span></h3><div>${L.map(x=>{const late=qzDays(x.d,TODAY);return `<div class="lrc"><b>${esc(x.p.subject)}</b> ${esc(x.p.range)}<small>${esc(shortD(x.p.date))} 강의 · ${QZ_IV[x.lv]}일 간격${ds===TODAY&&late>0?' · '+late+'일 밀림':''}</small>${ds===TODAY?`<div class="lrb" role="group" aria-label="얼마나 떠올랐나요">${[2,1,0].map(g=>`<button type="button" class="btn" data-lr="${esc(x.p.id)}" data-g="${g}">${LR_G[g]}</button>`).join('')}</div>`:''}</div>`}).join('')}${L.length&&ds===TODAY?'<div class="asub">교재를 덮고 먼저 써 보거나 말해 본 뒤 고르세요.</div>':''}${D.map(p=>{const r=LR.r[p.id];return `<div class="lrc dn"><b>${esc(p.subject)}</b> ${esc(p.range)}<small>✓ ${LR_G[r.g]||'복습함'} · 다음 ${esc(shortD(r.d))}</small><button type="button" class="btn ghost" data-lru="${esc(p.id)}">취소</button></div>`}).join('')}</div></div>`}
 function renderAll(){
   if(!PV.on||document.body.dataset.view!=='all')return;
   const ds=PV.date,p=pvDay(ds),lec=lecOn(ds),st=stInfo(ds),n=myName();
@@ -1345,6 +1361,7 @@ function renderAll(){
     const its=PK.flatMap(([k])=>p.q[k]),tot=its.length+lec.length,dn=its.filter(x=>x.dn).length+lec.filter(isMine).length;
     $('#aCard').innerHTML=`<div class="ahd"><button type="button" class="st" data-a="prev" aria-label="전날">‹</button><h2>${esc(shortD(ds))}<small>${ds===TODAY?'오늘':esc(longDate(ds))}</small></h2><button type="button" class="st" data-a="next" aria-label="다음날">›</button></div>`
      +`<div class="asec"><h3><span class="lb l">인강</span><button type="button" data-a="lec">수정</button></h3><div>${lec.length?lec.map(x=>`<label class="arow${isMine(x)?' dn':''}"><input type="checkbox" data-lec="${esc(x.id)}" ${isMine(x)?'checked':''}><span><b>${esc(x.subject)}</b> ${esc(x.range)}</span></label>`).join(''):'<div class="anone">없음</div>'}</div></div>`
+     +lrHTML(ds)
      +`<div class="asec"><h3><span class="lb s">짝스터디</span><button type="button" data-a="st">수정</button></h3><div>${st?st.off?'<div class="anone">휴강</div>':`<div class="arow"><span><b>${esc(st.time)}</b> ${st.mate?esc(st.mate)+' 님과':'짝 미정'}${st.att==='y'?' · 참석':st.att==='n'?' · 불참':''}</span></div>${st.txt?`<div class="aln">${esc(st.txt)}</div>`:'<div class="asub">범위 미정</div>'}${st.auto?`<div class="asub">${esc(shortD(st.src))} 인강 기준</div>`:''}`:'<div class="anone">없음</div>'}</div></div>`
      +(PV.edit?`<div class="aed">${PK.map(([k,l])=>`<label>${l} (항목이 여러 개면 / 로 나누세요)<textarea data-e="${k}" maxlength="400">${esc(p[k])}</textarea></label>`).join('')}</div><div class="aft"><button type="button" class="btn ghost" data-a="cancel">취소</button><button type="button" class="btn pri" data-a="save">저장</button></div>`
       :PK.map(([k,l])=>`<div class="asec"><h3><span class="lb ${k}">${l}</span></h3><div>${p.q[k].length?p.q[k].map((x,i)=>`<label class="arow${x.dn?' dn':''}"><input type="checkbox" data-pk="${k}" data-i="${i}" ${x.dn?'checked':''}><span>${esc(x.v)}</span></label>`).join(''):`<div class="anone">${PV.ready?'없음':'불러오는 중…'}</div>`}</div></div>`).join('')
@@ -1356,16 +1373,17 @@ function renderAll(){
   $('#aMon').innerHTML=y+'년 '+m+'월'+(nowM?`<small style="display:block;font-size:13px;font-weight:600;color:var(--mute)">${PV.past?'지난 날':'오늘부터'}</small>`:'');
   $('#aPrev').setAttribute('aria-label',nowM&&!PV.past&&td>1?'지난 날 보기':'이전 달');$('#aNext').setAttribute('aria-label',nowM&&PV.past?'오늘부터 보기':'다음 달');let rows=0;
   let h='<div class="al hd"><span>날짜</span><span>인강</span><span>짝스터디</span><span>역량</span><span>내체표</span><span>모형</span></div>';
-  for(let d=nowM&&!PV.past?td:1,e=nowM&&PV.past?td-1:new Date(y,m,0).getDate();d<=e;d++){const q=ymd(y,m,d),a=pvDay(q),L=lecOn(q),s=stInfo(q);
-    const has=L.length||PK.some(([k])=>a[k])||(s&&(s.txt||s.mate||s.off));if(!has&&q!==TODAY)continue;rows++;
+  for(let d=nowM&&!PV.past?td:1,e=nowM&&PV.past?td-1:new Date(y,m,0).getDate();d<=e;d++){const q=ymd(y,m,d),a=pvDay(q),L=lecOn(q),s=stInfo(q),V=lrList(q);
+    const has=L.length||V.length||PK.some(([k])=>a[k])||(s&&(s.txt||s.mate||s.off));if(!has&&q!==TODAY)continue;rows++;
     h+=`<div class="al${q===ds?' cur':''}${q===TODAY?' today':''}" data-row="${q}"><button type="button" data-ad="${q}" class="d${wdOf(q)===0?' sun':''}" aria-label="${m}월 ${d}일 열기">${d}일 ${DOWS[wdOf(q)]}</button>`
-     +`<p>${L.length?'<i class="lb l">인강</i>'+L.map(x=>tg('l',x.id,isMine(x),lecTxt(x))).join(''):''}</p>`
+     +`<p>${L.length?'<i class="lb l">인강</i>'+L.map(x=>tg('l',x.id,isMine(x),lecTxt(x))).join(''):''}${V.length?`<span class="lrn"><i class="lb l">인강 복습</i>${V.map(x=>esc(lecTxt(x.p))).join('<br>')}</span>`:''}</p>`
      +`<p class="nt">${s?'<i class="lb s">짝스터디</i>'+(s.off?'휴강':esc([s.mate?s.mate+' 님과':'',s.txt].filter(Boolean).join('\n')||s.time)):''}</p>`
      +PK.map(([k,l])=>`<p>${a[k]?`<i class="lb ${k}">${l}</i>${a.q[k].map((x,i)=>tg(k,q,x.dn,x.v,i)).join('')}`:''}</p>`).join('')+'</div>'}
   $('#aList').innerHTML=rows?h:'<p class="anone" style="padding:16px;margin:0">계획이 없습니다.</p>';
 }
 function pvGo(ds){PV.date=ds;PV.mon=ds.slice(0,7);PV.past=PV.mon===TODAY.slice(0,7)&&ds<TODAY;PV.edit=false;renderAll()}
-$('#aCard').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,ds=PV.date;
+$('#aCard').addEventListener('click',e=>{const v=e.target.closest('[data-lr],[data-lru]');if(v){if(v.dataset.lr)lrMark(v.dataset.lr,+v.dataset.g);else{const id=v.dataset.lru,r=LR.r[id];if(r&&Array.isArray(r.p))lrSave(id,{lv:+r.p[0]||0,d:str(r.p[1],10),at:0,g:0,p:r.p})}return}
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,ds=PV.date;
   if(a==='defer')openDF(ds);else if(a==='quiz')setView('quiz');
   else if(a==='undo')lastUndo();
   else if(a==='prev'||a==='next')pvGo(addDays(ds,a==='prev'?-1:1));
@@ -1392,6 +1410,7 @@ function pvShow(){PV.on=true;$('#goAll').hidden=false;if(PV.want){PV.want=false;
 /* 개인 방 연결: 개인 방에 적힌 스터디 방(main)과 지금 방이 같을 때만 */
 async function pvStart(F){const raw=(store.get('jindo-priv')||'').split(':');if(raw.length!==2||raw[0].length!==64||raw[1]!==db.room)return;
   PV.room=raw[0];pvShow();
+  F.onSnapshot(F.doc(db.fs,'rooms',PV.room,'settings','lecrev'),{includeMetadataChanges:false},s=>{const x=s.exists()?s.data():null;LR.on=!!(x&&x.on===true);LR.r=x&&x.r&&typeof x.r==='object'?x.r:{};renderAll()},()=>{});
   F.onSnapshot(F.collection(db.fs,'rooms',PV.room,'plans'),{includeMetadataChanges:true},s=>{const m=new Map();for(const d of s.docs){const x=d.data()||{};if(d.id.startsWith('ynm-')&&x.days&&typeof x.days==='object')for(const[k,v]of Object.entries(x.days))if(DATE_RE.test(k))m.set(k,cleanDay(v))}
     PV.days=m;if(!s.metadata.fromCache)PV.ready=true;const n0=PV.seen?QZ.learn.size:-1;renderAll();renderDF();if(QZ.on){qzDue();if(n0>=0&&QZ.learn.size>n0)toast('외운 것으로 보고 채점 일정에 '+(QZ.learn.size-n0)+'개를 추가했습니다.');if(document.body.dataset.view==='quiz'&&QZ.sec===null)renderQZ()}if(PV.ready)PV.seen=true},lost)}
 async function lookupPriv(code){const{F,fs}=await fbInit(),room=await roomId(code),s=await F.getDoc(F.doc(fs,'rooms',room,'settings','private')),x=s.exists()?s.data():null;return x&&typeof x.main==='string'&&x.main.length===64?room+':'+x.main:null}
