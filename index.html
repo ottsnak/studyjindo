@@ -262,7 +262,7 @@ label.arow{cursor:pointer}
 .arow input{width:24px;height:24px;min-height:0;margin:1px 0 0;flex:none;accent-color:var(--coral)}
 .arow b{font-weight:700}
 .lrc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 6px;font-size:16px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}.lrc small{display:block;font-size:13px;color:var(--mute);margin-top:2px}.lrc.dn{background:var(--surf);color:var(--mute);position:relative;padding-inline-end:76px}.lrc.dn button{position:absolute;inset-inline-end:8px;inset-block-start:8px;min-height:44px;padding:0 10px;font-size:14px}
-.lrb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lrb button{flex:1 1 auto;min-height:44px;padding:0 4px;font-size:14px;white-space:nowrap}.lrc+.asub{margin:2px 0 8px}.lrn{display:block;margin-top:6px;font-size:14px;color:var(--mute)}
+.lrb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lrb button{flex:1 1 auto;min-height:44px;padding:0 4px;font-size:14px;white-space:nowrap}.lrc+.asub{margin:2px 0 8px}.lrn{display:block}.lrn+.lrn{margin-top:4px}
 .asec label.arow{border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:0 0 6px}.asec label.arow:last-child{margin-bottom:0}.asec label.arow.dn{background:var(--surf)}
 .arow.dn span{text-decoration:line-through;opacity:.55}
 .anone{color:var(--mute);font-size:15px;padding:9px 0}
@@ -283,7 +283,8 @@ label.arow{cursor:pointer}
 .al .x{text-decoration:line-through;opacity:.5}
 .al i{font-style:normal;display:none;color:var(--mute);font-size:13px;margin-inline-end:6px}
 .al p{margin:0;white-space:pre-line}
-@media(max-width:760px){.al{grid-template-columns:52px minmax(0,1fr);gap:2px 8px}.al.hd{display:none}.al .d{grid-row:1/9}.al p{grid-column:2}.al p:empty{display:none}.al i{display:inline}}
+@media(min-width:761px){.r6 .al{grid-template-columns:64px repeat(6,minmax(0,1fr))}}
+@media(max-width:760px){.al{grid-template-columns:52px minmax(0,1fr);gap:2px 8px}.al.hd{display:none}.al .d{grid-row:1/10}.al p{grid-column:2}.al p:empty{display:none}.al i{display:inline}}
 .ahide{margin-top:18px;font-size:14px}
 </style>
 <style>
@@ -413,7 +414,7 @@ details.dvc{margin-top:24px;color:var(--mute);font-size:14px}details.dvc summary
 .al .d:focus-visible{outline:3px solid var(--coral)}
 .al p.nt{padding-top:5px}
 .lb{--c:220;font-style:normal;font-size:13px!important;font-weight:700!important;line-height:1.3;border-radius:7px;padding:4px 0;width:62px;text-align:center;background:light-dark(hsl(var(--c) 75% 92%),hsl(var(--c) 35% 26%));color:light-dark(hsl(var(--c) 65% 28%),hsl(var(--c) 80% 84%))!important}
-.lb.l{--c:220}.lb.s{--c:275}.lb.y{--c:200}.lb.t{--c:150}.lb.m{--c:28}
+.lb.l{--c:220}.lb.r{--c:340}.lb.s{--c:275}.lb.y{--c:200}.lb.t{--c:150}.lb.m{--c:28}
 .asec h3 .lb{display:block}
 @media(max-width:760px){
   .al{display:block;padding:0 12px 10px;font-size:16px;line-height:1.45}
@@ -1353,7 +1354,7 @@ const lrDone=()=>LR.on?[...S.plans.values()].filter(p=>isMine(p)&&LR.r[p.id]&&lr
 function lrSave(id,v){LR.r={...LR.r,[id]:v};const ok=run('인강 복습',()=>db.setDoc(db.doc(db.fs,'rooms',PV.room,'settings','lecrev'),{r:{[id]:v}},{merge:true}));renderAll();return ok}
 function lrMark(id,g){const p=S.plans.get(id);if(!p||!db)return;const o=lrPlan(p),lv=g===2?Math.min(o.lv+1,QZ_IV.length-1):g===1?o.lv:0,d=qzDate(TODAY,lv);lrSave(id,{lv,d,at:Date.now(),g,p:[o.lv,o.d]});toast('다음 복습: '+shortD(d))}
 function lrHTML(ds){if(!LR.on)return'';const L=lrList(ds),D=ds===TODAY?lrDone():[];if(!L.length&&!D.length)return'';
-  return `<div class="asec"><h3><span class="lb l">인강 복습</span></h3><div>${L.map(x=>{const late=qzDays(x.d,TODAY);return `<div class="lrc"><b>${esc(x.p.subject)}</b> ${esc(x.p.range)}<small>${esc(shortD(x.p.date))} 강의 · ${QZ_IV[x.lv]}일 간격${ds===TODAY&&late>0?' · '+late+'일 밀림':''}</small>${ds===TODAY?`<div class="lrb" role="group" aria-label="얼마나 떠올랐나요">${[2,1,0].map(g=>`<button type="button" class="btn" data-lr="${esc(x.p.id)}" data-g="${g}">${LR_G[g]}</button>`).join('')}</div>`:''}</div>`}).join('')}${L.length&&ds===TODAY?'<div class="asub">교재를 덮고 먼저 써 보거나 말해 본 뒤 고르세요.</div>':''}${D.map(p=>{const r=LR.r[p.id];return `<div class="lrc dn"><b>${esc(p.subject)}</b> ${esc(p.range)}<small>✓ ${LR_G[r.g]||'복습함'} · 다음 ${esc(shortD(r.d))}</small><button type="button" class="btn ghost" data-lru="${esc(p.id)}">취소</button></div>`}).join('')}</div></div>`}
+  return `<div class="asec"><h3><span class="lb r">인강 복습</span></h3><div>${L.map(x=>{const late=qzDays(x.d,TODAY);return `<div class="lrc"><b>${esc(x.p.subject)}</b> ${esc(x.p.range)}<small>${esc(shortD(x.p.date))} 강의 · ${QZ_IV[x.lv]}일 간격${ds===TODAY&&late>0?' · '+late+'일 밀림':''}</small>${ds===TODAY?`<div class="lrb" role="group" aria-label="얼마나 떠올랐나요">${[2,1,0].map(g=>`<button type="button" class="btn" data-lr="${esc(x.p.id)}" data-g="${g}">${LR_G[g]}</button>`).join('')}</div>`:''}</div>`}).join('')}${L.length&&ds===TODAY?'<div class="asub">교재를 덮고 먼저 써 보거나 말해 본 뒤 고르세요.</div>':''}${D.map(p=>{const r=LR.r[p.id];return `<div class="lrc dn"><b>${esc(p.subject)}</b> ${esc(p.range)}<small>✓ ${LR_G[r.g]||'복습함'} · 다음 ${esc(shortD(r.d))}</small><button type="button" class="btn ghost" data-lru="${esc(p.id)}">취소</button></div>`}).join('')}</div></div>`}
 function renderAll(){
   if(!PV.on||document.body.dataset.view!=='all')return;
   const ds=PV.date,p=pvDay(ds),lec=lecOn(ds),st=stInfo(ds),n=myName();
@@ -1372,14 +1373,15 @@ function renderAll(){
   /* 이번 달은 두 쪽: 오늘부터 / 지난 날(‹) */
   $('#aMon').innerHTML=y+'년 '+m+'월'+(nowM?`<small style="display:block;font-size:13px;font-weight:600;color:var(--mute)">${PV.past?'지난 날':'오늘부터'}</small>`:'');
   $('#aPrev').setAttribute('aria-label',nowM&&!PV.past&&td>1?'지난 날 보기':'이전 달');$('#aNext').setAttribute('aria-label',nowM&&PV.past?'오늘부터 보기':'다음 달');let rows=0;
-  let h='<div class="al hd"><span>날짜</span><span>인강</span><span>짝스터디</span><span>역량</span><span>내체표</span><span>모형</span></div>';
+  let h='<div class="al hd"><span>날짜</span><span>인강</span>'+(LR.on?'<span>인강 복습</span>':'')+'<span>짝스터디</span><span>역량</span><span>내체표</span><span>모형</span></div>';
   for(let d=nowM&&!PV.past?td:1,e=nowM&&PV.past?td-1:new Date(y,m,0).getDate();d<=e;d++){const q=ymd(y,m,d),a=pvDay(q),L=lecOn(q),s=stInfo(q),V=lrList(q);
     const has=L.length||V.length||PK.some(([k])=>a[k])||(s&&(s.txt||s.mate||s.off));if(!has&&q!==TODAY)continue;rows++;
     h+=`<div class="al${q===ds?' cur':''}${q===TODAY?' today':''}" data-row="${q}"><button type="button" data-ad="${q}" class="d${wdOf(q)===0?' sun':''}" aria-label="${m}월 ${d}일 열기">${d}일 ${DOWS[wdOf(q)]}</button>`
-     +`<p>${L.length?'<i class="lb l">인강</i>'+L.map(x=>tg('l',x.id,isMine(x),lecTxt(x))).join(''):''}${V.length?`<span class="lrn"><i class="lb l">인강 복습</i>${V.map(x=>esc(lecTxt(x.p))).join('<br>')}</span>`:''}</p>`
+     +`<p>${L.length?'<i class="lb l">인강</i>'+L.map(x=>tg('l',x.id,isMine(x),lecTxt(x))).join(''):''}</p>`
+     +(LR.on?`<p class="nt">${V.length?'<i class="lb r">인강 복습</i>'+V.map(x=>`<span class="lrn">${esc(lecTxt(x.p))}</span>`).join(''):''}</p>`:'')
      +`<p class="nt">${s?'<i class="lb s">짝스터디</i>'+(s.off?'휴강':esc([s.mate?s.mate+' 님과':'',s.txt].filter(Boolean).join('\n')||s.time)):''}</p>`
      +PK.map(([k,l])=>`<p>${a[k]?`<i class="lb ${k}">${l}</i>${a.q[k].map((x,i)=>tg(k,q,x.dn,x.v,i)).join('')}`:''}</p>`).join('')+'</div>'}
-  $('#aList').innerHTML=rows?h:'<p class="anone" style="padding:16px;margin:0">계획이 없습니다.</p>';
+  $('#aList').classList.toggle('r6',LR.on);$('#aList').innerHTML=rows?h:'<p class="anone" style="padding:16px;margin:0">계획이 없습니다.</p>';
 }
 function pvGo(ds){PV.date=ds;PV.mon=ds.slice(0,7);PV.past=PV.mon===TODAY.slice(0,7)&&ds<TODAY;PV.edit=false;renderAll()}
 $('#aCard').addEventListener('click',e=>{const v=e.target.closest('[data-lr],[data-lru]');if(v){if(v.dataset.lr)lrMark(v.dataset.lr,+v.dataset.g);else{const id=v.dataset.lru,r=LR.r[id];if(r&&Array.isArray(r.p))lrSave(id,{lv:+r.p[0]||0,d:str(r.p[1],10),at:0,g:0,p:r.p})}return}
