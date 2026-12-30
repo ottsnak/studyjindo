@@ -1038,7 +1038,8 @@ async function qzLoad(){if(!QZ.data){try{const r=await fetch('quiz.json?v=9');if
 function qzShow(){if(QZ.sec===null)renderQZ();qzLoad()}
 const qzRec=k=>{const r=QZ.rec[k],j=k.lastIndexOf('_'),s=(QZ.data||[]).find(x=>x.id===k.slice(0,j)),x=s&&s.s[+k.slice(j+1)];return r&&typeof r==='object'&&x&&+r.n===qzTot(x.g)?r:null};
 /* ----- 간격 복습: 실제로 채점한 날과 점수로 다음 복습일을 정함 -----
-   lv 단계(1·3·7·14·30일), d 다음 복습일. 90% 이상이면 다음 단계, 70% 이상이면 같은 간격, 그 아래면 내일부터 다시 */
+   lv 단계(1·3·7·14·30일), d 다음 복습일. 복습일이 된 뒤 첫 채점만 반영하고, 그 전에 따로 푼 것은 반영하지 않음.
+   90% 이상 한 단계 위, 80% 이상 그대로, 70% 이상 한 단계 아래, 50% 이상 두 단계 아래, 그 아래는 처음부터 */
 const QZ_IV=[1,3,7,14,30],QZ_END='2027-11-05';
 const qzNow=()=>{const t=new Date();return ymd(t.getFullYear(),t.getMonth()+1,t.getDate())};
 const qzDate=(t,lv)=>{const d=addDays(t,t>='2027-09-06'?Math.min(QZ_IV[lv],14):QZ_IV[lv]);return t<QZ_END&&d>QZ_END?QZ_END:d};
@@ -1081,7 +1082,7 @@ function qzLearn(){const ev=new Map(),part=new Map();let cur=null;
     /* 이 기능이 생기기 전에 외운 것: 외운 날부터 1·3·7·14·30일로 세어 아직 오지 않은 첫 날 */
     let lv=Math.min(o.length-1,4),d=addDays(o[o.length-1],QZ_IV[lv]);while(d<=QL_DAY){if(lv<4)lv++;d=addDays(d,QZ_IV[lv])}M.set(k,{lv,d})}
   return M}
-function qzNext(r,s,n,key){const t=qzNow(),p=s/n,o=r?qzPlan(r):qzPre(key);if(!o)return{lv:0,d:qzDate(t,0)};if(p<.7)return{lv:0,d:qzDate(t,0)};if(t<o.d)return o;const lv=p>=.9?Math.min(o.lv+1,QZ_IV.length-1):o.lv;return{lv,d:qzDate(t,lv)}}
+function qzNext(r,s,n,key){const t=qzNow(),p=s/n,o=r?qzPlan(r):qzPre(key);if(!o)return{lv:0,d:qzDate(t,0)};if(t<o.d)return o;const lv=p<.5?0:Math.max(0,Math.min(o.lv+(p>=.9?1:p>=.8?0:p>=.7?-1:-2),QZ_IV.length-1));return{lv,d:qzDate(t,lv)}}
 /* 오늘 복습할 것: 오래 밀린 것부터, 같은 날이면 새로 외운 것부터 */
 function qzDue(){QZ.learn=qzLearn();const t=qzNow(),A=[];if(QZ.data&&QZ.got)for(const s of QZ.data)s.s.forEach((x,i)=>{const k=qzKey(s,i),r=qzRec(k),p=r?qzPlan(r):qzPre(k);if(p)A.push({s,i,x,r,...p})});
   A.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.lv-b.lv);QZ.due=A.filter(a=>a.d<=t);QZ.soon=A.filter(a=>a.d>t);const n=QZ.due.length>0;$('#goQuiz').classList.toggle('new',n);if(n)$('#goQuiz').setAttribute('aria-label','암기 채점, 오늘 복습 '+QZ.due.length+'개');else $('#goQuiz').removeAttribute('aria-label');
@@ -1115,9 +1116,9 @@ function renderQZ(){if(document.body.dataset.view!=='quiz')return;const B=$('#qz
 /* 글자가 바뀔 때 버튼을 새로 그려 잔상이 남지 않게 함 */
 function qzLabel(b,t){if(b.textContent===t)return b;const f=document.activeElement===b,n=b.cloneNode(false);n.textContent=t;b.replaceWith(n);if(f)n.focus({preventScroll:true});return n}
 const qzFit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+3+'px'};
-/* 쓰고 있는 칸은 빼고 표시 (쓰는 도중에 빨갛게 되지 않게) */
-function qzMark(k,skip){const x=QZ.gs[k],g=qzGrade(x.g[1],x.v,x.st.o,x.st.q),el=$('#qzBody').querySelector(`[data-g="${k}"]`);if(!el)return g;
-  el.querySelectorAll('.qzr').forEach((r,n)=>{const c=n===skip&&g.r[n]!=='ok'?'':g.r[n];r.classList.toggle('ok',c==='ok');r.classList.toggle('bad',c==='bad'||c==='dup'||c==='seq'||(QZ.done&&!c&&n!==skip));const s=r.querySelector('span');s.textContent=c==='ok'?'✓':c==='bad'?'✕':c==='dup'?'중복':c==='seq'?'순서':'';s.style.fontSize=c==='dup'||c==='seq'?'12px':''});return g}
+/* 맞고 틀림은 '채점하기'를 눌렀을 때만 표시. 채점 뒤 고친 칸은 다시 채점할 때까지 표시를 지움 */
+function qzMark(k,grade){const x=QZ.gs[k],g=qzGrade(x.g[1],x.v,x.st.o,x.st.q),el=$('#qzBody').querySelector(`[data-g="${k}"]`);if(grade)x.gr=x.v.map((v,n)=>({v,c:g.r[n]||'bad'}));if(!el)return g;
+  el.querySelectorAll('.qzr').forEach((r,n)=>{const m=QZ.done&&x.gr&&x.gr[n],c=m&&m.v===x.v[n]?m.c:'';r.classList.toggle('ok',c==='ok');r.classList.toggle('bad',c==='bad'||c==='dup'||c==='seq');const s=r.querySelector('span');s.textContent=c==='ok'?'✓':c==='bad'?'✕':c==='dup'?'중복':c==='seq'?'순서':'';s.style.fontSize=c==='dup'||c==='seq'?'12px':''});return g}
 /* 정답 표시 */
 function qzPanel(){QZ.gs.forEach((x,k)=>{const el=$('#qzBody').querySelector(`[data-g="${k}"] .qzx`);if(!el)return;if(!QZ.done&&!QZ.show){el.innerHTML='';return}
     const g=qzGrade(x.g[1],x.v,x.st.o,x.st.q);if(QZ.show){el.innerHTML=`<div class="qza"><b>정답</b>${x.g[1].map((a,i)=>`<p>${x.st.q?i+1+'. ':''}${esc(qzOr(a))}</p>`).join('')}</div>`;return}
@@ -1125,7 +1126,7 @@ function qzPanel(){QZ.gs.forEach((x,k)=>{const el=$('#qzBody').querySelector(`[d
     for(const v of left){let b=null;for(const i of g.miss){if(pr.has(i))continue;const d=x.g[1][i].split('|').map(a=>qzDiff(a,v)).sort((a,b)=>b.p-a.p)[0];if(d.p>=.5&&(!b||d.p>b.d.p))b={i,d}}if(b)pr.set(b.i,b.d)}
     el.innerHTML=`<div class="qza"><b>${pr.size?'못 맞힌 정답 (밑줄은 빠졌거나 다르게 쓴 부분)':'못 맞힌 정답'}</b>${g.miss.map(i=>`<p>${x.st.q?i+1+'. ':''}${pr.has(i)?pr.get(i).h:esc(qzOr(x.g[1][i]))}</p>`).join('')}</div>`});
   const b=$('#qzBody').querySelector('[data-qa=show]');if(b)qzLabel(b,QZ.show?'정답 숨기기':'정답 보기')}
-function qzFinish(){const s=QZ.set,at=Date.now();let ok=0,n=0;const bad=new Map();QZ.done=true;qzDraft();QZ.gs.forEach((x,k)=>{const g=qzMark(k);n+=x.g[1].length;ok+=x.g[1].length-g.miss.length;const c=qzKey(x.st,x.i);if(!bad.has(c))bad.set(c,[]);if(g.miss.length)bad.get(c).push(x.j)});
+function qzFinish(){const s=QZ.set,at=Date.now();let ok=0,n=0;const bad=new Map();QZ.done=true;qzDraft();QZ.gs.forEach((x,k)=>{const g=qzMark(k,true);n+=x.g[1].length;ok+=x.g[1].length-g.miss.length;const c=qzKey(x.st,x.i);if(!bad.has(c))bad.set(c,[]);if(g.miss.length)bad.get(c).push(x.j)});
   const seen=QZ.peek;QZ.show=false;qzPanel();$('#qzScore').innerHTML=`<div class="qzs" role="status"><b>${ok} / ${n}</b>${ok===n?'모두 맞았습니다!':`${n-ok}칸을 못 맞혔습니다.`}${seen?'<br><small>정답을 본 뒤라 기록하지 않았습니다. 모두 지우고 다시 풀면 기록됩니다.</small>':''}</div>`;window.scrollTo({top:0,behavior:'smooth'});
   if(seen)return;if(!ok&&!QZ.gs.some(x=>x.v.some(v=>v.trim())))return;const o={},np={};
   if(QZ.sec==='miss'){for(const[k,w]of bad){const r=qzRec(k);const mine=QZ.gs.filter(x=>qzKey(x.st,x.i)===k).map(x=>x.j);const nw=[...new Set((r?r.w||[]:qzOldW(k)).filter(j=>!mine.includes(j)).concat(w))];if(r)o[k]={...r,w:nw};else np[k]={...(qzPre(k)||{}),w:nw}}}
@@ -1135,8 +1136,8 @@ $('#qzBody').addEventListener('click',e=>{const b=e.target.closest('button');if(
   else if(D.qa==='grade')qzFinish();else if(D.qa==='show'){QZ.show=!QZ.show;if(QZ.show)QZ.peek=true;qzPanel()}
   else if(D.qa==='clear'){if(QZ.gs.some(x=>x.v.some(Boolean))&&!QZ.arm){const c=qzLabel(b,'지우기 확인');QZ.arm=setTimeout(()=>{QZ.arm=0;qzLabel(c,'모두 지우기')},3500);return}clearTimeout(QZ.arm);QZ.arm=0;QZ.gs.forEach(x=>x.v=x.v.map(()=>''));QZ.done=QZ.show=QZ.peek=false;qzDraft();renderQZ();window.scrollTo(0,0)}});
 const qzAt=t=>[+t.closest('[data-g]').dataset.g,+t.dataset.n];
-$('#qzBody').addEventListener('input',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;if(/\n/.test(t.value)&&!e.isComposing)t.value=t.value.replace(/\s*\n\s*/g,' ');const[k,n]=qzAt(t);QZ.gs[k].v[n]=t.value;qzFit(t);qzMark(k,n);clearTimeout(QZ.dt);QZ.dt=setTimeout(qzDraft,400)});
-$('#qzBody').addEventListener('focusout',e=>{if(e.target.tagName!=='TEXTAREA'||QZ.sec===null)return;const[k]=qzAt(e.target);if(QZ.gs[k])qzMark(k);qzDraft()});
+$('#qzBody').addEventListener('input',e=>{const t=e.target;if(t.tagName!=='TEXTAREA')return;if(/\n/.test(t.value)&&!e.isComposing)t.value=t.value.replace(/\s*\n\s*/g,' ');const[k,n]=qzAt(t);QZ.gs[k].v[n]=t.value;qzFit(t);qzMark(k);clearTimeout(QZ.dt);QZ.dt=setTimeout(qzDraft,400)});
+$('#qzBody').addEventListener('focusout',e=>{if(e.target.tagName!=='TEXTAREA'||QZ.sec===null)return;qzDraft()});
 $('#qzBody').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||e.keyCode===229||e.target.tagName!=='TEXTAREA')return;e.preventDefault();const L=[...$('#qzBody').querySelectorAll('textarea')],i=L.indexOf(e.target);if(L[i+1])L[i+1].focus();else e.target.blur()});
 $('#qzUp').onclick=()=>uiClose(QZ.sec!==null?'qsec':'qset');
 {const nav=document.querySelector('.secnav'),f=()=>nav.classList.toggle('six',nav.querySelectorAll('button:not([hidden])').length>5);new MutationObserver(f).observe(nav,{subtree:true,attributes:true,attributeFilter:['hidden']});f()}
