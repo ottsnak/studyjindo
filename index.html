@@ -67,11 +67,11 @@ select{font-size:16px;border:1px solid var(--line);background:var(--card);border
 .secnav{display:flex;gap:6px;margin-top:12px}
 .secnav button{flex:1 1 0;min-height:44px;border-radius:12px;border:1px solid #3a4d7a;background:transparent;color:#cdd6ee;font-weight:600}
 .secnav button[aria-current=page]{background:var(--coral);border-color:var(--coral);color:#fff}
-body[data-view=home] .secnav,body[data-view=home] .tabs,body[data-view=study] .tabs,body[data-view=all] .tabs,body[data-view=drive] .tabs,body[data-view=board] .tabs,body[data-view=quiz] .tabs{display:none}
-body[data-view=home] header,body[data-view=study] header,body[data-view=all] header,body[data-view=drive] header,body[data-view=board] header,body[data-view=quiz] header{padding-bottom:14px}
+body[data-view=home] .secnav,body[data-view=home] .tabs,body[data-view=study] .tabs,body[data-view=all] .tabs,body[data-view=drive] .tabs,body[data-view=board] .tabs,body[data-view=quiz] .tabs,body[data-view=karon] .tabs{display:none}
+body[data-view=home] header,body[data-view=study] header,body[data-view=all] header,body[data-view=drive] header,body[data-view=board] header,body[data-view=quiz] header,body[data-view=karon] header{padding-bottom:14px}
 body[data-view="quiz"] #goQuiz::after{display:none!important}#goBoard,#goQuiz{position:relative}#goBoard.new::after,#goQuiz.new::after{content:'';position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#FF6B5A;box-shadow:0 0 0 2px var(--hd)}
 @media(max-width:480px){.secnav{gap:4px}.secnav button{padding:4px 1px;font-size:14px;line-height:1.25;word-break:keep-all;letter-spacing:-.3px;min-width:0}.secnav.six{display:grid;grid-template-columns:repeat(3,1fr)}.secnav.six button{min-height:40px}}
-body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not([data-view=all]) #vAll,body:not([data-view=drive]) #vDrive,body:not([data-view=board]) #vBoard,body:not([data-view=quiz]) #vQuiz{display:none}
+body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not([data-view=all]) #vAll,body:not([data-view=drive]) #vDrive,body:not([data-view=board]) #vBoard,body:not([data-view=quiz]) #vQuiz,body:not([data-view=karon]) #vKaron{display:none}
 </style>
 <header>
   <div class="wrap">
@@ -84,7 +84,7 @@ body:not([data-view=jindo]) #vJindo,body:not([data-view=study]) #vStudy,body:not
         <button type="button" class="lnk" id="roomBtn">스터디 암호</button>
       </div>
     </div>
-    <nav class="secnav" aria-label="화면 이동"><button type="button" data-go="jindo">인강 진도판</button><button type="button" data-go="study">스터디 계획표</button><button type="button" data-go="board" id="goBoard">게시판</button><button type="button" data-go="drive" id="goDrive" hidden>드라이브</button><button type="button" data-go="all" id="goAll" hidden>플래너</button><button type="button" data-go="quiz" id="goQuiz" hidden>암기 채점</button></nav>
+    <nav class="secnav" aria-label="화면 이동"><button type="button" data-go="jindo">인강 진도판</button><button type="button" data-go="study">스터디 계획표</button><button type="button" data-go="board" id="goBoard">게시판</button><button type="button" data-go="drive" id="goDrive" hidden>드라이브</button><button type="button" data-go="all" id="goAll" hidden>플래너</button><button type="button" data-go="quiz" id="goQuiz" hidden>암기 채점</button><button type="button" data-go="karon" id="goKaron" hidden>각론 복습</button></nav>
     <div class="tabs" role="tablist" id="tabs"></div>
   </div>
 </header>
@@ -341,6 +341,23 @@ details.dvc{margin-top:24px;color:var(--mute);font-size:14px}details.dvc summary
 .qzs{border-radius:14px;padding:14px 16px;background:var(--surf);margin-bottom:12px;font-size:16px}.qzs b{font-size:24px;margin-inline-end:8px;font-variant-numeric:tabular-nums}
 </style>
 <div id="vQuiz" class="wrap dv"><div class="dvh"><button type="button" class="up" id="qzUp" aria-label="뒤로" hidden>‹</button><h2 id="qzName" tabindex="-1">암기 채점</h2></div><div id="qzBody"></div></div>
+<style>
+#goKaron{position:relative}#goKaron.new::after{content:'';position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#FF6B5A;box-shadow:0 0 0 2px var(--hd)}body[data-view=karon] #goKaron::after{display:none}
+.grf{width:100%;margin-top:8px}.gra{margin-top:24px;display:grid;gap:6px;justify-items:start}.gra small{color:var(--mute);font-size:13px}
+.gri{display:block;width:100%;max-width:640px;border-radius:10px;margin:0 0 12px;background:#fff}.grv svg{width:64px;height:64px;display:block;margin-bottom:8px}
+.grq{margin-top:10px}.grq label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px;word-break:keep-all}.grl{display:block!important;margin:0 0 2px!important;white-space:normal!important}
+.qza em{font-style:normal;font-weight:700}.qza em.y{color:var(--qok)}.qza em.n{color:var(--qbad);text-decoration:underline;text-underline-offset:3px}
+.grr{margin:6px 0 0;font-size:14px;font-weight:600}.grr.y{color:var(--qok)}.grr.n{color:var(--qbad)}
+.gro{display:flex;gap:6px;margin-top:8px}.gro .btn[aria-pressed=true],.grz .btn[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.grz{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.grz .btn{padding:0 12px}
+.grj{display:grid;grid-template-columns:repeat(var(--n),1fr);row-gap:12px;margin-top:8px}.grj>div{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--ink);margin-inline-start:-2px}
+.grc{height:84px;padding:0;border:0;background:none;display:grid;grid-template-rows:22px 36px 22px;justify-items:center;align-items:center;font-size:12px;line-height:1;color:var(--ink)}.grc+.grc{border-inline-start:2px dotted var(--mute)}.grc svg{width:34px;height:34px}.grc b{color:var(--coralInk);font-size:17px}.grc.ok{background:var(--surf)}.grc.bad{background:light-dark(#fbd9d2,#6b271b)}.grc:disabled{cursor:default}
+@media(max-width:640px){.grj{grid-template-columns:repeat(2,1fr)}}
+.grs{margin:0 0 10px;line-height:2;word-break:keep-all}.grk{font:inherit;font-weight:700;color:var(--ink);border:0;border-radius:6px;padding:3px 6px;background:light-dark(#dfe4f0,#33405f)}.grk.h{background:light-dark(#ffe28a,#75570a)}.grk[aria-pressed=false]{background:none;color:var(--mute);font-weight:400;text-decoration:line-through}
+.grh{margin-top:18px!important}.grb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:15px;padding:6px 0;text-align:start}.grb b{font-weight:600;word-break:keep-all}.grb>span{color:var(--mute);font-variant-numeric:tabular-nums}.grb i{grid-column:1/-1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.grb u{display:block;height:100%;background:var(--coral)}
+.grw{font:inherit;color:inherit;width:100%;border:0;background:none;padding:0;min-height:44px}.grt{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px}.grt b{font-size:20px;margin-inline-end:6px}.grp{margin:6px 0 0;font-size:15px;word-break:keep-all}.grp b{color:var(--qbad);white-space:nowrap}
+</style>
+<div id="vKaron" class="wrap dv"><div class="dvh"><button type="button" class="up" id="grUp" aria-label="뒤로" hidden>‹</button><h2 id="grName" tabindex="-1">각론 복습</h2></div><div id="grBody"></div><input type="file" id="grFile" hidden></div>
 <div id="vBoard" class="wrap dv">
   <div class="bdh"><h2>게시판</h2><button type="button" class="btn pri" id="bdNew">글쓰기</button></div>
   <div class="bdl" id="bdList"></div>
@@ -1167,6 +1184,151 @@ $('#qzBody').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||e
 $('#qzUp').onclick=()=>uiClose(QZ.sec!==null?'qsec':'qset');
 {const nav=document.querySelector('.secnav'),f=()=>nav.classList.toggle('six',nav.querySelectorAll('button:not([hidden])').length>5);new MutationObserver(f).observe(nav,{subtree:true,attributes:true,attributeFilter:['hidden']});f()}
 
+/* ===== 각론 복습 (개인 방에서만) =====
+   교재 내용은 이 파일(GitHub)에 넣지 않음. '자료 넣기'로 고른 파일이 개인 방에만 저장됨.
+   settings/karon           sets[자료id]={n,sub,v,p,at}
+   settings/karon-id-v-k    자료 내용을 나눈 조각 {d}
+   settings/karon-r-id      r[문항id]={o,n 누적 맞은 칸·전체 칸, c 푼 횟수, w 틀린 횟수, x 최근 틀린 칸, e 오답 종류 누적, a 최근 답, lv,d 복습, at}, kx[핵심어]=true 뺀 핵심어
+   보이는 조건: 개인 방 settings/lecrev 의 mem 이 true 이거나 karon 에 자료가 있을 때 */
+const GR={F:null,on:false,want:false,idx:{},got:false,D:new Map(),R:new Map(),sub:new Map(),bad:new Map(),set:null,key:false,ses:null,done:false,busy:'',br:{}};
+const GR_T={m:'아예 못 씀',p:'일부 빠짐',f:'다른 것과 헷갈림',o:'다른 내용을 씀'};
+const GR_P=600000;
+const grRef=(...p)=>GR.F.doc(db.fs,'rooms',PV.room,'settings',['karon',...p].join('-'));
+const grRec=(id,q)=>{const r=GR.R.get(id),x=r&&r.r[q];return x&&typeof x==='object'?x:null};
+const grBad=r=>!!(r&&Array.isArray(r.x)&&r.x.length);
+const grAll=()=>[...GR.D.values()].flatMap(s=>s.secs.flatMap((c,ci)=>c.q.map(q=>({s,c,ci,q,k:s.id+'/'+q.i,r:grRec(s.id,q.i)}))));
+const grDueL=()=>{const t=qzNow();return grAll().filter(x=>x.r&&DATE_RE.test(x.r.d)&&x.r.d<=t).sort((a,b)=>a.r.d<b.r.d?-1:a.r.d>b.r.d?1:0)};
+function grOn(v){if(!v||GR.on)return;GR.on=true;$('#goKaron').hidden=false;if(GR.want){GR.want=false;setView('karon')}}
+function grStart(F){GR.F=F;F.onSnapshot(grRef(),{includeMetadataChanges:false},s=>{const x=s.exists()?s.data():null;GR.idx=x&&x.sets&&typeof x.sets==='object'?x.sets:{};GR.got=true;const ids=Object.keys(GR.idx).filter(k=>/^[a-z0-9-]{2,40}$/.test(k));if(ids.length)grOn(true);ids.forEach(grLoad);grDraw()},()=>{GR.got=true;grDraw()})}
+async function grLoad(id){const m=GR.idx[id];
+  if(!GR.sub.has(id))GR.sub.set(id,GR.F.onSnapshot(grRef('r',id),{includeMetadataChanges:false},s=>{const x=s.exists()?s.data():{};GR.R.set(id,{r:x.r&&typeof x.r==='object'?x.r:{},kx:x.kx&&typeof x.kx==='object'?x.kx:{}});grDraw()},()=>{}));
+  const old=GR.D.get(id);if(old&&old.v===m.v)return;
+  try{const P=await Promise.all(Array.from({length:Math.min(20,+m.p||1)},async(_,k)=>{const f=grRef(id,m.v,k);let s=null;try{s=await GR.F.getDocFromCache(f)}catch(e){}if(!s||!s.exists())s=await GR.F.getDoc(f);const d=s.exists()&&s.data().d;if(typeof d!=='string')throw 0;return d}));
+    if((GR.idx[id]||{}).v!==m.v)return;const s=grCheck(P.join(''));s.v=m.v;GR.D.set(id,s);GR.bad.delete(id)}catch(e){GR.bad.set(id,1)}grDraw()}
+/* 자료 파일 확인: 모르는 형식이면 알기 쉬운 말로 멈춤 */
+function grCheck(t){let x;try{x=JSON.parse(t)}catch(e){throw Error('각론 자료 파일이 아닙니다. 이름이 ‘각론-’으로 시작하는 파일을 골라 주세요.')}
+  const S=v=>typeof v==='string',ok=x&&x.karon===1&&S(x.id)&&/^[a-z0-9-]{2,40}$/.test(x.id)&&S(x.n)&&S(x.sub)&&Array.isArray(x.secs)&&x.secs.length&&x.secs.every(c=>c&&S(c.n)&&Array.isArray(c.t)&&c.t.every(S)&&Array.isArray(c.q)&&c.q.every(q=>q&&S(q.q)&&/^[a-z0-9]{1,12}$/.test(q.i)&&(q.j?S(q.j.c)&&Array.isArray(q.j.s):Array.isArray(q.s)&&q.s.length&&q.s.every(a=>a&&S(a.a)&&(!a.k||Array.isArray(a.k)&&a.k.every(S))&&(!a.c||Array.isArray(a.c)&&a.c.every(S))))));
+  if(!ok)throw Error('각론 자료 파일이 아니거나 내용이 깨졌습니다. 파일을 다시 받아 주세요.');x.imgs=x.imgs&&typeof x.imgs==='object'?x.imgs:{};return x}
+async function grImport(file){if(!file||GR.busy)return;if(!db||!GR.F||!PV.room){toast('아직 연결 중입니다. 잠시 후 다시 시도해 주세요.','warn');return}
+  GR.busy='자료를 넣는 중…';renderGR();try{const t=await file.text(),x=grCheck(t);if(!navigator.onLine)throw Error('인터넷에 연결한 뒤 다시 넣어 주세요.');
+    const v=Date.now().toString(36),p=Math.ceil(t.length/GR_P),old=GR.idx[x.id];if(p>20)throw Error('파일이 너무 큽니다.');
+    const slow=new Promise((_,no)=>setTimeout(()=>no(Error('인터넷이 느리거나 끊겼습니다. 다시 넣어 주세요.')),90000));
+    await Promise.race([slow,(async()=>{for(let k=0;k<p;k++)await db.setDoc(grRef(x.id,v,k),{d:t.slice(k*GR_P,(k+1)*GR_P),at:Date.now()});
+      await db.setDoc(grRef(),{sets:{[x.id]:{n:x.n.slice(0,60),sub:x.sub.slice(0,20),v,p,at:Date.now()}}},{merge:true})})()]);
+    if(old&&old.v!==v)for(let k=0;k<(+old.p||1);k++)db.deleteDoc(grRef(x.id,old.v,k)).catch(()=>{});
+    toast(x.sub+' ‘'+x.n+'’ 자료를 넣었습니다.')}catch(e){toast('자료를 넣지 못했습니다 — '+(e&&e.code?reason(e):e&&e.message||''),'warn')}GR.busy='';renderGR()}
+
+/* ----- 채점 ----- */
+const grSt=n=>n.replace(/(이라고한다|라고한다|입니다|한다|이다|으로|에서|에|로|을|를|은|는|이|가|의)$/,'');
+const grAlt=a=>a.split('|').map(v=>qzN(v));
+const grMain=a=>a.split('|')[0];
+/* 문장에서 [[형광펜 핵심어]] {{추가한 핵심어}} 꺼내기 */
+const grKw=c=>c.t.flatMap(l=>[...l.matchAll(/\[\[(.+?)\]\]|\{\{(.+?)\}\}/g)].map(m=>m[1]||m[2]));
+const grKid=(c,w)=>qzN(c.n)+'·'+qzN(w);
+const grOff=(s,c,w)=>{const r=GR.R.get(s.id);return !!(r&&r.kx[grKid(c,w)]===true)};
+/* 이 답에서 볼 핵심어: '핵심어 확인'에서 뺀 것은 제외 */
+const grKeys=(s,c,a)=>(a.k||[]).filter(k=>{const al=grAlt(k),w=grKw(c).filter(w=>al.includes(qzN(w)));return!(w.length&&w.every(w=>grOff(s,c,w)))});
+function grSlot(x,a,v){const n=qzN(v),R={ok:false,t:'',f:[],k:[],cf:''};if(!n){R.t=String(v).trim()?'o':'m';if(a.k){R.k=grKeys(x.s,x.c,a);R.f=R.k.map(()=>false)}return R}
+  const sim=()=>Math.max(...a.a.split('|').map(t=>qzDiff(t,v).p));
+  if(a.k){R.k=grKeys(x.s,x.c,a);R.f=R.k.map(k=>grAlt(k).some(t=>n.includes(t)));R.ok=R.k.length?R.f.every(Boolean):sim()>=.8;if(R.ok)return R;
+    R.cf=(a.c||[]).find(c=>n.includes(qzN(c)))||'';R.t=R.cf?'f':R.f.some(Boolean)||sim()>=.5?'p':'o';return R}
+  const A=grAlt(a.a);R.ok=A.some(t=>t===n||t===grSt(n));if(R.ok)return R;
+  const sib=x.q.s.filter(b=>b!==a&&!b.k).flatMap(b=>b.a.split('|')).concat(x.c.q.flatMap(q=>q.s||[]).filter(b=>b!==a&&!b.k).flatMap(b=>b.a.split('|')));
+  R.cf=(a.c||[]).concat(sib).find(c=>{const t=qzN(c);return(t===n||t===grSt(n))&&!A.includes(t)})||'';R.t=R.cf?'f':sim()>=.5?'p':'o';return R}
+const grJ=q=>q.j.c.trim().split(/\s+/).map(c=>c==='.'?'':c);
+function grJG(q,v){const c=grJ(q),f=c.map((t,i)=>t===(v.g[i]||'')&&!!v.e[i]===q.j.s.includes(i)),ok=f.every(Boolean),any=v.g.some(Boolean)||v.e.some(Boolean);return{ok,t:ok?'':any?'p':'m',f,k:[],cf:''}}
+const grBlank=x=>x.q.j?!(x.v.g.some(Boolean)||x.v.e.some(Boolean)):!x.v.some(v=>v.trim());
+/* 틀리면 내일부터 다시. 맞히면 복습일에만 1·3·7·14·30일로 한 단계씩 올라가고, 30일까지 맞히면 끝. 틀린 적이 없으면 복습에 넣지 않음 */
+function grPlan(r,ok){const t=qzNow();if(!ok)return{lv:0,d:qzDate(t,0)};if(!r||!DATE_RE.test(r.d))return{lv:0,d:''};if(t<r.d)return{lv:+r.lv||0,d:r.d};const lv=(+r.lv||0)+1;return lv>QZ_TOP?{lv:QZ_TOP,d:''}:{lv,d:qzDate(t,lv)}}
+function grCalc(x){const b=x.r||{},w=x.g.flatMap((g,i)=>x.ok[i]?[]:[i]),e={...(b.e||{})};for(const i of w){const t=x.g[i].t||'o';e[t]=(+e[t]||0)+1}
+  return{o:(+b.o||0)+x.g.length-w.length,n:(+b.n||0)+x.g.length,c:(+b.c||0)+1,w:(+b.w||0)+(w.length?1:0),x:w,e,a:x.q.j?[]:x.v.map(v=>v.slice(0,200)),...grPlan(x.r,!w.length),at:x.at}}
+function grSave(L){const m=new Map();for(const x of L){const v=grCalc(x);if(!m.has(x.s.id))m.set(x.s.id,{});m.get(x.s.id)[x.q.i]=v;const R=GR.R.get(x.s.id)||{r:{},kx:{}};R.r={...R.r,[x.q.i]:v};GR.R.set(x.s.id,R)}
+  run('각론 기록',()=>{const b=db.writeBatch(db.fs);for(const[id,r]of m)b.set(grRef('r',id),{r},{merge:true});return b.commit()});grDot()}
+
+/* ----- 풀기 ----- */
+const grDrafts=()=>{try{return JSON.parse(store.get('jindo-gd')||'{}')||{}}catch(e){return{}}};
+function grDraft(){if(!GR.ses||GR.done)return;const d=grDrafts();for(const x of GR.ses){if(grBlank(x))delete d[x.k];else d[x.k]=x.v}store.set('jindo-gd',JSON.stringify(d))}
+function grOpen(L,title){if(!L.length)return;const d=grDrafts();GR.title=title;GR.done=false;GR.ses=L.map(x=>{const o=d[x.k];let v;if(x.q.j){const n=grJ(x.q).length;v=o&&Array.isArray(o.g)&&o.g.length===n&&Array.isArray(o.e)?o:{g:Array(n).fill(''),e:Array(n).fill(false)}}else v=x.q.s.map((_,i)=>Array.isArray(o)&&o.length===x.q.s.length?str(o[i],1000):'');return{...x,v}});
+  CLOSERS.gses=()=>{grDraft();GR.ses=null;GR.done=false;renderGR();window.scrollTo(0,0)};pushOv('gses');renderGR();window.scrollTo(0,0)}
+function grFinish(){if(GR.ses.every(grBlank)){toast('답을 하나 이상 쓴 뒤 채점해 주세요.','warn');return}const at=Date.now();
+  for(const x of GR.ses){x.r=grRec(x.s.id,x.q.i);x.at=at;x.g=x.q.j?[grJG(x.q,x.v)]:x.q.s.map((a,i)=>grSlot(x,a,x.v[i]));x.ok=x.g.map(g=>g.ok)}
+  const d=grDrafts();for(const x of GR.ses)delete d[x.k];store.set('jindo-gd',JSON.stringify(d));GR.done=true;grSave(GR.ses);renderGR();window.scrollTo({top:0,behavior:'smooth'})}
+
+/* ----- 화면 ----- */
+const GR_S={덩:'<circle cx="20" cy="20" r="14"/><path d="M20 6v28"/>',덕:'<path d="M20 5v30"/>',쿵:'<circle cx="20" cy="20" r="14"/>',더러러러:'<path d="M20 4v32" stroke-dasharray="5 4"/>',기덕:'<path d="M20 3v7M20 14v23"/>'};
+const GR_G={...GR_S,더러러러:'<path d="M20 6v29" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 9"/>',기덕:'<path d="M20 5v0" stroke-width="5" stroke-linecap="round"/><path d="M20 12v24"/>'};
+const grSvg=(n,s)=>s[n]?`<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="${s===GR_S?'장구 부호':esc(n)}">${s[n]}</svg>`:'';
+const grImg=(s,k)=>{const u=s.imgs[k];return typeof u==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u)?`<img class="gri" src="${u}" alt="문제 그림">`:''};
+const grPct=(o,n)=>Math.round(o/n*100);
+function grDot(){if(!GR.on)return;const n=grDueL().length;$('#goKaron').classList.toggle('new',n>0);if(n)$('#goKaron').setAttribute('aria-label','각론 복습, 오늘 복습 '+n+'문항');else $('#goKaron').removeAttribute('aria-label')}
+function grDraw(){grDot();if(!GR.ses)renderGR();if(document.body.dataset.view==='all'&&!PV.edit)renderAll()}
+const grBtn=(d,b,s,i)=>`<button type="button" class="qzi" ${d}><b>${esc(b)}</b><small>${esc(s)}</small><i>${esc(i||'')}</i></button>`;
+function grWeak(L){const T=L.filter(x=>x.r&&+x.r.n);if(!T.length)return'';const m=new Map(),e={m:0,p:0,f:0,o:0};
+  for(const x of T){const k=x.s.id+'/'+x.ci,a=m.get(k)||{s:x.s,c:x.c,o:0,n:0,k};a.o+=+x.r.o||0;a.n+=+x.r.n;m.set(k,a);for(const t in e)e[t]+=+(x.r.e||{})[t]||0}
+  const S=new Map();for(const x of T){const a=S.get(x.s.sub)||{o:0,n:0};a.o+=+x.r.o||0;a.n+=+x.r.n;S.set(x.s.sub,a)}
+  const W=[...m.values()].sort((a,b)=>a.o/a.n-b.o/b.n),rep=T.filter(x=>+x.r.w>=2).sort((a,b)=>b.r.w-a.r.w).slice(0,5),tot=e.m+e.p+e.f+e.o;
+  const bar=(b,a)=>`<span class="grb"><b>${esc(b)}</b><span>${a.o} / ${a.n}칸 · ${grPct(a.o,a.n)}%</span><i aria-hidden="true"><u style="width:${grPct(a.o,a.n)}%"></u></i></span>`;
+  return `<h3 class="qzc">약점 파악</h3><div class="qzg"><h4>과목별 정답률</h4>${[...S].map(([n,a])=>bar(n,a)).join('')}<h4 class="grh">약한 단원부터</h4>${W.slice(0,5).map(a=>`<button type="button" class="grw" data-gw="${esc(a.k)}">${bar(a.s.n+' › '+a.c.n,a)}</button>`).join('')}`
+   +(tot?`<h4 class="grh">틀린 까닭</h4><div class="grt">${Object.entries(e).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<span><b>${n}</b>${GR_T[t]}</span>`).join('')}</div>`:'')
+   +(rep.length?`<h4 class="grh">반복해서 틀리는 문제</h4>${rep.map(x=>`<p class="grp">${esc(x.c.n+' › '+x.q.q)} <b>${x.r.w}번 틀림</b></p>`).join('')}`:'')+'</div>'}
+function renderGR(){if(document.body.dataset.view!=='karon')return;const B=$('#grBody');$('#grUp').hidden=!GR.set&&!GR.ses;
+  if(GR.ses){renderGS(B);return}
+  if(GR.set&&!GR.D.has(GR.set))GR.set=null;
+  const add=`<div class="gra"><button type="button" class="btn${GR.D.size?'':' pri'}" data-ga="add" ${GR.busy?'disabled':''}>${GR.busy||'자료 넣기'}</button><small>받은 각론 자료 파일을 고르면 내 개인 플래너에만 저장됩니다.</small></div>`;
+  if(!GR.set){$('#grName').textContent='각론 복습';const L=grAll(),D=grDueL(),t=qzNow(),bad=[...GR.bad.keys()].filter(k=>GR.idx[k]);
+    if(!GR.D.size&&!bad.length){B.innerHTML=(GR.got&&!Object.keys(GR.idx).length?'<p class="sdnote">아직 넣은 자료가 없습니다.</p>':'<p class="anone">불러오는 중…</p>')+add;return}
+    const subs=[...new Set([...GR.D.values()].map(s=>s.sub))],soon=L.filter(x=>x.r&&DATE_RE.test(x.r.d)&&x.r.d>t).map(x=>x.r.d).sort(),X=L.filter(x=>grBad(x.r));
+    B.innerHTML=(bad.length?`<p class="sdnote">불러오지 못한 자료: ${bad.map(k=>esc(str(GR.idx[k].n,60))).join(', ')}. 인터넷 연결을 확인하고 다시 열어 주세요.</p>`:'')
+     +(D.length?`<button type="button" class="btn pri grf" data-ga="due">오늘 복습할 것 풀기 (${D.length})</button>`:`<p class="sdnote">${soon.length?`오늘 복습할 것이 없습니다. 다음은 ${shortD(soon[0])} ${soon.filter(d=>d===soon[0]).length}문항입니다.`:'틀린 문제가 생기면 다음 날부터 1·3·7·14·30일 간격으로 여기에 나옵니다.'}</p>`)
+     +(X.length?`<h3 class="qzc">오답 모음</h3><div class="qzl two">${subs.map(s=>[s,X.filter(x=>x.s.sub===s).length]).filter(a=>a[1]).map(([s,n])=>grBtn(`data-gx="${esc(s)}"`,s,'맞힐 때까지 남아 있습니다',n+'문항')).join('')}</div>`:'')
+     +subs.map(s=>`<h3 class="qzc">${esc(s)}</h3><div class="qzl two">${[...GR.D.values()].filter(x=>x.sub===s).map(x=>{const A=L.filter(y=>y.s===x),R=A.filter(y=>y.r);return grBtn(`data-gs="${x.id}"`,x.n,`${A.length}문항 중 ${R.length}문항 풀어 봄`,R.length?grPct(R.reduce((n,y)=>n+(+y.r.o||0),0),R.reduce((n,y)=>n+(+y.r.n||0),0)||1)+'%':'')}).join('')}</div>`).join('')
+     +grWeak(L)+add;return}
+  const s=GR.D.get(GR.set),L=grAll().filter(x=>x.s===s);
+  if(GR.key){$('#grName').textContent='핵심어 확인';B.innerHTML='<p class="sdnote"><span class="grk h">노란색</span> 형광펜으로 칠한 핵심어, <span class="grk">회색</span> Claude가 더 뽑은 핵심어입니다. 누르면 문장으로 쓰는 답을 채점할 때 빠지고, 다시 누르면 돌아옵니다.</p>'
+     +s.secs.map((c,ci)=>c.t.length?`<section class="qzg"><h4>${esc(c.n)}<small>${esc(str(c.p,40))}</small></h4>${c.t.map(l=>`<p class="grs">${l.split(/(\[\[.+?\]\]|\{\{.+?\}\})/).map(p=>{const m=/^(\[\[|\{\{)(.+)(\]\]|\}\})$/.exec(p);return m?`<button type="button" class="grk${m[1]==='[['?' h':''}" data-gk="${ci}|${esc(m[2])}" aria-pressed="${!grOff(s,c,m[2])}">${esc(m[2])}</button>`:esc(p)}).join('')}</p>`).join('')}</section>`:'').join('');return}
+  $('#grName').textContent=s.n;const X=L.filter(x=>grBad(x.r));
+  B.innerHTML=(s.src?`<p class="sdnote">${esc(str(s.src,120))}</p>`:'')+(X.length?`<button type="button" class="btn pri grf" data-ga="setx">틀린 문제만 풀기 (${X.length})</button>`:'')+'<button type="button" class="btn grf" data-ga="key">문장별 핵심어 확인</button><div class="qzl" style="margin-top:12px">'
+   +s.secs.map((c,i)=>{const A=L.filter(x=>x.ci===i),R=A.filter(x=>x.r),w=A.filter(x=>grBad(x.r)).length;return grBtn(`data-gi="${i}"`,c.n,`${str(c.p,40)} · ${A.length}문항${R.length?w?` · 틀린 문제 ${w}개`:R.length===A.length?' · 틀린 문제 없음':` · ${R.length}문항 풀어 봄`:''}`,R.length?grPct(R.reduce((n,x)=>n+(+x.r.o||0),0),R.reduce((n,x)=>n+(+x.r.n||0),0)||1)+'%':'')}).join('')+'</div>'}
+/* 문장형 정답: 쓴 핵심어는 초록, 빠진 핵심어는 밑줄 */
+function grModel(a,g){let h=esc(grMain(a.a));g.k.forEach((k,i)=>{for(const t of k.split('|').sort((a,b)=>b.length-a.length)){const e=esc(t);if(h.includes(e)&&!h.includes('>'+e+'<')){h=h.replace(e,`<em class="${g.f[i]?'y':'n'}">${e}</em>`);break}}});return h}
+function grJH(x,k,ans){const c=grJ(x.q),n=c.length/3,G=ans?c:x.v.g,E=ans?c.map((_,i)=>x.q.j.s.includes(i)):x.v.e;
+  return `<div class="grj" style="--n:${n}">${Array.from({length:n},(_,b)=>`<div>${[0,1,2].map(j=>{const i=b*3+j,t=GR.done&&!ans?(x.g[0].f[i]?' ok':' bad'):'';return `<button type="button" class="grc${t}" ${ans||GR.done?'disabled':`data-c="${k}|${i}"`} aria-label="${b+1}박 ${j+1}소박 ${esc(G[i]||'빈칸')}${E[i]?' 세':''}"><b>${E[i]?'＞':''}</b>${G[i]?grSvg(G[i],GR_G):'<s></s>'}<span>${G[i]==='더러러러'?'더러<br>러러':esc(G[i]||'')}</span></button>`}).join('')}</div>`).join('')}</div>`}
+const GR_B=['덩','덕','쿵','더러러러','기덕','세 ＞','지우개'];
+const grJug=(k,i,on)=>`<div class="gro" role="group" aria-label="내 판단"><button type="button" class="btn" data-go2="${k}|${i}|1" aria-pressed="${on}">맞음</button><button type="button" class="btn" data-go2="${k}|${i}|0" aria-pressed="${!on}">틀림</button></div>`;
+function grQ(x,k){const many=new Set(GR.ses.map(y=>y.s.id+y.ci)).size>1,D=GR.done;
+  let h=`<section class="qzg" data-g="${k}"><h4>${many?`<small class="grl">${esc(x.s.n+' › '+x.c.n)}</small>`:''}${esc(x.q.q)}</h4>${x.q.im?grImg(x.s,x.q.im):''}${x.q.sv?`<div class="grv">${grSvg(x.q.sv,GR_S)}</div>`:''}`;
+  if(x.q.j){const b=GR.br[k]||'덩';h+=grJH(x,k)+(D?(x.ok[0]?'<p class="grr y">✓ 모두 맞았습니다.</p>':`<p class="grr n">✕ ${x.g[0].f.filter(v=>!v).length}칸이 다릅니다. 정답은 아래와 같습니다.</p>${grJH(x,k,true)}`):`<div class="grz" role="group" aria-label="넣을 부호">${GR_B.map(t=>`<button type="button" class="btn" data-b="${k}|${t}" aria-pressed="${t===b}">${t}</button>`).join('')}</div>`);return h+'</section>'}
+  h+=x.q.s.map((a,i)=>{const g=D&&x.g[i],on=D&&x.ok[i];return `<div class="grq">${a.l?`<label for="g${k}_${i}">${esc(a.l)}</label>`:''}<div class="qzr${D?on?' ok':' bad':''}"><textarea rows="${a.k?2:1}" id="g${k}_${i}" data-n="${i}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${D?'readonly':''} ${a.l?'':'aria-label="답"'}>${esc(x.v[i])}</textarea><span>${D?on?'✓':'✕':''}</span></div>`
+    +(D?(a.k?`<div class="qza"><b>정답${g.k.length?` · 핵심어 ${g.f.filter(Boolean).length} / ${g.k.length}`:''}</b><p>${grModel(a,g)}</p></div>`:g.ok?'':`<div class="qza"><b>정답</b><p>${esc(grMain(a.a))}</p></div>`)+(on?'':`<p class="grr n">${GR_T[g.t]||'틀림으로 고침'}${g.cf?`: ‘${esc(g.cf)}’`:''}</p>`)+(a.k&&g.t!=='m'||!a.k&&!g.ok&&g.t!=='m'?grJug(k,i,on):''):'')+'</div>'}).join('');return h+'</section>'}
+function renderGS(B){$('#grName').textContent=GR.title;const S=GR.ses;let top='<p class="sdnote">채점하면 빈칸은 ‘아예 못 씀’으로 기록됩니다. 띄어쓰기와 문장부호는 채점하지 않습니다.</p>';
+  if(GR.done)top=`<div class="qzs" role="status" id="grSc">${grScore()}</div>`;
+  B.innerHTML=top+S.map(grQ).join('')+`<div class="qzb">${GR.done?`${S.some(x=>x.ok.includes(false))?'<button type="button" class="btn pri" data-ga="again">틀린 것 다시</button>':''}<button type="button" class="btn" data-ga="close">끝내기</button>`:'<button type="button" class="btn pri" data-ga="grade">채점하기</button>'}</div>`;
+  B.querySelectorAll('textarea').forEach(qzFit)}
+function grScore(){const S=GR.ses,n=S.reduce((a,x)=>a+x.ok.length,0),o=S.reduce((a,x)=>a+x.ok.filter(Boolean).length,0),e={};for(const x of S)x.ok.forEach((v,i)=>{if(!v){const t=x.g[i].t||'o';e[t]=(e[t]||0)+1}});const w=S.filter(x=>x.ok.includes(false)).length;
+  return `<b>${o} / ${n}</b>${w?w+'문항을 오답 모음에 넣었습니다.':'모두 맞았습니다!'}${w?`<br><small>${Object.entries(e).map(([t,c])=>GR_T[t]+' '+c).join(' · ')}</small>`:''}${S.some(x=>x.q.s&&x.q.s.some(a=>a.k))?'<br><small>문장으로 쓴 답은 핵심어로 먼저 판단했습니다. 다르면 ‘맞음’이나 ‘틀림’을 눌러 고치세요.</small>':''}`}
+function grShow(){renderGR()}
+$('#grUp').onclick=()=>uiClose(GR.ses?'gses':GR.key?'gkey':'gset');
+$('#grFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';grImport(f)});
+$('#grBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,L=grAll();
+  if(D.gs){GR.set=D.gs;CLOSERS.gset=()=>{GR.set=null;GR.key=false;renderGR();window.scrollTo(0,0)};pushOv('gset');renderGR();window.scrollTo(0,0)}
+  else if(D.gi)grOpen(L.filter(x=>x.s.id===GR.set&&x.ci===+D.gi),GR.D.get(GR.set).secs[+D.gi].n);
+  else if(D.gw){const[id,ci]=D.gw.split('/');grOpen(L.filter(x=>x.s.id===id&&x.ci===+ci),GR.D.get(id).secs[+ci].n)}
+  else if(D.gx)grOpen(L.filter(x=>x.s.sub===D.gx&&grBad(x.r)),D.gx+' 오답 모음');
+  else if(D.gk){const i=D.gk.indexOf('|'),s=GR.D.get(GR.set),c=s.secs[+D.gk.slice(0,i)],w=D.gk.slice(i+1),off=!grOff(s,c,w),R=GR.R.get(s.id)||{r:{},kx:{}};if(!db)return;R.kx={...R.kx,[grKid(c,w)]:off};GR.R.set(s.id,R);run('핵심어',()=>db.setDoc(grRef('r',s.id),{kx:{[grKid(c,w)]:off}},{merge:true}));const y=window.scrollY;renderGR();window.scrollTo(0,y)}
+  else if(D.go2){const[k,i,v]=D.go2.split('|').map(Number),x=GR.ses[k];if(x.ok[i]===!!v)return;x.ok[i]=!!v;if(!v&&!x.g[i].t)x.g[i].t='o';grSave([x]);b.closest('.qzg').outerHTML=grQ(x,k);$('#grSc').innerHTML=grScore();$('#grBody').querySelectorAll(`[data-g="${k}"] textarea`).forEach(qzFit)}
+  else if(D.b){const[k,t]=D.b.split('|');GR.br[k]=t;b.parentNode.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b))}
+  else if(D.c){const[k,i]=D.c.split('|').map(Number),x=GR.ses[k],t=GR.br[k]||'덩',v=x.v;if(t==='세 ＞')v.e[i]=!v.e[i];else if(t==='지우개'){v.g[i]='';v.e[i]=false}else v.g[i]=v.g[i]===t?'':t;b.closest('.grj').outerHTML=grJH(x,k);grDraft();const nb=$('#grBody').querySelector(`[data-c="${D.c}"]`);if(nb)nb.focus({preventScroll:true})}
+  else if(D.ga==='add')$('#grFile').click();
+  else if(D.ga==='due')grOpen(grDueL(),'오늘 복습');
+  else if(D.ga==='setx')grOpen(L.filter(x=>x.s.id===GR.set&&grBad(x.r)),'틀린 문제 다시');
+  else if(D.ga==='key'){GR.key=true;CLOSERS.gkey=()=>{GR.key=false;renderGR();window.scrollTo(0,0)};pushOv('gkey');renderGR();window.scrollTo(0,0)}
+  else if(D.ga==='grade')grFinish();
+  else if(D.ga==='close')uiClose('gses');
+  else if(D.ga==='again'){const K=new Set(GR.ses.filter(x=>x.ok.includes(false)).map(x=>x.k));GR.done=false;GR.br={};GR.ses=grAll().filter(x=>K.has(x.k)).map(x=>({...x,v:x.q.j?{g:grJ(x.q).map(()=>''),e:grJ(x.q).map(()=>false)}:x.q.s.map(()=>'')}));renderGR();window.scrollTo(0,0)}});
+$('#grBody').addEventListener('input',e=>{const t=e.target;if(t.tagName!=='TEXTAREA'||!GR.ses||GR.done)return;GR.ses[+t.closest('[data-g]').dataset.g].v[+t.dataset.n]=t.value;qzFit(t);clearTimeout(GR.dt);GR.dt=setTimeout(grDraft,400)});
+$('#grBody').addEventListener('focusout',e=>{if(e.target.tagName==='TEXTAREA')grDraft()});
+$('#grBody').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing||e.keyCode===229||e.target.tagName!=='TEXTAREA')return;e.preventDefault();const L=[...$('#grBody').querySelectorAll('textarea')],i=L.indexOf(e.target);if(L[i+1])L[i+1].focus();else e.target.blur()});
+
 /* ===== 게시판 (settings/post-*, 새 글 알림용 settings/board) ===== */
 const BD={posts:[],F:null,lim:30,sub:null,ready:false,err:'',last:0,by:'',mark:null,id:null,edit:null,arm:null,armT:0,att:[],wid:0,busy:false,gs:new Map(),view:null};
 const bdRoomKey=()=>'jindo-bseen-'+(db?db.room.slice(0,8):'');
@@ -1389,6 +1551,7 @@ function renderAll(){
      +(PV.edit?`<div class="aed">${PK.map(([k,l])=>`<label>${l} (항목이 여러 개면 / 로 나누세요)<textarea data-e="${k}" maxlength="400">${esc(p[k])}</textarea></label>`).join('')}</div><div class="aft"><button type="button" class="btn ghost" data-a="cancel">취소</button><button type="button" class="btn pri" data-a="save">저장</button></div>`
       :PK.map(([k,l])=>`<div class="asec"><h3><span class="lb ${k}">${l}</span></h3><div>${p.q[k].length?p.q[k].map((x,i)=>`<label class="arow${x.dn?' dn':''}"><input type="checkbox" data-pk="${k}" data-i="${i}" ${x.dn?'checked':''}><span>${esc(x.v)}</span></label>`).join(''):`<div class="anone">${PV.ready?'없음':'불러오는 중…'}</div>`}</div></div>`).join('')
       +(ds===TODAY&&QZ.on&&QZ.due&&QZ.due.length?`<div class="asec"><h3><span class="lb">복습</span></h3><div><button type="button" class="btn" data-a="quiz" style="width:100%;text-align:start">오늘 복습할 것 ${QZ.due.length}개 채점하기 ›</button></div></div>`:'')
+      +(ds===TODAY&&GR.on&&grDueL().length?`<div class="asec"><h3><span class="lb">각론</span></h3><div><button type="button" class="btn" data-a="karon" style="width:100%;text-align:start">각론 복습할 것 ${grDueL().length}문항 풀기 ›</button></div></div>`:'')
       +`<div class="aft"><span>${tot?dn+' / '+tot+' 완료':''}</span>${ds===TODAY?'':'<button type="button" class="btn ghost" data-a="today">오늘로</button>'}${PV.und?'<button type="button" class="btn ghost" data-a="undo">방금 변경 되돌리기</button>':''}${its.some(x=>!x.dn)?'<button type="button" class="btn pri" data-a="defer">못한 것 미루기</button>':''}<button type="button" class="btn" data-a="edit">역내모 수정</button><button type="button" class="btn" data-a="ai">AI로 수정</button></div>`);
   }
   const[y,m]=PV.mon.split('-').map(Number),nowM=PV.mon===TODAY.slice(0,7),td=+TODAY.slice(8);
@@ -1408,7 +1571,7 @@ function renderAll(){
 function pvGo(ds){PV.date=ds;PV.mon=ds.slice(0,7);PV.past=PV.mon===TODAY.slice(0,7)&&ds<TODAY;PV.edit=false;renderAll()}
 $('#aCard').addEventListener('click',e=>{const v=e.target.closest('[data-lr],[data-lru]');if(v){if(v.dataset.lr)lrMark(v.dataset.lr,+v.dataset.g);else{const id=v.dataset.lru,r=LR.r[id];if(r&&Array.isArray(r.p))lrSave(id,{lv:+r.p[0]||0,d:str(r.p[1],10),at:0,g:0,p:r.p})}return}
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,ds=PV.date;
-  if(a==='defer')openDF(ds);else if(a==='quiz')setView('quiz');
+  if(a==='defer')openDF(ds);else if(a==='quiz')setView('quiz');else if(a==='karon')setView('karon');
   else if(a==='undo')lastUndo();
   else if(a==='prev'||a==='next')pvGo(addDays(ds,a==='prev'?-1:1));
   else if(a==='today')pvGo(TODAY);
@@ -1433,8 +1596,8 @@ $('#aHide').onclick=()=>{const b=$('#aHide');if(!PV.arm){PV.arm=setTimeout(()=>{
 function pvShow(){PV.on=true;$('#goAll').hidden=false;if(PV.want){PV.want=false;setView('all')}else renderAll()}
 /* 개인 방 연결: 개인 방에 적힌 스터디 방(main)과 지금 방이 같을 때만 */
 async function pvStart(F){const raw=(store.get('jindo-priv')||'').split(':');if(raw.length!==2||raw[0].length!==64||raw[1]!==db.room)return;
-  PV.room=raw[0];pvShow();
-  F.onSnapshot(F.doc(db.fs,'rooms',PV.room,'settings','lecrev'),{includeMetadataChanges:false},s=>{const x=s.exists()?s.data():null;LR.on=!!(x&&x.on===true);const mo=!!(x&&x.mem===true);if(mo!==MR.on){MR.on=mo;if(QZ.data){qzDue();renderQZ()}else if(mo)qzData().then(()=>renderAll())}LR.r=x&&x.r&&typeof x.r==='object'?x.r:{};renderAll()},()=>{});
+  PV.room=raw[0];pvShow();grStart(F);
+  F.onSnapshot(F.doc(db.fs,'rooms',PV.room,'settings','lecrev'),{includeMetadataChanges:false},s=>{const x=s.exists()?s.data():null;LR.on=!!(x&&x.on===true);const mo=!!(x&&x.mem===true);if(mo)grOn(true);if(mo!==MR.on){MR.on=mo;if(QZ.data){qzDue();renderQZ()}else if(mo)qzData().then(()=>renderAll())}LR.r=x&&x.r&&typeof x.r==='object'?x.r:{};renderAll()},()=>{});
   F.onSnapshot(F.collection(db.fs,'rooms',PV.room,'plans'),{includeMetadataChanges:true},s=>{const m=new Map();for(const d of s.docs){const x=d.data()||{};if(d.id.startsWith('ynm-')&&x.days&&typeof x.days==='object')for(const[k,v]of Object.entries(x.days))if(DATE_RE.test(k))m.set(k,cleanDay(v))}
     PV.days=m;if(!s.metadata.fromCache)PV.ready=true;const n0=PV.seen?QZ.learn.size:-1;renderAll();renderDF();if(QZ.on){qzDue();if(n0>=0&&QZ.learn.size>n0)toast('외운 것으로 보고 채점 일정에 '+(QZ.learn.size-n0)+'개를 추가했습니다.');if(document.body.dataset.view==='quiz'&&QZ.sec===null)renderQZ()}if(PV.ready)PV.seen=true},lost)}
 async function lookupPriv(code){const{F,fs}=await fbInit(),room=await roomId(code),s=await F.getDoc(F.doc(fs,'rooms',room,'settings','private')),x=s.exists()?s.data():null;return x&&typeof x.main==='string'&&x.main.length===64?room+':'+x.main:null}
@@ -1534,12 +1697,12 @@ async function lastUndo(){const u=aiUndoData();if(!u)return false;if(await aiWri
 
 Object.assign(CLOSERS,{bp:()=>{BD.id=null;$('#ov7').classList.remove('on')},bi:()=>{BD.view=null;$('#ov9').classList.remove('on');$('#biBox').replaceChildren()},bw:()=>{BD.edit=null;BD.wid++;for(const a of BD.att)if(a.u)URL.revokeObjectURL(a.u);BD.att=[];bfDraw();$('#ov8').classList.remove('on')},ai:closeAINow,df:closeDFNow,day:closeDayNow,sday:closeSDayNow,lp:closeLPNow,sel:()=>{S.sel=null;renderCards();renderCal()},gate:()=>$('#gate').classList.remove('on')});
 function setSel(id){if(id){const was=S.sel;S.sel=id;if(!was)pushOv('sel');renderCards();renderCal()}else if(S.sel)uiClose('sel')}
-function setView(v){if(v==='quiz'&&!QZ.on)QZ.want=true;if(v==='all'&&!PV.on)PV.want=true;if(v==='drive'&&!FL.on)FL.want=true;const view=v==='study'?'study':v==='all'&&PV.on?'all':v==='drive'&&FL.on?'drive':v==='board'?'board':v==='quiz'&&QZ.on?'quiz':'jindo';
+function setView(v){if(v==='quiz'&&!QZ.on)QZ.want=true;if(v==='karon'&&!GR.on)GR.want=true;if(v==='all'&&!PV.on)PV.want=true;if(v==='drive'&&!FL.on)FL.want=true;const view=v==='study'?'study':v==='all'&&PV.on?'all':v==='drive'&&FL.on?'drive':v==='board'?'board':v==='quiz'&&QZ.on?'quiz':v==='karon'&&GR.on?'karon':'jindo';
   if(S.sel)setSel(null);if(S.lp)closeLP();if(S.sopen)closeSDay();if(S.open)closeDay();
-  document.body.dataset.view=view;if(!PV.want&&!FL.want&&!QZ.want)store.set('jindo-view',view);
+  document.body.dataset.view=view;if(!PV.want&&!FL.want&&!QZ.want&&!GR.want)store.set('jindo-view',view);
   try{history.replaceState(history.state,'','#'+view)}catch(e){}
-  document.querySelectorAll('.secnav [data-go]').forEach(b=>{if(b.dataset.go===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(view==='all'){PV.edit=false;renderAll()}if(view==='drive')flShow();if(view==='board')bdShow();if(view==='quiz')qzShow();window.scrollTo(0,0)}
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)PV.want=FL.want=QZ.want=false;if(g&&document.body.dataset.view!==g.dataset.go)setView(g.dataset.go)});
+  document.querySelectorAll('.secnav [data-go]').forEach(b=>{if(b.dataset.go===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(view==='all'){PV.edit=false;renderAll()}if(view==='drive')flShow();if(view==='board')bdShow();if(view==='quiz')qzShow();if(view==='karon')grShow();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)PV.want=FL.want=QZ.want=GR.want=false;if(g&&document.body.dataset.view!==g.dataset.go)setView(g.dataset.go)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.lp)closeLP();else if(S.sopen)closeSDay()}});
 setView(location.hash.slice(1)||store.get('jindo-view'));
 
