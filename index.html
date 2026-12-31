@@ -353,8 +353,8 @@ details.dvc{margin-top:24px;color:var(--mute);font-size:14px}details.dvc summary
 .grj{display:grid;grid-template-columns:repeat(var(--n),1fr);row-gap:12px;margin-top:8px}.grj>div{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--ink);margin-inline-start:-2px}
 .grc{height:84px;padding:0;border:0;background:none;display:grid;grid-template-rows:22px 36px 22px;justify-items:center;align-items:center;font-size:12px;line-height:1;color:var(--ink)}.grc+.grc{border-inline-start:2px dotted var(--mute)}.grc svg{width:34px;height:34px}.grc b{color:var(--coralInk);font-size:17px}.grc.ok{background:var(--surf)}.grc.bad{background:light-dark(#fbd9d2,#6b271b)}.grc:disabled{cursor:default}
 @media(max-width:640px){.grj{grid-template-columns:repeat(2,1fr)}}
-.grs{margin:0 0 10px;line-height:2;word-break:keep-all}.grk{font:inherit;font-weight:700;color:var(--ink);border:0;border-radius:6px;padding:3px 6px;background:light-dark(#dfe4f0,#33405f)}.grk.h{background:light-dark(#ffe28a,#75570a)}.grk[aria-pressed=false]{background:none;color:var(--mute);font-weight:400;text-decoration:line-through}
-.grh{margin-top:18px!important}.grb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:15px;padding:6px 0;text-align:start}.grb b{font-weight:600;word-break:keep-all}.grb>span{color:var(--mute);font-variant-numeric:tabular-nums}.grb i{grid-column:1/-1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.grb u{display:block;height:100%;background:var(--coral)}
+.grs{margin:0 0 10px;line-height:2;word-break:keep-all}.grk{font:inherit;font-weight:700;color:var(--ink);border:0;border-radius:6px;padding:3px 6px;background:light-dark(#bfe0ff,#1d5487)}.grk.h{background:light-dark(#ffe28a,#75570a)}.grk[aria-pressed=false]{background:none;color:var(--mute);font-weight:400;text-decoration:line-through}
+.grn{display:flex;flex-wrap:wrap;gap:8px 18px}.grh{margin-top:18px!important}.grb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:15px;padding:6px 0;text-align:start}.grb b{font-weight:600;word-break:keep-all}.grb>span{color:var(--mute);font-variant-numeric:tabular-nums}.grb i{grid-column:1/-1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.grb u{display:block;height:100%;background:var(--coral)}
 .grw{font:inherit;color:inherit;width:100%;border:0;background:none;padding:0;min-height:44px}.grt{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px}.grt b{font-size:20px;margin-inline-end:6px}.grp{margin:6px 0 0;font-size:15px;word-break:keep-all}.grp b{color:var(--qbad);white-space:nowrap}
 </style>
 <div id="vKaron" class="wrap dv"><div class="dvh"><button type="button" class="up" id="grUp" aria-label="뒤로" hidden>‹</button><h2 id="grName" tabindex="-1">각론 복습</h2></div><div id="grBody"></div><input type="file" id="grFile" hidden></div>
@@ -1190,7 +1190,7 @@ $('#qzUp').onclick=()=>uiClose(QZ.sec!==null?'qsec':'qset');
    settings/karon-id-v-k    자료 내용을 나눈 조각 {d}
    settings/karon-r-id      r[문항id]={o,n 누적 맞은 칸·전체 칸, c 푼 횟수, w 틀린 횟수, x 최근 틀린 칸, e 오답 종류 누적, a 최근 답, lv,d 복습, at}, kx[핵심어]=true 뺀 핵심어
    보이는 조건: 개인 방 settings/lecrev 의 mem 이 true 이거나 karon 에 자료가 있을 때 */
-const GR={F:null,on:false,want:false,idx:{},got:false,D:new Map(),R:new Map(),sub:new Map(),bad:new Map(),set:null,key:false,ses:null,done:false,busy:'',br:{}};
+const GR={F:null,on:false,want:false,idx:{},got:false,D:new Map(),R:new Map(),sub:new Map(),bad:new Map(),cat:null,set:null,key:false,hl:'',ses:null,done:false,busy:'',br:{}};
 const GR_T={m:'아예 못 씀',p:'일부 빠짐',f:'다른 것과 헷갈림',o:'다른 내용을 씀'};
 const GR_P=600000;
 const grRef=(...p)=>GR.F.doc(db.fs,'rooms',PV.room,'settings',['karon',...p].join('-'));
@@ -1265,27 +1265,29 @@ function grDraw(){grDot();if(!GR.ses)renderGR();if(document.body.dataset.view===
 const grBtn=(d,b,s,i)=>`<button type="button" class="qzi" ${d}><b>${esc(b)}</b><small>${esc(s)}</small><i>${esc(i||'')}</i></button>`;
 function grWeak(L){const T=L.filter(x=>x.r&&+x.r.n);if(!T.length)return'';const m=new Map(),e={m:0,p:0,f:0,o:0};
   for(const x of T){const k=x.s.id+'/'+x.ci,a=m.get(k)||{s:x.s,c:x.c,o:0,n:0,k};a.o+=+x.r.o||0;a.n+=+x.r.n;m.set(k,a);for(const t in e)e[t]+=+(x.r.e||{})[t]||0}
-  const S=new Map();for(const x of T){const a=S.get(x.s.sub)||{o:0,n:0};a.o+=+x.r.o||0;a.n+=+x.r.n;S.set(x.s.sub,a)}
+  const all={o:0,n:0};for(const a of m.values()){all.o+=a.o;all.n+=a.n}
   const W=[...m.values()].sort((a,b)=>a.o/a.n-b.o/b.n),rep=T.filter(x=>+x.r.w>=2).sort((a,b)=>b.r.w-a.r.w).slice(0,5),tot=e.m+e.p+e.f+e.o;
   const bar=(b,a)=>`<span class="grb"><b>${esc(b)}</b><span>${a.o} / ${a.n}칸 · ${grPct(a.o,a.n)}%</span><i aria-hidden="true"><u style="width:${grPct(a.o,a.n)}%"></u></i></span>`;
-  return `<h3 class="qzc">약점 파악</h3><div class="qzg"><h4>과목별 정답률</h4>${[...S].map(([n,a])=>bar(n,a)).join('')}<h4 class="grh">약한 단원부터</h4>${W.slice(0,5).map(a=>`<button type="button" class="grw" data-gw="${esc(a.k)}">${bar(a.s.n+' › '+a.c.n,a)}</button>`).join('')}`
+  return `<h3 class="qzc">약점 파악</h3><div class="qzg">${bar('전체 정답률',all)}<h4 class="grh">약한 단원부터</h4>${W.slice(0,5).map(a=>`<button type="button" class="grw" data-gw="${esc(a.k)}">${bar(a.s.n+' › '+a.c.n,a)}</button>`).join('')}`
    +(tot?`<h4 class="grh">틀린 까닭</h4><div class="grt">${Object.entries(e).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<span><b>${n}</b>${GR_T[t]}</span>`).join('')}</div>`:'')
    +(rep.length?`<h4 class="grh">반복해서 틀리는 문제</h4>${rep.map(x=>`<p class="grp">${esc(x.c.n+' › '+x.q.q)} <b>${x.r.w}번 틀림</b></p>`).join('')}`:'')+'</div>'}
-function renderGR(){if(document.body.dataset.view!=='karon')return;const B=$('#grBody');$('#grUp').hidden=!GR.set&&!GR.ses;
+function renderGR(){if(document.body.dataset.view!=='karon')return;const B=$('#grBody');$('#grUp').hidden=!GR.cat&&!GR.set&&!GR.ses;
   if(GR.ses){renderGS(B);return}
   if(GR.set&&!GR.D.has(GR.set))GR.set=null;
   const add=`<div class="gra"><button type="button" class="btn${GR.D.size?'':' pri'}" data-ga="add" ${GR.busy?'disabled':''}>${GR.busy||'자료 넣기'}</button><small>받은 각론 자료 파일을 고르면 내 개인 플래너에만 저장됩니다.</small></div>`;
   if(!GR.set){$('#grName').textContent='각론 복습';const L=grAll(),D=grDueL(),t=qzNow(),bad=[...GR.bad.keys()].filter(k=>GR.idx[k]);
     if(!GR.D.size&&!bad.length){B.innerHTML=(GR.got&&!Object.keys(GR.idx).length?'<p class="sdnote">아직 넣은 자료가 없습니다.</p>':'<p class="anone">불러오는 중…</p>')+add;return}
-    const subs=[...new Set([...GR.D.values()].map(s=>s.sub))],soon=L.filter(x=>x.r&&DATE_RE.test(x.r.d)&&x.r.d>t).map(x=>x.r.d).sort(),X=L.filter(x=>grBad(x.r));
+    const subs=[...new Set([...GR.D.values()].map(s=>s.sub))],soon=L.filter(x=>x.r&&DATE_RE.test(x.r.d)&&x.r.d>t).map(x=>x.r.d).sort(),acc=A=>{const R=A.filter(y=>y.r);return R.length?grPct(R.reduce((n,y)=>n+(+y.r.o||0),0),R.reduce((n,y)=>n+(+y.r.n||0),0)||1)+'%':''};
+    if(GR.cat&&subs.includes(GR.cat)){const s=GR.cat,A=L.filter(x=>x.s.sub===s),X=A.filter(x=>grBad(x.r));$('#grName').textContent=s;
+      B.innerHTML='<div class="qzl two">'+[...GR.D.values()].filter(x=>x.sub===s).map(x=>{const Q=A.filter(y=>y.s===x);return grBtn(`data-gs="${x.id}"`,x.n,`${Q.length}문항 중 ${Q.filter(y=>y.r).length}문항 풀어 봄`,acc(Q))}).join('')+'</div>'
+       +(X.length?`<h3 class="qzc">오답 모음</h3><button type="button" class="btn pri grf" data-gx="${esc(s)}">${esc(s)} 오답 풀기 (${X.length})</button>`:'')+grWeak(A);return}
     B.innerHTML=(bad.length?`<p class="sdnote">불러오지 못한 자료: ${bad.map(k=>esc(str(GR.idx[k].n,60))).join(', ')}. 인터넷 연결을 확인하고 다시 열어 주세요.</p>`:'')
      +(D.length?`<button type="button" class="btn pri grf" data-ga="due">오늘 복습할 것 풀기 (${D.length})</button>`:`<p class="sdnote">${soon.length?`오늘 복습할 것이 없습니다. 다음은 ${shortD(soon[0])} ${soon.filter(d=>d===soon[0]).length}문항입니다.`:'틀린 문제가 생기면 다음 날부터 1·3·7·14·30일 간격으로 여기에 나옵니다.'}</p>`)
-     +(X.length?`<h3 class="qzc">오답 모음</h3><div class="qzl two">${subs.map(s=>[s,X.filter(x=>x.s.sub===s).length]).filter(a=>a[1]).map(([s,n])=>grBtn(`data-gx="${esc(s)}"`,s,'맞힐 때까지 남아 있습니다',n+'문항')).join('')}</div>`:'')
-     +subs.map(s=>`<h3 class="qzc">${esc(s)}</h3><div class="qzl two">${[...GR.D.values()].filter(x=>x.sub===s).map(x=>{const A=L.filter(y=>y.s===x),R=A.filter(y=>y.r);return grBtn(`data-gs="${x.id}"`,x.n,`${A.length}문항 중 ${R.length}문항 풀어 봄`,R.length?grPct(R.reduce((n,y)=>n+(+y.r.o||0),0),R.reduce((n,y)=>n+(+y.r.n||0),0)||1)+'%':'')}).join('')}</div>`).join('')
-     +grWeak(L)+add;return}
+     +`<h3 class="qzc">과목</h3><div class="qzl two">${subs.map(s=>{const A=L.filter(x=>x.s.sub===s),w=A.filter(x=>grBad(x.r)).length;return grBtn(`data-gc="${esc(s)}"`,s,`자료 ${new Set(A.map(x=>x.s.id)).size}개 · ${A.length}문항${w?' · 오답 '+w+'문항':''}`,acc(A)||'›')}).join('')}</div>`+add;return}
   const s=GR.D.get(GR.set),L=grAll().filter(x=>x.s===s);
-  if(GR.key){$('#grName').textContent='핵심어 확인';B.innerHTML='<p class="sdnote"><span class="grk h">노란색</span> 형광펜으로 칠한 핵심어, <span class="grk">회색</span> Claude가 더 뽑은 핵심어입니다. 누르면 문장으로 쓰는 답을 채점할 때 빠지고, 다시 누르면 돌아옵니다.</p>'
-     +s.secs.map((c,ci)=>c.t.length?`<section class="qzg"><h4>${esc(c.n)}<small>${esc(str(c.p,40))}</small></h4>${c.t.map(l=>`<p class="grs">${l.split(/(\[\[.+?\]\]|\{\{.+?\}\})/).map(p=>{const m=/^(\[\[|\{\{)(.+)(\]\]|\}\})$/.exec(p);return m?`<button type="button" class="grk${m[1]==='[['?' h':''}" data-gk="${ci}|${esc(m[2])}" aria-pressed="${!grOff(s,c,m[2])}">${esc(m[2])}</button>`:esc(p)}).join('')}</p>`).join('')}</section>`:'').join('');return}
+  if(GR.key){$('#grName').textContent='핵심어 확인';const H=GR.hl,has=l=>!H||l.includes(H==='y'?'[[':'{{');
+    B.innerHTML=`<p class="sdnote grn"><span><span class="grk h">노란색</span> 강사의 밑줄</span><span><span class="grk">파란색</span> 클로드가 찝은 핵심어</span></p><div class="grz" role="group" aria-label="볼 핵심어">${[['','모두 보기'],['y','노란색만'],['b','파란색만']].map(([v,n])=>`<button type="button" class="btn" data-gh="${v}" aria-pressed="${H===v}">${n}</button>`).join('')}</div><p class="sdnote" style="margin-top:12px">핵심어를 누르면 문장으로 쓰는 답을 채점할 때 빠지고, 다시 누르면 돌아옵니다.</p>`
+     +s.secs.map((c,ci)=>c.t.some(has)?`<section class="qzg"><h4>${esc(c.n)}<small>${esc(str(c.p,40))}</small></h4>${c.t.filter(has).map(l=>`<p class="grs">${l.split(/(\[\[.+?\]\]|\{\{.+?\}\})/).map(p=>{const m=/^(\[\[|\{\{)(.+)(\]\]|\}\})$/.exec(p),y=m&&m[1]==='[[';return!m?esc(p):H&&(H==='y')!==y?esc(m[2]):`<button type="button" class="grk${y?' h':''}" data-gk="${ci}|${esc(m[2])}" aria-pressed="${!grOff(s,c,m[2])}">${esc(m[2])}</button>`}).join('')}</p>`).join('')}</section>`:'').join('');return}
   $('#grName').textContent=s.n;const X=L.filter(x=>grBad(x.r));
   B.innerHTML=(s.src?`<p class="sdnote">${esc(str(s.src,120))}</p>`:'')+(X.length?`<button type="button" class="btn pri grf" data-ga="setx">틀린 문제만 풀기 (${X.length})</button>`:'')+'<button type="button" class="btn grf" data-ga="key">문장별 핵심어 확인</button><div class="qzl" style="margin-top:12px">'
    +s.secs.map((c,i)=>{const A=L.filter(x=>x.ci===i),R=A.filter(x=>x.r),w=A.filter(x=>grBad(x.r)).length;return grBtn(`data-gi="${i}"`,c.n,`${str(c.p,40)} · ${A.length}문항${R.length?w?` · 틀린 문제 ${w}개`:R.length===A.length?' · 틀린 문제 없음':` · ${R.length}문항 풀어 봄`:''}`,R.length?grPct(R.reduce((n,x)=>n+(+x.r.o||0),0),R.reduce((n,x)=>n+(+x.r.n||0),0)||1)+'%':'')}).join('')+'</div>'}
@@ -1307,10 +1309,12 @@ function renderGS(B){$('#grName').textContent=GR.title;const S=GR.ses;let top='<
 function grScore(){const S=GR.ses,n=S.reduce((a,x)=>a+x.ok.length,0),o=S.reduce((a,x)=>a+x.ok.filter(Boolean).length,0),e={};for(const x of S)x.ok.forEach((v,i)=>{if(!v){const t=x.g[i].t||'o';e[t]=(e[t]||0)+1}});const w=S.filter(x=>x.ok.includes(false)).length;
   return `<b>${o} / ${n}</b>${w?w+'문항을 오답 모음에 넣었습니다.':'모두 맞았습니다!'}${w?`<br><small>${Object.entries(e).map(([t,c])=>GR_T[t]+' '+c).join(' · ')}</small>`:''}${S.some(x=>x.q.s&&x.q.s.some(a=>a.k))?'<br><small>문장으로 쓴 답은 핵심어로 먼저 판단했습니다. 다르면 ‘맞음’이나 ‘틀림’을 눌러 고치세요.</small>':''}`}
 function grShow(){renderGR()}
-$('#grUp').onclick=()=>uiClose(GR.ses?'gses':GR.key?'gkey':'gset');
+$('#grUp').onclick=()=>uiClose(GR.ses?'gses':GR.key?'gkey':GR.set?'gset':'gcat');
 $('#grFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';grImport(f)});
 $('#grBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,L=grAll();
-  if(D.gs){GR.set=D.gs;CLOSERS.gset=()=>{GR.set=null;GR.key=false;renderGR();window.scrollTo(0,0)};pushOv('gset');renderGR();window.scrollTo(0,0)}
+  if(D.gc){GR.cat=D.gc;CLOSERS.gcat=()=>{GR.cat=null;renderGR();window.scrollTo(0,0)};pushOv('gcat');renderGR();window.scrollTo(0,0)}
+  else if('gh' in D){GR.hl=D.gh;const y=window.scrollY;renderGR();window.scrollTo(0,Math.min(y,document.documentElement.scrollHeight));const n=$('#grBody').querySelector(`[data-gh="${D.gh}"]`);if(n)n.focus({preventScroll:true})}
+  else if(D.gs){GR.set=D.gs;CLOSERS.gset=()=>{GR.set=null;GR.key=false;renderGR();window.scrollTo(0,0)};pushOv('gset');renderGR();window.scrollTo(0,0)}
   else if(D.gi)grOpen(L.filter(x=>x.s.id===GR.set&&x.ci===+D.gi),GR.D.get(GR.set).secs[+D.gi].n);
   else if(D.gw){const[id,ci]=D.gw.split('/');grOpen(L.filter(x=>x.s.id===id&&x.ci===+ci),GR.D.get(id).secs[+ci].n)}
   else if(D.gx)grOpen(L.filter(x=>x.s.sub===D.gx&&grBad(x.r)),D.gx+' 오답 모음');
