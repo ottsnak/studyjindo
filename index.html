@@ -708,7 +708,7 @@ let db;/* undefined: 연결 중, null: 사용 불가 */
 let pending=0;const loaded={plans:false,cards:false,terms:false};
 
 /* 과목 색 */
-const HUES={'교육학':222,'교육과정':250,'국어':352,'수학':205,'사회':28,'과학':140,'영어':272,'도덕':186,'실과':88,'음악':316,'미술':46,'체육':162,'통합':118,'바른생활':118,'슬기로운생활':100,'즐거운생활':330,'창체':60,'창의적체험활동':60};
+const HUES={'교육학':222,'교육과정':250,'국어':352,'수학':205,'사회':28,'과학':140,'영어':272,'도덕':186,'실과':88,'음악':316,'미술':46,'체육':162,'통합':118,'바른생활':118,'슬기로운생활':100,'건강한생활':162,'즐거운생활':330,'창체':60,'창의적체험활동':60};
 const FALL=[12,200,290,58,170,335,96,236,24,150,265,186];
 function hue(s){s=(s||'').trim();if(HUES[s]!=null)return HUES[s];let h=0;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return FALL[h%FALL.length]}
 
@@ -1054,10 +1054,10 @@ function qzDiff(a,u){const X=[...a],ix=[],n=[];X.forEach((c,i)=>{const t=qzN(c);
   const hit=new Set();let i=0,j=0;while(i<n.length&&j<U.length){if(n[i]===U[j]){hit.add(ix[i]);i++;j++}else if(D[(i+1)*W+j]>=D[i*W+j+1])i++;else j++}
   return{p:n.length+U.length?2*D[0]/(n.length+U.length):0,h:(()=>{const s=new Set(ix);let o='',m=false;X.forEach((c,k)=>{const b=s.has(k)?!hit.has(k):m&&/\s/.test(c);if(b!==m){o+=b?'<mark>':'</mark>';m=b}o+=esc(c)});return o+(m?'</mark>':'')})()}}
 const qzKey=(s,i)=>s.id+'_'+i;
-const qzNm=(s,x)=>/학년$/.test(x.n)?s.n.replace(/ \(2022\)$/,'')+' '+x.n:x.n;
+const qzNm=(s,x)=>/학년$/.test(x.n)?s.n.replace(/ \(20\d\d\)$/,'')+' '+x.n:x.n;
 const qzTot=g=>g.reduce((n,x)=>n+x[1].length,0);
 const qzRecId=()=>'quiz-'+encodeURIComponent(myName()).slice(0,200);
-async function qzData(){if(!QZ.data){try{const r=await fetch('quiz.json?v=9');if(!r.ok)throw 0;QZ.data=await r.json();QZ.err=''}catch(e){QZ.err='문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'}}}
+async function qzData(){if(!QZ.data){try{const r=await fetch('quiz.json?v=10');if(!r.ok)throw 0;QZ.data=await r.json();QZ.err=''}catch(e){QZ.err='문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'}}}
 async function qzLoad(){await qzData();
   const me=myName();if(db&&QZ.F&&me&&QZ.recOf!==me){QZ.recOf=me;QZ.rec={};QZ.plan={};QZ.got=false;QZ.F.onSnapshot(R('settings',qzRecId()),{includeMetadataChanges:false},s=>{if(QZ.recOf!==me)return;const x=s.exists()?s.data():null;QZ.rec=x&&x.r&&typeof x.r==='object'?x.r:{};QZ.plan=x&&x.p&&typeof x.p==='object'?x.p:{};QZ.got=true;qzDue();if(QZ.sec===null)renderQZ()},()=>{})}
   qzDue();renderQZ()}
@@ -1091,7 +1091,7 @@ const qzOldF=k=>{const j=k.lastIndexOf('_'),s=(QZ.data||[]).find(x=>x.id===k.sli
 function qzOld(k){const K=[...new Set(qzOldF(k).map(v=>v.split(':')[0]))];if(!K.length)return null;let o=null;for(const a of K){const r=QZ.rec[a],p=QZ.plan[a],c=r&&r.at?qzPlan(r):p&&DATE_RE.test(p.d)&&QZ_IV[p.lv]?{lv:+p.lv,d:p.d}:null;if(!c)return null;o=o?{lv:Math.min(o.lv,c.lv),d:c.d<o.d?c.d:o.d}:c}return o}
 const qzOldW=k=>{const p=QZ.plan[k];if(p&&Array.isArray(p.w))return p.w;return qzOldF(k).flatMap((v,n)=>{const[a,j]=v.split(':'),r=QZ.rec[a];return r&&Array.isArray(r.w)&&r.w.includes(+j)?[n]:[]})};
 /* 플래너에서 완료한 항목 → 암기 채점 영역. 완료한 날에 외운 것으로 봄 */
-const QL_Y=[[/^(총론|창체)/,[0]],[/^영어/,[1]],[/^국어/,[2]],[/^음악/,[3]],[/^미술/,[4]],[/^수학/,[5]],[/^사회/,[6]],[/^체육/,[7]],[/^통합/,[8,9,10,11]],[/^바/,[9]],[/^슬/,[10]],[/^즐/,[11]],[/^과학/,[12]],[/^도덕/,[13]],[/^실과/,[14]]];
+const QL_Y=[[/^(총론|창체)/,[0]],[/^영어/,[1]],[/^국어/,[2]],[/^음악/,[3]],[/^미술/,[4]],[/^수학/,[5]],[/^사회/,[6]],[/^체육/,[7]],[/^통합/,[8,9,10,11,15]],[/^바/,[9]],[/^슬/,[10]],[/^건/,[15]],[/^즐/,[11]],[/^과학/,[12]],[/^도덕/,[13]],[/^실과/,[14]]];
 const QL_S={국어:'mk',수학:'mm',사회:'ms',과학:'mg',도덕:'md',미술:'ma',체육:'mp',실과:'mi',통합:'mt'};
 const QL_M={ms:[[0,/마시알라스/],[1,/탐구.*뱅크스/],[4,/개인적의사/],[5,/집단적의사/],[3,/매트릭스/],[2,/의사결정|합리/],[6,/문제해결/],[8,/논쟁.*8단계/],[7,/논쟁/],[9,/속성/],[10,/원형/],[11,/상황/],[12,/직소|jigsaw/],[13,/stad|성취분담/],[14,/명료/],[15,/가치분석/],[16,/가치수용/]],
  mg:[[0,/경험/],[1,/sts|과학기술사회/],[2,/발견/],[3,/탐구/],[4,/순환/],[5,/5e/],[6,/poe/],[7,/융합|steam/],[8,/개념변화/]],
@@ -1108,7 +1108,7 @@ function qlTable(txt){const out=[],all=(id,n)=>Array.from({length:n},(_,i)=>id+'
     if(/음악요소|개체표|개념체계/.test(v))g2('mr');else if(/신체활동/.test(v)){if(a||!b)out.push([all('pa34',4)]);if(b||!a)out.push([all('pa56',4)])}else if(/체육.*(뒷교|교학방|교수학습|평가)/.test(v))out.push([all('pe22',5)]);
     else if(/음악/.test(v))g2('mu2');else if(/미술/.test(v))g2('ar2');else if(/체육/.test(v))g2('pt');else if(/도덕/.test(v))gr(all('mo',5));
     else if((m=v.match(/실과\(?([1-5])/))){const p=v.match(/지식이해|과정기능|가치태도/);out.push(p?[['sg22_'+(m[1]-1)],p[0],['지식이해','과정기능','가치태도']]:[['sg22_'+(m[1]-1)]])}else if(/^실과/.test(v))out.push([all('sg22',5)]);
-    else if((m=v.match(/바생|슬생|즐생/)))out.push([all('in',5),m[0],['바생','슬생','즐생']]);else if(/^통합/.test(v))out.push([all('in',5)]);
+    else if((m=[/바생|바른생활/,/슬생|슬기로운생활/,/건생|건강한생활/,/즐생|즐거운생활/].flatMap((r,i)=>r.test(v)?['tg_'+i]:[])).length)out.push([m]);else if(/^통합/.test(v))out.push([all('tg',4)]);
     else if(/국어.*범주/.test(v))out.push([['ko_6']]);else if(/국어/.test(v)){const g=[/듣기|말하기/,/읽기/,/쓰기/,/문법/,/문학/,/매체/].flatMap((r,i)=>r.test(v)?['ko_'+i]:[]);out.push([g.length?g:all('ko',7)])}}return out}
 function qlModel(txt,cur){const out=[];for(let v of txt.replace(/토의\s*[·•]\s*토론/g,'토의토론').split(/[,·]/)){v=v.toLowerCase().replace(/[^0-9a-z가-힣]/g,'');if(!v||/철학적|철탐|활동중심|놀이중심|훑어/.test(v))continue;const hit=id=>{const f=QL_M[id].find(x=>x[1].test(v));return f&&id+'_'+f[0]};let k=cur&&hit(cur);if(!k){const o=Object.keys(QL_M).map(hit).filter(Boolean);if(o.length===1)k=o[0]}if(k)out.push([[k]])}return out}
 const QL_DAY='2026-12-26';
@@ -1129,7 +1129,7 @@ function qzDue(){QZ.learn=qzLearn();const t=qzNow(),A=[];if(QZ.data&&QZ.got)for(
   if(document.body.dataset.view==='all'&&!PV.edit)renderAll()}
 const qzNxt=d=>d>=MR_OFF?'끝':shortD(d);
 const qzDays=(a,b)=>Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/864e5);
-function qzSoonHTML(){const g=new Map();for(const a of QZ.soon){if(!g.has(a.d)){if(g.size>=5)break;g.set(a.d,[])}g.get(a.d).push(a)}if(!g.size)return'';return '<details class="qzn"><summary>다음 복습 일정</summary>'+[...g].map(([d,L])=>`<p><b>${shortD(d)} · ${L.length}개</b><br>${L.map(a=>esc(a.s.c==='역량'?'역량 '+a.x.n:a.s.c==='모형'?a.s.n.slice(0,2)+' '+a.x.n:a.s.n.replace(' (2022)','')+' '+a.x.n)).join(', ')}</p>`).join('')+'</details>'}
+function qzSoonHTML(){const g=new Map();for(const a of QZ.soon){if(!g.has(a.d)){if(g.size>=5)break;g.set(a.d,[])}g.get(a.d).push(a)}if(!g.size)return'';return '<details class="qzn"><summary>다음 복습 일정</summary>'+[...g].map(([d,L])=>`<p><b>${shortD(d)} · ${L.length}개</b><br>${L.map(a=>esc(a.s.c==='역량'?'역량 '+a.x.n:a.s.c==='모형'?a.s.n.slice(0,2)+' '+a.x.n:a.s.n.replace(/ \(20\d\d\)$/,'')+' '+a.x.n)).join(', ')}</p>`).join('')+'</details>'}
 const mrPlanHTML=()=>MR.on&&qzNow()<=QZ_END?'<details class="qzn"><summary>9월부터 시험 전날까지 회독 일정</summary>'+MR_R.map((r,i)=>`<p><b>${i+1}회독</b> ${shortD(r[0])}${r[0]===r[1]?'':' ~ '+shortD(r[1])}${i===5?' · 5회독에서 틀린 것만':i===4?' · 전 범위':' · 전 범위, 일요일은 밀린 것만'}</p>`).join('')+'</details>':'';
 function qzDueHTML(){const h=qzDueTop();return h?h+qzSoonHTML()+mrPlanHTML():''}
 function qzDueTop(){if(!QZ.got)return'';const t=qzNow(),D=QZ.due,S=QZ.soon,L=QZ.all?D:D.slice(0,8);if(!D.length&&!S.length)return'<h3 class="qzc">오늘 복습할 것</h3><p class="sdnote">플래너에서 완료한 것과 한 번 채점한 것이 다음 날부터 여기에 나옵니다.</p>';
@@ -1540,7 +1540,7 @@ function lrHTML(ds){if(!LR.on)return'';const L=lrList(ds),D=ds===TODAY?lrDone():
   return `<div class="asec"><h3><span class="lb r">인강 복습</span></h3><div>${L.map(x=>{const late=qzDays(x.d,TODAY);return `<div class="lrc"><b>${esc(x.p.subject)}</b> ${esc(x.p.range)}<small>${esc(shortD(x.p.date))} 강의 · ${QZ_IV[x.lv]}일 간격${ds===TODAY&&late>0?' · '+late+'일 밀림':''}</small>${ds===TODAY?`<div class="lrb" role="group" aria-label="얼마나 떠올랐나요">${[2,1,0].map(g=>`<button type="button" class="btn" data-lr="${esc(x.p.id)}" data-g="${g}">${LR_G[g]}</button>`).join('')}</div>`:''}</div>`}).join('')}${L.length&&ds===TODAY?'<div class="asub">교재를 덮고 먼저 써 보거나 말해 본 뒤 고르세요.</div>':''}${D.map(p=>{const r=LR.r[p.id];return `<div class="lrc dn"><b>${esc(p.subject)}</b> ${esc(p.range)}<small>✓ ${LR_G[r.g]||'복습함'} · 다음 ${esc(shortD(r.d))}</small><button type="button" class="btn ghost" data-lru="${esc(p.id)}">취소</button></div>`}).join('')}</div></div>`}
 /* 회독 줄: 그날 볼 영역을 과목별로 묶어 적음 */
 function mrDay(ds){if(!MR.on||ds<MR_S||ds>QZ_END||!QZ.data)return null;const r=mrOf(ds);if(r===5)return{r,n:0,t:'5회독에서 틀린 것만 다시 채점'};const M=mrMap(),g=[];let n=0;
-  for(const s of QZ.data){const L=s.s.filter((x,i)=>M.get(qzKey(s,i))[r]===ds);if(!L.length)continue;n+=L.length;g.push(s.c==='역량'?'역량 '+L.map(x=>x.n).join('·'):s.n.replace(/ \(2022\)$/,'').replace(/ 1$/,'')+(s.c==='내용체계표'?' 내체표':'')+(L.length===s.s.length?' 전체':' '+L.length+'개'))}
+  for(const s of QZ.data){const L=s.s.filter((x,i)=>M.get(qzKey(s,i))[r]===ds);if(!L.length)continue;n+=L.length;g.push(s.c==='역량'?'역량 '+L.map(x=>x.n).join('·'):s.n.replace(/ \(20\d\d\)$/,'').replace(/ 1$/,'')+(s.c==='내용체계표'?' 내체표':'')+(L.length===s.s.length?' 전체':' '+L.length+'개'))}
   return n?{r,n,t:g.join(', ')}:{r,n:0,t:'밀린 복습만 하는 날'}}
 function mrHTML(ds){const m=mrDay(ds);return m?`<div class="asec"><h3><span class="lb v">${m.r+1}회독</span></h3><div class="arow"><span>${esc(m.t)}</span></div></div>`:''}
 function renderAll(){
